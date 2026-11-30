@@ -39,12 +39,15 @@ function dialog(html, buttons = [['Close', null]]) {
   d.onclick = d.oninput = d.onchange = null;
   d.innerHTML = html + '<div class="acts">' + buttons.map(([l, v, cls], i) => `<button class="btn ${cls || (i === buttons.length - 1 ? 'pri' : '')}" data-dv="${i}">${esc(l)}</button>`).join('') + '</div>';
   d.hidden = false; $('#scrim').hidden = false;
-  const f = d.querySelector('input,textarea,select'); if (f) setTimeout(() => f.focus(), 30);
+  growAll(d);
+  const f = d.querySelector('input.in,textarea.in'); if (f && matchMedia('(min-width:641px)').matches) setTimeout(() => f.focus(), 30);
   return new Promise(res => {
     dlgResolve = res;
     d.querySelectorAll('[data-dv]').forEach(b => b.onclick = () => { const v = buttons[+b.dataset.dv][1]; closeDlg(typeof v === 'function' ? v(d) : v); });
   });
 }
+function grow(t) { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
+function growAll(root) { requestAnimationFrame(() => (root || document).querySelectorAll('textarea').forEach(t => { if (t.offsetParent) grow(t); })); }
 function closeDlg(v) { $('#dlg').hidden = true; $('#scrim').hidden = true; const r = dlgResolve; dlgResolve = null; if (r) r(v); }
 function confirmDlg(msg, yes = 'Yes') { return dialog(`<p>${esc(msg)}</p>`, [['Cancel', false, 'ghost'], [yes, true]]); }
 function menu(items) {

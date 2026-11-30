@@ -10,6 +10,7 @@ function renderScript() {
   const v = $('#vScript');
   document.body.classList.toggle('pagemode', DB.settings.view === 'page');
   document.body.classList.toggle('multi', !!fmt().multi);
+  document.body.style.setProperty('--fs', (DB.settings.fs || 17) + 'px');
   v.innerHTML = `<div class="sbar" id="sbar"></div><div class="page" id="page">${P.blocks.map(blockHTML).join('')}</div>
   <div class="wrap" style="padding:0 14px"><p class="mute small">Enter = next element · Tab = change element · Backspace on an empty line removes it. On a phone, use the bar above the keyboard.</p></div>`;
   marks();
@@ -44,7 +45,29 @@ function updateBar() {
   const pages = L.pages, [lo, hi] = F.pages;
   const state = pages < lo ? 'mute' : pages > hi ? 'over' : 'ok';
   const sc = P.blocks.filter(b => b.t === 'h').length;
-  bar.innerHTML = `<span><b>${pages < 1 ? fmtPages(pages) : pages.toFixed(1)}</b> pages${cur ? ` · on p.${cur}` : ''}</span><span>·</span><span>${sc} scene${sc === 1 ? '' : 's'}</span><span class="grow"></span><span style="color:${state === 'over' ? 'var(--red)' : state === 'ok' ? 'var(--green)' : 'var(--mute)'}">target ${lo}–${hi}</span>`;
+  bar.innerHTML = `<button class="nav" id="navBtn">☰ Scenes</button><span><b>${pages < 1 ? fmtPages(pages) : pages.toFixed(1)}</b> pages${cur ? ` · on p.${cur}` : ''}</span><span class="grow"></span><span style="color:${state === 'over' ? 'var(--red)' : state === 'ok' ? 'var(--green)' : 'var(--mute)'}">goal ${lo}–${hi}</span>`;
+  $('#navBtn').onclick = sceneNavigator;
+}
+
+/* ---------- undo / redo ----------
+   A snapshot of the blocks is taken before every structural change and at the start of each burst of typing. */
+const UNDO = [], REDO = []; let lastPush = 0, lastPushId = null;
+function pushUndo(force) {
+  if (!P) return;
+  const now = Date.now();
+  if (!force && now - lastPush < 1500 && lastPushId === curId) { lastPush = now; return; }
+  UNDO.push({ pid: P.id, blocks: JSON.stringify(P.blocks), cur: curId }); if (UNDO.length > 60) UNDO.shift();
+  REDO.length = 0; lastPush = now; lastPushId = curId;
+}
+function undo(redo) {
+  const from = redo ? REDO : UNDO, to = redo ? UNDO : REDO;
+  let st; while ((st = from.pop()) && st.pid !== P.id);
+  if (!st) return toast(redo ? 'Nothing to redo' : 'Nothing to undo');
+  to.push({ pid: P.id, blocks: JSON.stringify(P.blocks), cur: curId });
+  P.blocks = JSON.parse(st.blocks); lastPush = 0;
+  const id = st.cur && P.blocks.some(b => b.id === st.cur) ? st.cur : (P.blocks[P.blocks.length - 1] || {}).id;
+  if (id) pendingFocus = [id, 'end'];
+  save(); renderScript();
 }
 
 /* ---------- caret helpers ---------- */
@@ -71,6 +94,7 @@ const textOf = el => el.textContent.replace(/ /g, ' ');
 
 /* ---------- editing ---------- */
 function setType(b, t, el) {
+  if (b.t !== t) pushUndo(true);
   b.t = t; el = el || elOf(b.id);
   if (el) { el.className = `el t-${t}`; el.dataset.ph = PH[t]; el.setAttribute('autocapitalize', EL[t].caps ? 'characters' : 'sentences'); }
   if (t === 'p') { b.x = b.x.replace(/^\(|\)$/g, ''); if (el) { el.textContent = b.x; setCaret(el, b.x.length); } }
@@ -78,6 +102,7 @@ function setType(b, t, el) {
 }
 function syncBlock(el) {
   const b = blockOf(el); if (!b) return;
+  pushUndo();
   let x = textOf(el);
   if (x.includes('\n') && el.innerText !== undefined) x = x.replace(/\n+$/, '');
   b.x = x;
@@ -90,6 +115,7 @@ function syncBlock(el) {
 function insertAfter(i, t, x = '') { const nb = { id: uid(), t, x }; P.blocks.splice(i + 1, 0, nb); return nb; }
 
 function doEnter(el) {
+  pushUndo(true);
   const b = blockOf(el), i = blockIndex(b.id), text = textOf(el), pos = caretPos(el);
   const before = text.slice(0, pos), after = text.slice(pos);
   // empty dialogue-ish line: step out to action (like Final Draft)
@@ -108,6 +134,7 @@ function doEnter(el) {
 }
 function doBackspace(el) {
   const b = blockOf(el), i = blockIndex(b.id); if (i <= 0) return false;
+  pushUndo(true);
   const prev = P.blocks[i - 1], text = textOf(el);
   if (!text) { P.blocks.splice(i, 1); pendingFocus = [prev.id, 'end']; renderScript(); save(); return true; }
   // caret at start: join with the line above
@@ -125,6 +152,7 @@ function bindEditor() {
   const v = $('#vScript');
   v.addEventListener('beforeinput', e => {
     const el = e.target.closest && e.target.closest('.el'); if (!el) return;
+    if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') { e.preventDefault(); undo(e.inputType === 'historyRedo'); return; }
     if (e.inputType === 'insertParagraph' || (e.inputType === 'insertLineBreak' && !e.shiftKey)) { e.preventDefault(); doEnter(el); }
     else if (e.inputType === 'deleteContentBackward') {
       const s = getSelection(); if (s.rangeCount && !s.isCollapsed) return;
@@ -133,6 +161,7 @@ function bindEditor() {
   });
   v.addEventListener('keydown', e => {
     const el = e.target.closest && e.target.closest('.el'); if (!el) return;
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z' || e.key === 'y')) { e.preventDefault(); undo(e.key === 'y' || e.shiftKey); return; }
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); doEnter(el); }
     else if (e.key === 'Tab') { e.preventDefault(); cycleType(el, e.shiftKey); }
     else if (e.key === 'Backspace' && !e.isComposing) { const s = getSelection(); if (s.isCollapsed && caretPos(el) === 0) { e.preventDefault(); doBackspace(el); } }
@@ -153,7 +182,7 @@ function bindEditor() {
   v.addEventListener('paste', e => {
     const el = e.target.closest && e.target.closest('.el'); if (!el) return;
     const txt = (e.clipboardData || window.clipboardData).getData('text/plain'); if (!txt) return;
-    e.preventDefault();
+    e.preventDefault(); pushUndo(true);
     if (!txt.includes('\n')) { document.execCommand('insertText', false, txt); return; }
     const parsed = parseFountain(txt).blocks; if (!parsed.length) return;
     const b = blockOf(el), i = blockIndex(b.id);
@@ -169,15 +198,17 @@ function bindEditor() {
     else if (btn.dataset.sug != null) applySug(el, btn.dataset.sug, btn.dataset.mode);
     else if (btn.dataset.k === 'done') { el.blur(); document.body.classList.remove('typing'); }
     else if (btn.dataset.k === 'enter') doEnter(el);
+    else if (btn.dataset.k === 'undo') undo();
     else if (btn.dataset.k === 'up') { const i = blockIndex(curId); if (i > 0) moveBlock(i, -1); }
   });
 }
-function moveBlock(i, d) { const j = i + d; if (j < 0 || j >= P.blocks.length) return; const [b] = P.blocks.splice(i, 1); P.blocks.splice(j, 0, b); pendingFocus = [b.id, 'end']; save(); renderScript(); }
+function moveBlock(i, d) { pushUndo(true); const j = i + d; if (j < 0 || j >= P.blocks.length) return; const [b] = P.blocks.splice(i, 1); P.blocks.splice(j, 0, b); pendingFocus = [b.id, 'end']; save(); renderScript(); }
 
 /* ---------- element bar + suggestions ---------- */
 function refreshKb() {
   const b = curId && P && P.blocks.find(x => x.id === curId); if (!b) return;
-  $('#kbEls').innerHTML = EL_ORDER.map(t => `<button data-el="${t}" class="${b.t === t ? 'on' : ''}">${EL[t].short}</button>`).join('') + `<button data-k="enter">↵ New line</button><button data-k="done" class="done">Done</button>`;
+  $('#kbEls').innerHTML = EL_ORDER.map(t => `<button data-el="${t}" class="${b.t === t ? 'on' : ''}">${EL[t].short}</button>`).join('');
+  const on = $('#kbEls .on'); if (on) on.scrollIntoView({ inline: 'nearest', block: 'nearest' });
   refreshSug();
 }
 function refreshSug() {
@@ -204,6 +235,7 @@ function refreshSug() {
   $('#kbSug').innerHTML = out.map(([l, v, m]) => `<button data-sug="${esc(v)}" data-mode="${m}">${esc(l)}</button>`).join('');
 }
 function applySug(el, v, mode) {
+  pushUndo(true);
   const b = blockOf(el); b.x = v; el.textContent = v; setCaret(el, v.length); save(); marksSoon();
   // a finished scene heading or a character cue moves straight on
   if ((b.t === 'h' && / - [A-Z ]+$/.test(v) && TIMES.some(t => v.endsWith(t))) || (b.t === 'c' && !/\($/.test(v)) || b.t === 't' || b.t === 'b') { doEnter(el); return; }
@@ -231,7 +263,7 @@ function findDialog() {
     [['Cancel', null, 'ghost'], ['Replace all', d => ({ q: $('#fq', d).value, r: $('#fr', d).value, all: true }), ''], ['Find next', d => ({ q: $('#fq', d).value })]]).then(res => {
       if (!res || !res.q) return; findDialog.q = res.q; const q = res.q.toLowerCase();
       if (res.all) {
-        let n = 0; const re = new RegExp(res.q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+        pushUndo(true); let n = 0; const re = new RegExp(res.q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
         P.blocks.forEach(b => { const m = b.x.match(re); if (m) { n += m.length; b.x = b.x.replace(re, res.r); } });
         save(); renderScript(); toast(n ? `Replaced ${n}` : 'Not found'); return;
       }
@@ -241,4 +273,23 @@ function findDialog() {
       if (!hit) return toast('Not found');
       curId = hit.id; gotoBlock(hit.id);
     });
+}
+
+/* ---------- scene navigator (a sheet listing every scene) ---------- */
+function sceneNavigator() {
+  const sc = scenes(); let act = null;
+  const here = curId ? (() => { const i = blockIndex(curId); let id = null; for (const s of sc) if (s.i <= i) id = s.id; return id; })() : null;
+  dialog(`<h3>Go to scene</h3><div class="navl">${sc.map(s => { const h = s.act && s.act !== act ? `<div class="act">${esc(s.act)}</div>` : ''; act = s.act;
+    return h + `<button data-nav="${s.id}" class="${s.id === here ? 'here' : ''}"><span class="n">${s.n}</span><span class="h">${esc(s.heading)}</span><span class="pp">p.${s.page}</span></button>`; }).join('') || '<p class="mute">No scenes yet.</p>'}
+    <button data-nav="__end"><span class="n">↓</span><span class="h" style="font-family:var(--sans);text-transform:none">Jump to the end</span></button></div>`);
+  $('#dlg').onclick = e => { const b = e.target.closest('[data-nav]'); if (!b) return; closeDlg();
+    if (b.dataset.nav === '__end') return writeAtEnd();
+    gotoBlock(b.dataset.nav); };
+}
+/* the pen button: carry on writing at the end of the script */
+function writeAtEnd() {
+  if (DB.settings.tab !== 'script') setTab('script');
+  let last = P.blocks[P.blocks.length - 1];
+  if (!last || last.x.trim()) { pushUndo(true); last = { id: uid(), t: last ? NEXT_ENTER[last.t] : 'h', x: '' }; P.blocks.push(last); save(); renderScript(); }
+  focusBlock(last.id, 'end');
 }

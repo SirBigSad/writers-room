@@ -13,8 +13,9 @@ function setTab(tab) {
   flush(); DB.settings.tab = tab; save();
   document.body.classList.remove('typing');
   $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-  showView(VIEW_ID[tab]); $('#findBtn').hidden = tab !== 'script';
+  showView(VIEW_ID[tab]); $('#findBtn').hidden = tab !== 'script'; $('#fab').hidden = tab !== 'script';
   TABS[tab]();
+  growAll($('#' + VIEW_ID[tab]));
   if (tab !== 'script') $('#' + VIEW_ID[tab]).scrollTop = 0;
 }
 function openProject(id) {
@@ -25,20 +26,26 @@ function openProject(id) {
 }
 function closeProject() {
   flush(); P = null; DB.settings.open = null; save();
-  document.body.classList.add('lib'); document.body.classList.remove('typing'); $('#back').hidden = true; $('#findBtn').hidden = true; setHeader(); renderLib();
+  document.body.classList.add('lib'); document.body.classList.remove('typing'); $('#back').hidden = true; $('#findBtn').hidden = true; $('#fab').hidden = true; setHeader(); renderLib();
 }
 
 /* ---------- library ---------- */
 function renderLib() {
   showView('vLib');
-  const list = DB.projects.slice().sort((a, z) => z.updated - a.updated);
+  const q = (renderLib.q || '').toLowerCase();
+  const all = DB.projects.slice().sort((a, z) => z.updated - a.updated);
+  const recent = all[0];
+  const list = all.filter(p => !q || (p.title || '').toLowerCase().includes(q));
   $('#vLib').innerHTML = `<div class="wrap">
   <div class="hero"><h1>Your scripts</h1><p class="mute" style="margin:0">Write features, shorts and TV episodes in proper screenplay format, plan them beat by beat, and get coached as you go.</p>
   <div class="row"><button class="btn pri" id="newP">+ New script</button><button class="btn" id="impP">Import</button></div></div>
+  ${recent && !q ? `<button class="cont" data-open="${recent.id}"><small>CONTINUE WRITING</small><b>${esc(recent.title || 'Untitled')}</b><span class="small mute">${layout(recent).pages.toFixed(1)} pages · edited ${timeAgo(recent.updated)}</span></button>` : ''}
+  ${all.length > 4 ? `<div class="libtools"><input class="in" id="libq" placeholder="Search scripts" value="${esc(renderLib.q || '')}"></div>` : ''}
   ${list.length ? list.map(p => { const L = layout(p); return `<button class="proj" data-open="${p.id}"><span class="pg"><i></i></span><span class="grow"><b>${esc(p.title || 'Untitled')}</b><span class="small mute">${esc((FORMATS[p.format] || FORMATS.film).name)} · ${L.pages.toFixed(1)} pages · edited ${timeAgo(p.updated)}</span>${p.sample ? '<span class="chip" style="margin-top:6px">Sample to explore</span>' : ''}</span></button>`; }).join('')
       : '<div class="empty">No scripts yet. Start one, or import a Fountain or Final Draft file.</div>'}
   </div>`;
   $('#newP').onclick = newProjectDialog; $('#impP').onclick = importMenu;
+  const lq = $('#libq'); if (lq) lq.oninput = () => { renderLib.q = lq.value; renderLib(); const n = $('#libq'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
   $('#vLib').onclick = e => { const b = e.target.closest('[data-open]'); if (b) openProject(b.dataset.open); };
 }
 function newProjectDialog() {
@@ -73,6 +80,7 @@ function projectMenu() {
     ['Find and replace', findDialog],
     null,
     [DB.settings.view === 'page' ? 'View: true page size' : 'View: comfortable text', () => { DB.settings.view = DB.settings.view === 'page' ? 'comfort' : 'page'; save(); if (DB.settings.tab === 'script') renderScript(); }, 'Switch between real page proportions and bigger text'],
+    ['Text size', textSizeDlg, (DB.settings.fs || 17) + ' px on the phone page'],
     [DB.settings.sceneNums ? 'Scene numbers: on' : 'Scene numbers: off', () => { DB.settings.sceneNums = !DB.settings.sceneNums; save(); if (DB.settings.tab === 'script') renderScript(); }],
     ['Change format', changeFormat, fmt().name],
     ['Keyboard and editing help', helpDlg],
@@ -93,6 +101,13 @@ function versionsDlg() {
 function changeFormat() {
   dialog(`<h3>Format</h3><p class="mute small">Changes page targets, structure suggestions and checkup rules. Your script stays the same.</p><div class="fmt">${Object.entries(FORMATS).map(([k, f]) => `<button data-f="${k}" class="${P.format === k ? 'on' : ''}"><b>${esc(f.name)}</b><span class="small mute">${f.pages[0]}–${f.pages[1]} pages</span></button>`).join('')}</div>`);
   $('#dlg').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; P.format = b.dataset.f; P.target = FORMATS[P.format].target; if (!FORMATS[P.format].structures.includes(P.structure)) P.structure = FORMATS[P.format].structures[0]; save(true); closeDlg(); setHeader(); setTab(DB.settings.tab); };
+}
+function textSizeDlg() {
+  const show = () => { $('#fsv').textContent = (DB.settings.fs || 17) + ' px'; document.body.style.setProperty('--fs', (DB.settings.fs || 17) + 'px'); };
+  dialog(`<h3>Script text size</h3><p class="mute small">For the comfortable phone view. "True page size" view always uses real page proportions.</p>
+    <div class="row" style="justify-content:center;gap:16px;margin:14px 0"><button class="btn" data-fs="-1" aria-label="Smaller">A−</button><b id="fsv" style="font-size:20px;min-width:70px;text-align:center"></b><button class="btn" data-fs="1" aria-label="Bigger">A+</button></div>
+    <div style="font-family:var(--mono);background:var(--paper);color:#222;border-radius:10px;padding:12px;font-size:var(--fs)">INT. KITCHEN - NIGHT<br><br>Rosa stares at the canoe.</div>`, [['Done', null]]);
+  show(); $('#dlg').onclick = e => { const b = e.target.closest('[data-fs]'); if (!b) return; DB.settings.fs = clamp((DB.settings.fs || 17) + +b.dataset.fs, 12, 24); save(); show(); };
 }
 function helpDlg() {
   dialog(`<h3>Writing in the script</h3><ul>
@@ -135,6 +150,21 @@ function init() {
   $('#menuBtn').onclick = projectMenu;
   $('#findBtn').onclick = findDialog;
   $('#scrim').onclick = () => closeDlg(null);
+  $('#fab').onclick = writeAtEnd;
+  // text boxes grow as you type
+  document.addEventListener('input', e => { if (e.target.tagName === 'TEXTAREA') grow(e.target); });
+  // swipe left / right to move between tabs (not in the script, where you select text)
+  let sx = 0, sy = 0, st = 0, ok = false;
+  $('#main').addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); ok = P && DB.settings.tab !== 'script' && !e.target.closest('textarea,input,select,.segs,.timeline,.rowx'); }, { passive: true });
+  $('#main').addEventListener('touchend', e => {
+    if (!ok) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) < 70 || Math.abs(dy) > 45 || Date.now() - st > 600) return;
+    const order = Object.keys(TABS), k = order.indexOf(DB.settings.tab), n = order[k + (dx < 0 ? 1 : -1)]; if (n) setTab(n);
+  }, { passive: true });
+  // swipe a bottom sheet down to close it
+  let dy0 = null;
+  $('#dlg').addEventListener('touchstart', e => { dy0 = $('#dlg').scrollTop <= 0 && e.touches[0].clientY - $('#dlg').getBoundingClientRect().top < 60 ? e.touches[0].clientY : null; }, { passive: true });
+  $('#dlg').addEventListener('touchend', e => { if (dy0 != null && e.changedTouches[0].clientY - dy0 > 70) closeDlg(null); dy0 = null; }, { passive: true });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlg').hidden) closeDlg(null); if ((e.ctrlKey || e.metaKey) && e.key === 'f' && P) { e.preventDefault(); findDialog(); } if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); flush(); toast('Saved'); } });
   // keep the element bar above the on-screen keyboard
   if (window.visualViewport) { const fit = () => { const kb = $('#kb'); const off = innerHeight - visualViewport.height - visualViewport.offsetTop; kb.style.bottom = Math.max(0, off) + 'px'; }; visualViewport.addEventListener('resize', fit); visualViewport.addEventListener('scroll', fit); }

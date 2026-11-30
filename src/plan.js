@@ -1,15 +1,18 @@
 /* Writers Room — planning tools: Outline (beat board), Scenes (index cards), Cast, Bible. */
 
 /* ---------- Outline ---------- */
+const OPEN_BEATS = new Set();
 function renderOutline() {
   const S = struct(), F = fmt(), L = layout(), sc = scenes();
   const target = P.target || F.target, pages = L.pages;
   const nStories = S.stories.length;
   const filled = S.beats.filter(([id]) => { const n = P.beats[id] || {}; return S.stories.some((_, k) => (n['s' + k] || '').trim()); }).length;
+  const firstOpen = (S.beats.find(([id]) => !S.stories.some((_, k) => ((P.beats[id] || {})['s' + k] || '').trim())) || S.beats[0])[0];
   const sceneBeat = {}; sc.forEach(s => { if (s.meta.beat) (sceneBeat[s.meta.beat] = sceneBeat[s.meta.beat] || []).push(s); });
   $('#vOutline').innerHTML = `<div class="wrap">
   <div class="row"><h1 class="grow" style="margin:0">Outline</h1><button class="btn sm" id="chStruct">${esc(S.name)} ▾</button></div>
-  <p class="mute">Plan every beat before (or while) you write. Tap a beat's question if you're stuck. Link scenes to beats on the Scenes tab.</p>
+  <p class="mute">Plan every beat before (or while) you write. Tap a beat to open it. Link scenes to beats on the Scenes tab.</p>
+  <div class="row" style="margin-bottom:10px"><button class="btn sm" id="openAll">Open all</button><button class="btn sm" id="closeAll">Close all</button></div>
   <div class="card">
     <div class="row"><b class="grow">${filled} of ${S.beats.length} beats planned</b><span class="mute small">${pages.toFixed(1)} of ~${target} pages</span></div>
     <div class="meter" style="margin-top:8px"><i style="width:${Math.round(filled / S.beats.length * 100)}%"></i></div>
@@ -21,21 +24,30 @@ function renderOutline() {
   ${S.beats.map(([id, name, at, desc, q]) => {
     const n = P.beats[id] || {}; const pg = Math.max(1, Math.round(at * target));
     const linked = sceneBeat[id] || [];
-    return `<div class="card beat ${n.done ? 'done' : ''}" data-beat="${id}">
-      <div class="hd"><b>${esc(name)}</b><span class="pgt">~p.${pg}</span></div>
+    const pv = S.stories.map((st, k) => (n['s' + k] || '').trim()).filter(Boolean).join(' · ');
+    const open = OPEN_BEATS.has(id) || (!OPEN_BEATS.size && id === firstOpen);
+    return `<div class="card beat ${n.done ? 'done' : ''} ${open ? 'open' : ''}" data-beat="${id}">
+      <div class="hd" data-tog="${id}"><b>${esc(name)}</b><span class="pgt">~p.${pg}${linked.length ? ' · ' + linked.length + ' sc' : ''}</span><span class="chev">›</span></div>
+      <div class="pv">${pv ? esc(pv) : '<i>Not planned yet</i>'}</div>
+      <div class="body">
       <p class="small mute" style="margin:4px 0">${esc(desc)}</p>
       <div class="q">${esc(q)}</div>
       <div class="stories">${S.stories.map((st, k) => `<div><label>${esc(st)}</label><textarea class="in" data-bk="${id}" data-s="${k}" placeholder="${k ? 'Optional' : 'What happens here?'}">${esc(n['s' + k] || '')}</textarea></div>`).join('')}</div>
       <div class="row" style="margin-top:8px">${linked.length ? `<div class="linked grow">${linked.map(s => `<button class="chip" data-goto="${s.id}">${s.n}. ${esc(s.heading.slice(0, 32))} · p.${s.page}</button>`).join('')}</div>` : '<span class="grow small mute">No scenes linked yet</span>'}
       <label class="chip"><input type="checkbox" data-done="${id}" ${n.done ? 'checked' : ''}> Done</label></div>
-    </div>`;
+    </div></div>`;
   }).join('')}
   </div>`;
   const v = $('#vOutline');
   v.oninput = e => { const t = e.target; if (t.dataset.bk) { const n = P.beats[t.dataset.bk] = P.beats[t.dataset.bk] || {}; n['s' + t.dataset.s] = t.value; save(); } };
   v.onchange = e => { const t = e.target; if (t.dataset.done) { const n = P.beats[t.dataset.done] = P.beats[t.dataset.done] || {}; n.done = t.checked; save(); renderOutline(); } };
-  v.onclick = e => { const g = e.target.closest('[data-goto]'); if (g) gotoBlock(g.dataset.goto); };
+  v.onclick = e => {
+    const g = e.target.closest('[data-goto]'); if (g) return gotoBlock(g.dataset.goto);
+    const t = e.target.closest('[data-tog]'); if (t) { const c = t.closest('.beat'); const on = c.classList.toggle('open'); if (!OPEN_BEATS.size) OPEN_BEATS.add('_'); on ? OPEN_BEATS.add(t.dataset.tog) : OPEN_BEATS.delete(t.dataset.tog); if (on) growAll(c); }
+  };
   $('#chStruct').onclick = chooseStructure;
+  $('#openAll').onclick = () => { S.beats.forEach(([id]) => OPEN_BEATS.add(id)); renderOutline(); };
+  $('#closeAll').onclick = () => { OPEN_BEATS.clear(); OPEN_BEATS.add('_'); renderOutline(); };
 }
 function chooseStructure() {
   const opts = fmt().structures.concat(Object.keys(STRUCTURES).filter(k => !fmt().structures.includes(k)));

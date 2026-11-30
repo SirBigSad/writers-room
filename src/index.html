@@ -188,6 +188,59 @@ details.guide li{margin-bottom:6px}
 #toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:60;font-size:14.5px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
+
+/* ---------- phone-first refinements ---------- */
+textarea.in,.scard textarea{overflow:hidden}
+#kb .els{align-items:center}
+#kb .fixed{display:flex;gap:6px;padding:6px 8px 6px 0;flex:none}
+#kb .bot{display:flex;align-items:center}
+#kb .bot .els{flex:1}
+#kb .fixed button{min-width:44px;padding:0 10px}
+#kb .fixed .go{background:var(--blue);border-color:var(--blue);color:#0d1420;font-weight:700}
+#kb .cur{font-size:12px;color:var(--mute);padding:6px 10px 0;display:flex;gap:8px}
+#kb .cur b{color:var(--ink);font-weight:600}
+.sbar .nav{background:var(--panel2);border:1px solid var(--line);border-radius:10px;min-height:34px;padding:0 10px;color:var(--ink);font-size:13.5px}
+.fab{position:fixed;right:16px;bottom:calc(72px + var(--safe-b));width:58px;height:58px;border-radius:18px;background:var(--red);color:#fff;border:0;display:grid;place-items:center;box-shadow:0 8px 24px #0009;z-index:15}
+body.typing .fab,body.lib .fab{display:none}
+@media(min-width:900px){.fab{bottom:24px}}
+.beat .hd{cursor:pointer;min-height:44px;align-items:center}
+.beat .hd .chev{color:var(--mute);transition:transform .15s}
+.beat.open .hd .chev{transform:rotate(90deg)}
+.beat .body{display:none}.beat.open .body{display:block}
+.beat .pv{font-size:14px;color:var(--mute);margin-top:2px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.beat.open .pv{display:none}
+.navl button{display:flex;width:100%;gap:10px;align-items:baseline;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 4px;min-height:48px}
+.navl .n{color:var(--mute);width:28px;flex:none;font-size:13px}
+.navl .h{flex:1;font:600 14px/1.3 var(--mono);text-transform:uppercase}
+.navl .pp{color:var(--mute);font-size:13px;white-space:nowrap}
+.navl .act{font:700 12px var(--sans);color:var(--red);padding:14px 4px 4px;letter-spacing:.02em}
+.navl button.here{background:var(--panel2);border-radius:10px}
+.libtools{display:flex;gap:8px;margin-bottom:12px}
+.cont{display:block;width:100%;text-align:left;background:linear-gradient(135deg,#2a1f22,#1e2027);border:1px solid #4a2d2b;border-radius:18px;padding:16px;margin-bottom:16px}
+.cont small{color:var(--red);font-weight:700;font-size:12px;letter-spacing:.03em}
+.cont b{display:block;font:600 22px/1.2 var(--serif);margin:4px 0}
+@media(max-width:640px){
+  .view{padding:14px 12px 120px}
+  h1{font-size:26px}
+  /* dialogs become bottom sheets */
+  #dlg{left:0;right:0;top:auto;bottom:0;transform:none;width:100%;max-height:90vh;border-radius:22px 22px 0 0;padding:26px 16px calc(16px + var(--safe-b));border-left:0;border-right:0;border-bottom:0;animation:up .22s ease-out}
+  #dlg::before{content:"";position:absolute;top:9px;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:9px;background:var(--line)}
+  #dlg .acts{position:sticky;bottom:calc(-16px - var(--safe-b));background:var(--panel);margin:16px -16px calc(-16px - var(--safe-b));padding:10px 16px calc(12px + var(--safe-b));border-top:1px solid var(--line)}
+  #dlg .acts .btn{flex:1}
+  /* the script page goes edge to edge with phone-sized indents */
+  body:not(.pagemode) .page{margin:0;max-width:none;border-radius:0;box-shadow:none;padding:18px 18px 40px 30px;font-size:var(--fs,16px)}
+  body:not(.pagemode) .t-c{margin-left:30%}
+  body:not(.pagemode) .t-d{margin-left:12%;margin-right:4%}
+  body:not(.pagemode) .t-p{margin-left:20%;margin-right:14%}
+  body:not(.pagemode) .t-h[data-sn]::before{left:-24px}
+  body:not(.pagemode) .el[data-pg]::after{right:-14px;font-size:10px}
+  body.typing header.top{display:none}
+  body.typing .sbar{padding:4px 12px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .cards{grid-template-columns:minmax(0,1fr)}
+}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#dlg{animation:none}.beat .hd .chev{transition:none}}
 </style>
 </head>
 <body class="lib">
@@ -216,7 +269,8 @@ details.guide li{margin-bottom:6px}
     <section class="view" id="vCoach" hidden></section>
   </main>
 </div>
-<div id="kb"><div class="rowx sug" id="kbSug"></div><div class="rowx els" id="kbEls"></div></div>
+<div id="kb"><div class="rowx sug" id="kbSug"></div><div class="bot"><div class="rowx els" id="kbEls"></div><div class="fixed"><button data-k="undo" aria-label="Undo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 010 12h-2" transform="translate(0 -6)"/></svg></button><button data-k="enter" class="go" aria-label="New line">↵</button><button data-k="done" aria-label="Done"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div></div></div>
+<button class="fab" id="fab" aria-label="Write" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
 <div id="scrim" hidden></div>
 <div id="dlg" role="dialog" aria-modal="true" hidden></div>
 <div id="toast" role="status"></div>
