@@ -12,9 +12,9 @@ function renderScript() {
   document.body.classList.toggle('multi', !!fmt().multi);
   document.body.classList.toggle('darkpaper', !!DB.settings.darkPaper);
   document.body.style.setProperty('--fs', (DB.settings.fs || 17) + 'px');
-  v.innerHTML = `<div class="sbar" id="sbar"></div><div class="page" id="page">${P.blocks.map(blockHTML).join('')}</div>
+  v.innerHTML = `<div class="sbar" id="sbar"></div><div class="split"><div><div class="page" id="page">${P.blocks.map(blockHTML).join('')}</div></div>${wide() ? '<aside id="side" aria-label="Side panel"></aside>' : ''}</div>
   <div class="wrap scrhelp" style="padding:0 14px"><p class="mute small">Enter = next element · Tab = change element · Backspace on an empty line removes it. On a phone, use the bar above the keyboard.</p></div>`;
-  marks();
+  marks(); if (wide()) sidePanel();
   if (pendingFocus) { const [id, pos] = pendingFocus; pendingFocus = null; focusBlock(id, pos); }
 }
 function blockHTML(b) {
@@ -26,7 +26,7 @@ const blockOf = el => P.blocks.find(b => b.id === el.dataset.id);
 
 /* page numbers, page breaks, scene numbers, status bar */
 let marksT = null;
-function marksSoon() { clearTimeout(marksT); marksT = setTimeout(marks, 700); }
+function marksSoon() { clearTimeout(marksT); marksT = setTimeout(() => { marks(); if (wide() && $('#side')) sidePanel(); }, 700); }
 function marks() {
   const page = $('#page'); if (!page) return;
   const L = layout(), nums = sceneNums(); let dual = false;
@@ -94,6 +94,7 @@ function focusBlock(id, pos = 'end') {
   const el = elOf(id); if (!el) return;
   const len = el.textContent.length;
   setCaret(el, pos === 'end' ? len : clamp(pos, 0, len));
+  if (DB.settings.typewriter || document.body.classList.contains('focus')) { requestAnimationFrame(() => typewriter(el)); return; }
   const r = el.getBoundingClientRect(), vh = window.visualViewport ? visualViewport.height : innerHeight;
   if (r.top < 60 || r.bottom > vh - 110) el.scrollIntoView({ block: 'center' });
 }
@@ -101,7 +102,7 @@ const textOf = el => el.textContent.replace(/ /g, ' ');
 
 /* ---------- editing ---------- */
 function setType(b, t, el) {
-  if (b.t !== t) { pushUndo(true); markRev(b); }
+  if (b.t !== t) { pushUndo(true); markRev(b); countEl(t); haptic(6); }
   b.t = t; el = el || elOf(b.id);
   if (el) { el.className = `el t-${t}`; el.dataset.ph = PH[t]; el.setAttribute('autocapitalize', EL[t].caps ? 'characters' : 'sentences'); }
   if (t === 'p') { b.x = b.x.replace(/^\(|\)$/g, ''); if (el) { el.textContent = b.x; setCaret(el, b.x.length); } }
@@ -120,7 +121,7 @@ function syncBlock(el) {
   else if (b.t === 'a' && /^(CUT|SMASH CUT|MATCH CUT|DISSOLVE|FADE) TO:$/.test(x)) setType(b, 't', el);
   save(); marksSoon(); refreshSug();
 }
-function insertAfter(i, t, x = '') { const nb = { id: uid(), t, x }; markRev(nb); P.blocks.splice(i + 1, 0, nb); return nb; }
+function insertAfter(i, t, x = '') { const nb = { id: uid(), t, x }; markRev(nb); countEl(t); P.blocks.splice(i + 1, 0, nb); return nb; }
 
 function doEnter(el) {
   pushUndo(true);
@@ -177,10 +178,10 @@ function bindEditor() {
     else if (e.key === 'ArrowDown' && caretPos(el) === textOf(el).length) { const i = blockIndex(el.dataset.id); if (i < P.blocks.length - 1) { e.preventDefault(); focusBlock(P.blocks[i + 1].id, 0); } }
     else if ((e.ctrlKey || e.metaKey) && /^[1-9]$/.test(e.key)) { e.preventDefault(); setType(blockOf(el), EL_ORDER[+e.key - 1], el); }
   });
-  v.addEventListener('input', e => { const el = e.target.closest && e.target.closest('.el'); if (el) syncBlock(el); });
+  v.addEventListener('input', e => { const el = e.target.closest && e.target.closest('.el'); if (el) { syncBlock(el); if (DB.settings.typewriter || document.body.classList.contains('focus')) { cancelAnimationFrame(syncBlock.tw); syncBlock.tw = requestAnimationFrame(() => typewriter(el)); } } });
   v.addEventListener('focusin', e => {
     const el = e.target.closest && e.target.closest('.el'); if (!el) return;
-    curId = el.dataset.id; document.body.classList.add('typing'); refreshKb(); updateBar();
+    curId = el.dataset.id; document.body.classList.add('typing'); refreshKb(); updateBar(); markCurrent();
   });
   v.addEventListener('focusout', e => {
     const el = e.target.closest && e.target.closest('.el'); if (!el) return;
@@ -217,7 +218,7 @@ function moveBlock(i, d) { pushUndo(true); const j = i + d; if (j < 0 || j >= P.
 /* ---------- element bar + suggestions ---------- */
 function refreshKb() {
   const b = curId && P && P.blocks.find(x => x.id === curId); if (!b) return;
-  $('#kbEls').innerHTML = EL_ORDER.map(t => `<button data-el="${t}" class="${b.t === t ? 'on' : ''}">${EL[t].short}</button>`).join('');
+  $('#kbEls').innerHTML = `<span class="kbhint">↵ <b>${EL[NEXT_ENTER[b.t]].short}</b></span>` + barOrder(b.t).map(t => `<button data-el="${t}" class="${b.t === t ? 'on' : ''}" aria-pressed="${b.t === t}">${EL[t].short}</button>`).join('');
   const on = $('#kbEls .on'); if (on) on.scrollIntoView({ inline: 'nearest', block: 'nearest' });
   refreshSug();
 }

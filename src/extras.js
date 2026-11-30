@@ -78,7 +78,7 @@ function bindMap() {
       <label class="f">Type</label><select class="in" id="rT">${REL_TYPES.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select><label class="f">How they feel about each other <span>Optional</span></label><input class="in" id="rN" placeholder="Married 15 years, still competing">`,
       [['Cancel', null, 'ghost'], ['Add', d => ({ a: $('#rA', d).value, b: $('#rB', d).value, type: $('#rT', d).value, note: $('#rN', d).value })]]).then(r => { if (!r || r.a === r.b) return; (P.rels = P.rels || []).push(r); save(); renderCast(); });
   };
-  $('#vCast').addEventListener('click', e => { const x = e.target.closest('[data-relx]'); if (x) { P.rels.splice(+x.dataset.relx, 1); save(); renderCast(); } });
+  $('#vCast').addEventListener('click', e => { const x = e.target.closest('[data-relx]'); if (x) { const i = +x.dataset.relx, r = P.rels.splice(i, 1)[0]; save(); renderCast(); toastUndo('Relationship removed', () => { P.rels.splice(i, 0, r); save(); renderCast(); }); } });
 }
 
 /* ---------- daily goals, streaks and sprints ---------- */

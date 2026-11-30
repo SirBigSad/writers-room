@@ -16,7 +16,7 @@ const epProject = ep => ep.pid && DB.projects.find(p => p.id === ep.pid);
 function openShow(id) {
   flush(); SH = (DB.shows || []).find(s => s.id === id); if (!SH) return renderLib();
   P = null; DB.settings.open = null; DB.settings.show = id; save();
-  document.body.classList.add('lib'); $('#back').hidden = false; $('#findBtn').hidden = true; $('#fab').hidden = true;
+  document.body.classList.add('lib'); $('#back').hidden = false; $('#fab').hidden = true;
   $('#ttl').innerHTML = `<b>${esc(SH.title)}</b><small>Season planner · ${esc((FORMATS[SH.format] || FORMATS.anim).name)}</small>`;
   showView('vShow'); renderShow();
 }
@@ -73,11 +73,12 @@ function showArcs() {
 }
 function showGags() {
   return `<p class="mute">Running gags and callbacks across the season. Tick the episodes where each one appears so you can build and pay them off.</p>
+  ${SH.gags.length ? '' : emptyState('star', 'No running gags yet', 'A joke that comes back and grows each time is gold. Add one and tick where it appears.')}
   ${SH.gags.map(g => { const n = SH.eps.filter(e => (g.eps || {})[e.id]).length; return `<div class="card">
     <div class="row"><input class="in grow" style="font-weight:600" data-f="gag|${g.id}|name" value="${esc(g.name)}" placeholder="Name of the gag"><button class="btn sm ghost" data-sa="gagDel" data-id="${g.id}">Delete</button></div>
     <textarea class="in" style="margin-top:8px" data-f="gag|${g.id}|desc" placeholder="How it works, how it escalates, how it pays off">${esc(g.desc || '')}</textarea>
     <div class="row" style="margin-top:8px">${SH.eps.map((e, i) => `<button class="chip epchip ${(g.eps || {})[e.id] ? 'on' : ''}" data-sa="gagEp" data-id="${g.id}|${e.id}">Ep ${i + 1}</button>`).join('')}</div>
-    <p class="small mute" style="margin:6px 0 0">In ${n} of ${SH.eps.length} episodes${n >= 3 ? '. Make sure it grows each time.' : ''}</p></div>`; }).join('') || '<div class="empty">No running gags yet.</div>'}
+    <p class="small mute" style="margin:6px 0 0">In ${n} of ${SH.eps.length} episodes${n >= 3 ? '. Make sure it grows each time.' : ''}</p></div>`; }).join('')}
   <button class="btn" data-sa="addGag" style="width:100%">+ Running gag</button>`;
 }
 function showBible() {
@@ -101,7 +102,7 @@ const SHOW_ACT = {
   addEp() { SH.eps.push({ id: uid(), title: '', logline: '', a: '', b: '', c: '', status: 'idea' }); saveShow(); renderShow(); const v = $('#vShow'); v.scrollTop = v.scrollHeight; },
   epUp(id) { const i = SH.eps.findIndex(e => e.id === id); if (i > 0) { SH.eps.splice(i - 1, 0, SH.eps.splice(i, 1)[0]); saveShow(); renderShow(); } },
   epDown(id) { const i = SH.eps.findIndex(e => e.id === id); if (i < SH.eps.length - 1) { SH.eps.splice(i + 1, 0, SH.eps.splice(i, 1)[0]); saveShow(); renderShow(); } },
-  epDel(id) { confirmDlg('Delete this episode from the season? A script you already wrote stays in your scripts.', 'Delete').then(y => { if (y) { SH.eps = SH.eps.filter(e => e.id !== id); saveShow(); renderShow(); } }); },
+  epDel(id) { const i = SH.eps.findIndex(e => e.id === id), ep = SH.eps[i]; SH.eps.splice(i, 1); saveShow(); renderShow(); toastUndo('Episode deleted', () => { SH.eps.splice(i, 0, ep); saveShow(); renderShow(); }); },
   openEp(id) { const ep = SH.eps.find(e => e.id === id), p = epProject(ep); if (p) { DB.settings.tab = 'script'; openProject(p.id); } },
   writeEp(id) {
     const ep = SH.eps.find(e => e.id === id), i = SH.eps.indexOf(ep), B = SH.bible;
@@ -121,12 +122,12 @@ const SHOW_ACT = {
   },
   ideas() { ideaDlg(x => { SH.eps.push({ id: uid(), title: '', logline: x.a, a: x.a, b: x.b, c: '', status: 'idea' }); saveShow(); renderShow(); toast('Added as a new episode'); }); },
   addGag() { SH.gags.push({ id: uid(), name: '', desc: '', eps: {} }); saveShow(); renderShow(); },
-  gagDel(id) { SH.gags = SH.gags.filter(g => g.id !== id); saveShow(); renderShow(); },
+  gagDel(id) { const i = SH.gags.findIndex(g => g.id === id), g = SH.gags[i]; SH.gags.splice(i, 1); saveShow(); renderShow(); toastUndo('Gag deleted', () => { SH.gags.splice(i, 0, g); saveShow(); renderShow(); }); },
   gagEp(key, btn) { const [gid, eid] = key.split('|'), g = SH.gags.find(x => x.id === gid); g.eps = g.eps || {}; g.eps[eid] = !g.eps[eid]; saveShow(); btn.classList.toggle('on', g.eps[eid]); },
   addCast() { SH.cast.push({ name: '', desc: '' }); saveShow(); renderShow(); },
-  castDel(i) { SH.cast.splice(+i, 1); saveShow(); renderShow(); },
+  castDel(i) { const c = SH.cast.splice(+i, 1)[0]; saveShow(); renderShow(); toastUndo('Removed ' + (c.name || 'cast member'), () => { SH.cast.splice(+i, 0, c); saveShow(); renderShow(); }); },
   goBible() { renderShow.seg = 'bible'; renderShow(); },
-  showDel() { confirmDlg(`Delete the show "${SH.title}"? Episode scripts you wrote stay in your scripts.`, 'Delete').then(y => { if (!y) return; DB.tomb = DB.tomb || {}; DB.tomb[SH.id] = Date.now(); DB.shows = DB.shows.filter(s => s.id !== SH.id); save(true); closeShow(); toast('Show deleted'); }); }
+  showDel() { deleteShowNow(SH); }
 };
 function newShowDialog() {
   dialog(`<h2 style="margin-top:0">New show</h2><label class="f">Title</label><input class="in" id="nsT" placeholder="Untitled show">

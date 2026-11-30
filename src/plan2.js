@@ -121,7 +121,7 @@ function bindMood(root, owner, rerender, saveFn) {
   root.addEventListener('click', async e => {
     const t = e.target.closest('[data-madd],[data-mdel],[data-paladd],[data-paldel]'); if (!t) return;
     if (t.dataset.madd) { const v = await pickImage(); if (!v) return; const id = await IMG.put(v); (owner.mood = owner.mood || []).push({ img: id, cap: '' }); saveFn(); rerender(); }
-    else if (t.dataset.mdel) { const [x] = owner.mood.splice(+t.dataset.mdel, 1); if (x) IMG.del(x.img); saveFn(); rerender(); }
+    else if (t.dataset.mdel) { const i = +t.dataset.mdel, [x] = owner.mood.splice(i, 1); saveFn(); rerender(); toastUndo('Picture removed', () => { owner.mood.splice(i, 0, x); saveFn(); rerender(); }); }
     else if (t.dataset.paladd) { (owner.palette = owner.palette || []).push(pick(COLORS)); saveFn(); rerender(); }
     else if (t.dataset.paldel) { owner.palette.pop(); saveFn(); rerender(); }
   });

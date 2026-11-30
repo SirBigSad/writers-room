@@ -1,20 +1,21 @@
 /* Writers Room — library, navigation, menus, start-up. */
-const TABS = { script: renderScript, outline: renderOutline, scenes: renderScenes, cast: renderCast, bible: renderBible, coach: renderCoach, prod: renderProd };
-const VIEW_ID = { script: 'vScript', outline: 'vOutline', scenes: 'vScenes', cast: 'vCast', bible: 'vBible', coach: 'vCoach', prod: 'vProd' };
+const TABS = { script: renderScript, outline: renderOutline, scenes: renderScenes, cast: renderCast, coach: renderCoach, more: renderMore, bible: renderBible, prod: renderProd };
+const VIEW_ID = { script: 'vScript', outline: 'vOutline', scenes: 'vScenes', cast: 'vCast', bible: 'vBible', coach: 'vCoach', prod: 'vProd', more: 'vMore' };
 
 function setHeader() {
   const t = $('#ttl');
   if (!P) { t.innerHTML = '<b>Writers Room</b><small>Movies and shows, start to finish</small>'; return; }
   t.innerHTML = `<b>${esc(P.title || 'Untitled')}</b><small>${esc(fmt().name)}${P.titlePage.episode ? ' · ' + esc(P.titlePage.episode) : ''}</small>`;
 }
-function showView(id) { $$('main .view').forEach(v => v.hidden = v.id !== id); }
+function showView(id) { $$('main .view').forEach(v => { const on = v.id === id; if (on && v.hidden) { v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter'); } v.hidden = !on; }); }
 function setTab(tab) {
   if (!P) return;
   if (READ.on && tab !== 'script') stopRead();
   flush(); DB.settings.tab = tab; save();
   document.body.classList.remove('typing');
-  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab || (tab === 'prod' && b.dataset.tab === 'scenes')));
-  showView(VIEW_ID[tab]); $('#findBtn').hidden = tab !== 'script'; $('#fab').hidden = tab !== 'script';
+  if (tab !== 'script') exitFocus();
+  $$('#tabs button').forEach(b => { const on = b.dataset.tab === tab || ((tab === 'prod' || tab === 'bible') && b.dataset.tab === 'more'); b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  showView(VIEW_ID[tab]); $('#fab').hidden = tab !== 'script';
   TABS[tab]();
   growAll($('#' + VIEW_ID[tab]));
   if (tab !== 'script') $('#' + VIEW_ID[tab]).scrollTop = 0;
@@ -25,11 +26,12 @@ function openProject(id) {
   DB.settings.open = id; save();
   document.body.classList.remove('lib'); $('#back').hidden = false; setHeader();
   setTab(DB.settings.tab || 'script');
+  setTimeout(() => tourDlg(), 400);
 }
 function closeProject() {
   if (READ.on) stopRead();
   flush(); P = null; SH = null; DB.settings.open = null; DB.settings.show = null; save();
-  document.body.classList.add('lib'); document.body.classList.remove('typing'); $('#back').hidden = true; $('#findBtn').hidden = true; $('#fab').hidden = true; setHeader(); renderLib();
+  exitFocus(); document.body.classList.add('lib'); document.body.classList.remove('typing'); $('#back').hidden = true; $('#fab').hidden = true; setHeader(); renderLib();
 }
 
 /* ---------- library ---------- */
@@ -45,13 +47,13 @@ function renderLib() {
   ${recent && !q ? `<button class="cont" data-open="${recent.id}"><small>CONTINUE WRITING</small><b>${esc(recent.title || 'Untitled')}</b><span class="small mute">${layout(recent).pages.toFixed(1)} pages · edited ${timeAgo(recent.updated)}</span></button>` : ''}
   ${goalCardHTML()}
   ${all.length > 4 ? `<div class="libtools"><input class="in" id="libq" placeholder="Search scripts" value="${esc(renderLib.q || '')}"></div>` : ''}
-  ${list.length ? list.map(p => { const L = layout(p); return `<button class="proj" data-open="${p.id}"><span class="pg"><i></i></span><span class="grow"><b>${esc(p.title || 'Untitled')}</b><span class="small mute">${esc((FORMATS[p.format] || FORMATS.film).name)} · ${L.pages.toFixed(1)} pages · edited ${timeAgo(p.updated)}</span>${p.sample ? '<span class="chip" style="margin-top:6px">Sample to explore</span>' : ''}</span></button>`; }).join('')
-      : '<div class="empty">No scripts yet. Start one, or import a Fountain or Final Draft file.</div>'}
+  ${list.length ? list.map(p => { const L = layout(p); return `<button class="proj" data-open="${p.id}">${poster(p.title, FORMATS[p.format].kind === 'tv' ? 'EPISODE' : 'FILM')}<span class="grow"><b>${esc(p.title || 'Untitled')}</b><span class="small mute">${esc((FORMATS[p.format] || FORMATS.film).name)} · ${L.pages.toFixed(1)} pages · edited ${timeAgo(p.updated)}</span>${p.sample ? '<span class="chip" style="margin-top:6px">Sample to explore</span>' : ''}</span></button>`; }).join('')
+      : emptyState('script', q ? 'No scripts match' : 'Your first script starts here', q ? 'Try another word.' : 'Start a movie, a short or a TV episode, or import a Fountain or Final Draft file.', q ? null : ['+ New script', 'id="newP2"'])}
   <div class="libsec"><h2>Shows</h2><button class="btn sm" id="newS">+ New show</button></div>
-  ${(DB.shows || []).length ? DB.shows.slice().sort((a, z) => z.updated - a.updated).map(s => `<button class="proj show" data-show="${s.id}"><span class="pg"><i></i></span><span class="grow"><b>${esc(s.title)}</b><span class="small mute">${s.eps.length} episodes · ${s.eps.filter(e => e.pid).length} written · ${esc((FORMATS[s.format] || FORMATS.anim).name)}</span></span></button>`).join('')
+  ${(DB.shows || []).length ? DB.shows.slice().sort((a, z) => z.updated - a.updated).map(s => `<button class="proj show" data-show="${s.id}">${poster(s.title, 'SHOW')}<span class="grow"><b>${esc(s.title)}</b><span class="small mute">${s.eps.length} episodes · ${s.eps.filter(e => e.pid).length} written · ${esc((FORMATS[s.format] || FORMATS.anim).name)}</span></span></button>`).join('')
       : '<p class="mute small">Plan a whole season: episodes, character arcs and running gags, then write each episode.</p>'}
   </div>`;
-  $('#newS').onclick = newShowDialog;
+  $('#newS').onclick = newShowDialog; if ($('#newP2')) $('#newP2').onclick = newProjectDialog;
   if ($('#goalCard')) $('#goalCard').onclick = goalDlg;
   $('#newP').onclick = newProjectDialog; $('#impP').onclick = importMenu;
   const lq = $('#libq'); if (lq) lq.oninput = () => { renderLib.q = lq.value; renderLib(); const n = $('#libq'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
@@ -80,36 +82,19 @@ function newProjectDialog() {
 
 /* ---------- menus ---------- */
 function projectMenu() {
+  if (!P && SH) return openMenu([['#Show'], ['Episode ideas', () => SHOW_ACT.ideas(), '', 'tool'], ['Delete show', () => deleteShowNow(SH), 'Moves it to Trash', 'trash'], ['#App'], ['Search', searchDlg, '', 'search'], ['Settings', settingsDlg, '', 'settings']]);
   if (!P) return openMenu([
-    ['New script', newProjectDialog], ['New show (season planner)', newShowDialog], ['Import a script', importMenu], null,
-    ['Sync phone and computer', syncDlg, Sync.cfg().token ? 'On' : 'Keep scripts the same on every device'], ['Daily writing goal', goalDlg, goalWords() ? goalWords() + ' words a day' : 'Off'], null,
-    ['Save a backup of everything', backup, 'Keep it somewhere safe, like Google Drive'], ['Restore a backup', restoreBackup], null,
-    ['About', aboutDlg]
+    ['#Create'], ['New script', newProjectDialog, '', 'plus'], ['New show', newShowDialog, 'Plan a whole season', 'show'], ['Import a script', importMenu, 'Fountain, Final Draft, text', 'import'],
+    ['#Your work'], ['Sync phone and computer', syncDlg, Sync.cfg().token ? 'On' : 'Off', 'sync'], ['Daily writing goal', goalDlg, goalWords() ? goalWords() + ' words a day' : 'Off', 'goal'], ['Trash', trashDlg, (DB.trash || []).length + ' items', 'trash'], ['Automatic backups', backupsDlg, 'The last 7 days', 'backup'],
+    ['#App'], ['Settings', settingsDlg, 'Theme, text size and more', 'settings'], ['About', aboutDlg, '', 'help']
   ]);
   openMenu([
-    ['Export / share', exportMenu, 'PDF, Final Draft, Fountain, text'],
-    ['Table read', startRead, 'Hear the script read aloud, a voice for every character'],
-    ['Writing sprint', sprintDlg, SPRINT.on ? 'Running' : 'Race the clock'],
-    ['Notes', commentsDlg, ((P.comments || []).filter(c => !c.done).length || 'No') + ' open · send a review copy, import notes'],
-    ['Compare versions', compareDlg, 'See exactly what changed between drafts'],
-    ['Production', () => setTab('prod'), 'Breakdowns, stripboard schedule, call sheets'],
-    ['Revisions', revisionDlg, P.rev && P.rev.on ? 'Marking changes in ' + REV[P.rev.level][0] : 'Coloured revisions, starred changes, locked scene numbers'],
-    ['Save this version', () => dialog('<h3>Save this version</h3><label class="f">Name</label><input class="in" id="sv" value="Draft ' + ((P.snaps || []).length + 1) + '">', [['Cancel', null, 'ghost'], ['Save', d => $('#sv', d).value || 'Saved version']]).then(l => { if (l) { snapshot(l); toast('Version saved'); } }), 'A copy you can go back to'],
-    ['Versions', versionsDlg, (P.snaps || []).length + ' saved'],
-    ['Find and replace', findDialog],
-    null,
-    [DB.settings.view === 'page' ? 'View: true page size' : 'View: comfortable text', () => { DB.settings.view = DB.settings.view === 'page' ? 'comfort' : 'page'; save(); if (DB.settings.tab === 'script') renderScript(); }, 'Switch between real page proportions and bigger text'],
-    ['Text size', textSizeDlg, (DB.settings.fs || 17) + ' px on the phone page'],
-    [DB.settings.darkPaper ? 'Paper: dark' : 'Paper: light', () => { DB.settings.darkPaper = !DB.settings.darkPaper; save(); if (DB.settings.tab === 'script') renderScript(); }, 'Dark paper for writing at night'],
-    [DB.settings.sceneNums ? 'Scene numbers: on' : 'Scene numbers: off', () => { DB.settings.sceneNums = !DB.settings.sceneNums; save(); if (DB.settings.tab === 'script') renderScript(); }],
-    ['Change format', changeFormat, fmt().name],
-    ['Keyboard and editing help', helpDlg],
-    null,
-    ['Daily writing goal', goalDlg], ['Sync phone and computer', syncDlg, Sync.cfg().token ? 'On' : 'Off'],
-    null,
-    ['Duplicate script', () => { const c = JSON.parse(JSON.stringify(P)); c.id = uid(); c.title += ' (copy)'; c.snaps = []; c.created = c.updated = Date.now(); delete c.sample; DB.projects.unshift(c); save(true); openProject(c.id); toast('Duplicated'); }],
-    ['Delete script', () => confirmDlg(`Delete "${P.title}"? This can't be undone unless you have a backup.`, 'Delete').then(y => { if (y) { DB.tomb = DB.tomb || {}; DB.tomb[P.id] = Date.now(); (DB.shows || []).forEach(s => s.eps.forEach(e => { if (e.pid === P.id) delete e.pid; })); DB.projects = DB.projects.filter(p => p.id !== P.id); save(true); closeProject(); toast('Deleted'); } })],
-    ['Back to all scripts', closeProject]
+    ['#Write'], ['Focus mode', enterFocus, 'Just you and the page', 'focus'], ['Find and replace', findDialog, '', 'find'], ['Writing sprint', sprintDlg, SPRINT.on ? 'Running' : 'Race the clock', 'sprint'],
+    ['#Share'], ['Export', exportMenu, 'PDF, Final Draft, Fountain, review copy', 'export'], ['Notes', commentsDlg, ((P.comments || []).filter(c => !c.done).length || 'No') + ' open', 'notes'],
+    ['#Drafts'], ['Save this version', () => dialog('<h3>Save this version</h3><label class="f">Name</label><input class="in" id="sv" value="Draft ' + ((P.snaps || []).length + 1) + '">', [['Cancel', null, 'ghost'], ['Save', d => $('#sv', d).value || 'Saved version']]).then(l => { if (l) { snapshot(l); toast('Version saved'); } }), '', 'versions'], ['Compare versions', compareDlg, '', 'compare'],
+    ['#Script'], ['Change format', changeFormat, fmt().name, 'script'], ['Duplicate script', () => { const c = JSON.parse(JSON.stringify(P)); c.id = uid(); c.title += ' (copy)'; c.snaps = []; c.created = c.updated = Date.now(); delete c.sample; DB.projects.unshift(c); save(true); openProject(c.id); toast('Duplicated'); }, '', 'dup'],
+    ['Delete script', () => deleteProjectNow(P), 'Moves it to Trash for 30 days', 'trash'],
+    ['#App'], ['Settings', settingsDlg, 'Theme, text size, paper, backups', 'settings'], ['Keyboard and editing help', helpDlg, '', 'help']
   ]);
 }
 function versionsDlg() {
@@ -166,11 +151,12 @@ function addSample() {
 function init() {
   load();
   if (!DB.projects.length && !DB.settings.seeded) { addSample(); DB.settings.seeded = true; save(true); }
-  bindEditor(); bindPlayer(); syncDot();
+  purgeTrash(); applyLook(); bindEditor(); bindPlayer(); bindGestures(); syncDot();
+  let wasWide = wide(); addEventListener('resize', () => { if (wide() !== wasWide) { wasWide = wide(); if (P && DB.settings.tab === 'script' && !document.body.classList.contains('typing')) renderScript(); } });
   $('#tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); };
   $('#back').onclick = closeProject;
   $('#menuBtn').onclick = projectMenu;
-  $('#findBtn').onclick = findDialog;
+  $('#findBtn').onclick = searchDlg; $('#findBtn').hidden = false; $('#focusExit').onclick = exitFocus;
   $('#scrim').onclick = () => closeDlg(null);
   $('#fab').onclick = writeAtEnd;
   // text boxes grow as you type
@@ -187,15 +173,15 @@ function init() {
   let dy0 = null;
   $('#dlg').addEventListener('touchstart', e => { dy0 = $('#dlg').scrollTop <= 0 && e.touches[0].clientY - $('#dlg').getBoundingClientRect().top < 60 ? e.touches[0].clientY : null; }, { passive: true });
   $('#dlg').addEventListener('touchend', e => { if (dy0 != null && e.changedTouches[0].clientY - dy0 > 70) closeDlg(null); dy0 = null; }, { passive: true });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlg').hidden) closeDlg(null); if ((e.ctrlKey || e.metaKey) && e.key === 'f' && P) { e.preventDefault(); findDialog(); } if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); flush(); toast('Saved'); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlg').hidden) closeDlg(null); if ((e.ctrlKey || e.metaKey) && e.key === 'f' && P) { e.preventDefault(); findDialog(); } if ((e.ctrlKey || e.metaKey) && e.key === 'k') { e.preventDefault(); searchDlg(); } if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); flush(); toast('Saved'); } });
   // keep the element bar above the on-screen keyboard
   if (window.visualViewport) { const fit = () => { const kb = $('#kb'); const off = innerHeight - visualViewport.height - visualViewport.offsetTop; kb.style.bottom = Math.max(0, off) + 'px'; }; visualViewport.addEventListener('resize', fit); visualViewport.addEventListener('scroll', fit); }
   // phone back button (Android): close dialogs, leave the editor, then go to the library
   history.pushState({ wr: 1 }, '');
-  addEventListener('popstate', () => { if (READ.on) stopRead(); else if (!$('#dlg').hidden) closeDlg(null); else if (document.body.classList.contains('typing')) { document.activeElement && document.activeElement.blur(); document.body.classList.remove('typing'); } else if (P || SH) closeProject(); else { history.back(); return; } history.pushState({ wr: 1 }, ''); });
+  addEventListener('popstate', () => { if (READ.on) stopRead(); else if (document.body.classList.contains('focus') && $('#dlg').hidden) exitFocus(); else if (!$('#dlg').hidden) closeDlg(null); else if (document.body.classList.contains('typing')) { document.activeElement && document.activeElement.blur(); document.body.classList.remove('typing'); } else if (P || SH) closeProject(); else { history.back(); return; } history.pushState({ wr: 1 }, ''); });
   if (DB.settings.open && DB.projects.some(p => p.id === DB.settings.open)) openProject(DB.settings.open);
   else if (DB.settings.show && (DB.shows || []).some(s => s.id === DB.settings.show)) openShow(DB.settings.show);
   else renderLib();
-  Sync.run();
+  Sync.run(); setTimeout(autoBackup, 3000);
 }
 init();

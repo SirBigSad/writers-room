@@ -77,7 +77,7 @@ function renderScenes() {
     ${sceneSegs('cards')}
     <p class="mute">Your script as index cards. Drag a card by its ⠿ handle to move the whole scene. Tap Details for its story line, goal and mood.</p>
     <input class="in" id="scq" placeholder="Search scenes, characters, summaries" value="${esc(renderScenes.q || '')}" style="margin-bottom:12px">
-    ${sc.length ? '' : '<div class="empty">No scenes yet. Add a scene heading in the Script tab, or tap + Scene.</div>'}
+    ${sc.length ? '' : emptyState('scene', 'No scenes yet', 'Every scene heading you write (INT. KITCHEN - NIGHT) becomes a card here.', ['+ Scene', 'id="addScene2"'])}
     <div class="cards">${list.map(s => {
       const hd = s.act && s.act !== lastAct ? `<div class="secthd">${esc(s.act)}</div>` : ''; lastAct = s.act;
       const who = [...new Set([...s.chars, ...s.mentions])];
@@ -103,7 +103,7 @@ function renderScenes() {
     else if (t.dataset.det) sceneDetails(t.dataset.det);
     else if (t.dataset.sseg2) { renderScenes.seg = t.dataset.sseg2; renderScenes(); }
   };
-  $('#goProd').onclick = () => setTab('prod');
+  $('#goProd').onclick = () => setTab('prod'); if ($('#addScene2')) $('#addScene2').onclick = () => $('#addScene').click();
   if (!q) makeSortable($('#vScenes .cards'), '.scard', '.grip', (from, to) => { moveSceneTo(from, to); renderScenes(); toast('Scene moved'); });
   $('#addScene').onclick = () => { const b = { id: uid(), t: 'h', x: '' }; P.blocks.push(b, { id: uid(), t: 'a', x: '' }); save(); pendingFocus = [b.id, 0]; setTab('script'); };
 }
@@ -139,7 +139,7 @@ function renderCast() {
     <div class="row"><h1 class="grow" style="margin:0">Cast</h1><button class="btn sm pri" id="addChar">+ Character</button></div>
     ${castSegs('list')}
     <p class="mute">Everyone who speaks shows up here automatically. Give the main ones a profile: what they want, what they need, and how they talk.</p>
-    ${list.length ? '' : '<div class="empty">No characters yet. Type a character name in the script, or add one here.</div>'}
+    ${list.length ? '' : emptyState('cast', 'No characters yet', 'Anyone who speaks in the script shows up here by themselves. You can also add someone now and plan them first.')}
     <div class="cast">${list.map(c => { const pr = P.chars[c.name] || {}; return `<button class="who" data-ch="${esc(c.name)}">
       <span class="av" style="background:${colorFor(c.name)}">${esc(c.name[0] || '?')}</span>
       <span class="grow"><b>${esc(c.name)}</b><span class="small mute">${esc(pr.role || 'No role yet')} · ${c.speeches} speeches · ${c.scenes.size}/${sc.length} scenes</span><span class="bar"><i style="width:${c.words / max * 100}%"></i></span></span></button>`; }).join('')}</div></div>`;
@@ -171,7 +171,7 @@ function editChar(name) {
       : `<label class="f">${l}<span>${esc(h)}</span></label>${k === 'age' ? `<input class="in" data-cf="${k}" value="${esc(pr[k] || '')}">` : `<textarea class="in" data-cf="${k}">${esc(pr[k] || '')}</textarea>`}`).join('')}
     ${c.firstId ? `<p style="margin-top:14px"><button class="btn sm" data-gofirst="${c.firstId}">Go to first line</button></p>` : ''}`,
     [['Delete profile', 'del', 'ghost'], ['Done', 'ok']]).then(r => {
-      if (r === 'del') { confirmDlg(`Delete ${name}'s profile? Their lines in the script stay.`, 'Delete').then(y => { if (y) { delete P.chars[name]; save(); renderCast(); } }); return; }
+      if (r === 'del') { const old = P.chars[name]; delete P.chars[name]; save(); renderCast(); toastUndo(`${name}'s profile deleted`, () => { P.chars[name] = old; save(); renderCast(); }); return; }
       renderCast();
     });
   const d = $('#dlg');

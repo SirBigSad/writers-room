@@ -112,7 +112,7 @@ function setupEdit(s) {
   dialog(`<h3>${esc(s.name)}</h3><label class="f">Name</label><input class="in" id="seN" value="${esc(s.name)}"><label class="f">Note</label><textarea class="in" id="seT">${esc(s.note || '')}</textarea>
     <div class="row" style="margin-top:10px">${s.setup ? `<button class="btn sm" data-sego="${s.setup}">Go to setup</button>` : ''}${s.payoff ? `<button class="btn sm" data-sego="${s.payoff}">Go to payoff</button>` : '<span class="small mute">No payoff yet</span>'}</div>`,
     [['Delete', 'del', 'ghost'], ['Save', d => ({ n: $('#seN', d).value, t: $('#seT', d).value })]]).then(r => {
-      if (r === 'del') { P.setups = P.setups.filter(x => x !== s); save(); refreshCurrent(); return; }
+      if (r === 'del') { const i = P.setups.indexOf(s); P.setups.splice(i, 1); save(); refreshCurrent(); toastUndo('Setup deleted', () => { P.setups.splice(i, 0, s); save(); refreshCurrent(); }); return; }
       if (r) { s.name = r.n || s.name; s.note = r.t; save(); refreshCurrent(); }
     });
   $('#dlg').onclick = e => { const g = e.target.closest('[data-sego]'); if (g) { closeDlg(); gotoBlock(g.dataset.sego); } };

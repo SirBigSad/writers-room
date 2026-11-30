@@ -22,8 +22,8 @@ function save(now) {
 function flush() {
   clearTimeout(saveT); if (!dirty) return; dirty = false;
   if (P) P.updated = Date.now();
-  try { localStorage.setItem(KEY, JSON.stringify(DB)); }
-  catch (e) { toast('Could not save: storage is full. Save a backup and delete old drafts.'); }
+  try { localStorage.setItem(KEY, JSON.stringify(DB)); if (typeof savedPill === 'function' && P) savedPill(true); }
+  catch (e) { toast('Could not save: storage is full. Save a backup and delete old drafts.'); if (typeof savedPill === 'function') savedPill(false); }
   if (typeof Sync !== 'undefined') Sync.schedule();
   if (typeof pushWidget === 'function') pushWidget();
 }
@@ -31,7 +31,7 @@ window.appSave = flush;
 window.addEventListener('pagehide', flush);
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); }
+function toast(msg) { const t = $('#toast'); t.classList.remove('act'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); }
 window.appToast = toast;
 
 /* dialog: html string, returns a promise resolved with the clicked button's value */
@@ -53,7 +53,7 @@ function growAll(root) { requestAnimationFrame(() => (root || document).querySel
 function closeDlg(v) { $('#dlg').hidden = true; $('#scrim').hidden = true; const r = dlgResolve; dlgResolve = null; if (r) r(v); }
 function confirmDlg(msg, yes = 'Yes') { return dialog(`<p>${esc(msg)}</p>`, [['Cancel', false, 'ghost'], [yes, true]]); }
 function menu(items) {
-  return dialog('<div class="menu">' + items.map((it, i) => it ? `<button data-mi="${i}"><span>${esc(it[0])}${it[2] ? `<small>${esc(it[2])}</small>` : ''}</span></button>` : '<hr style="border:0;border-top:1px solid var(--line);margin:4px 0">').join('') + '</div>', [['Close', null, 'ghost']]).then(() => {});
+  return dialog('<div class="menu">' + items.map((it, i) => !it ? '<hr style="border:0;border-top:1px solid var(--line);margin:4px 0">' : it[0][0] === '#' && !it[1] ? `<div class="mh">${esc(it[0].slice(1))}</div>` : `<button data-mi="${i}">${it[3] ? ic(it[3]) : ''}<span>${esc(it[0])}${it[2] ? `<small>${esc(it[2])}</small>` : ''}</span></button>`).join('') + '</div>', [['Close', null, 'ghost']]).then(() => {});
 }
 document.addEventListener('click', e => {
   const m = e.target.closest('[data-mi]'); if (!m || !menu.items) return;

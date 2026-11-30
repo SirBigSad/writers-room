@@ -47,6 +47,8 @@ Every push builds a new APK automatically. Updates install over the old version 
 
 **Polish (build 5)**: notes from others through a review copy anyone can open and tap to comment, title page designs with a logo, PDF watermarks, a spell check that knows your character names and slang, dark paper, writing stats over time (30 days, busiest hours, pages per draft), and a home-screen widget with today's words and your streak.
 
+**Design and ease of use (build 6)**: a More tab for everything beyond writing, a tidy sectioned menu, a Settings screen, search across scenes, lines, characters, notes and tools, a first-run tour, friendly empty screens, focus mode with typewriter scrolling, long-press a line for a quick menu, swipe a line to change its element, a smart keyboard bar, vibration on taps, four themes (Night, Paper, Studio, High contrast), smooth motion (or reduced), poster covers, a side panel on tablets and landscape, a Saved indicator, Undo instead of "are you sure?", daily automatic backups (7 days), a 30-day Trash, and app-wide text size.
+
 **Files**: export a real industry-format PDF (with (MORE)/(CONT'D), scene numbers and revision stars), Final Draft .fdx, print-ready pages, Fountain (opens in Final Draft, Highland, WriterDuet, Fade In), plain text and an outline document. Import Fountain, plain text and Final Draft `.fdx`. Saved versions you can restore, and full backups.
 
 ## Files

@@ -123,7 +123,7 @@ const PROD_ACT = {
     dl.onclick = e => { if (e.target.id === 'bdGo') { closeDlg(); gotoBlock(id); } };
   },
   addDay() { strips().push({ k: 'd', id: uid() }); save(); renderProd(); },
-  delDay(id) { P.strips = strips().filter(x => x.id !== id); save(); renderProd(); },
+  delDay(id) { const st = strips(), i = st.findIndex(x => x.id === id), d = st[i]; st.splice(i, 1); save(); renderProd(); toastUndo('Day break removed', () => { strips().splice(i, 0, d); save(); renderProd(); }); },
   auto() {
     confirmDlg('Re-order every strip by location and time of day, and add day breaks? Your current order will be replaced.', 'Auto-schedule').then(y => {
       if (!y) return; const sc = scenes(), ppd = P.ppd || 5;

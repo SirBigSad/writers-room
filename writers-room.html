@@ -311,17 +311,72 @@ ins{background:#6fd3a040;color:inherit;text-decoration:none;border-radius:3px}de
 .jbars i,.dbars i,.hbars i{display:block;border-radius:3px 3px 0 0;min-height:2px;background:var(--blue)}
 .jbars span{font-size:10px;color:var(--mute);text-align:center}
 .hbars span{position:absolute;bottom:-16px;left:0;font-size:10px;color:var(--mute);white-space:nowrap}.hbars{margin-bottom:18px}
+/* ---------- build 6: UI/UX ---------- */
+:root{--desk:#101115}
+body[data-theme=paper]{--bg:#f3f1ea;--panel:#fffdf8;--panel2:#ebe7dc;--line:#dcd6c8;--ink:#1f1f22;--mute:#6b675e;--desk:#e2ddd0;--red:#e2483a;--blue:#2f6fd6;--green:#1f9d63;--gold:#b7800d;color-scheme:light}
+body[data-theme=studio]{--bg:#0f1724;--panel:#152033;--panel2:#1d2a40;--line:#2a3a55;--ink:#eef3fb;--mute:#93a3bd;--desk:#0a111d;--red:#ff7a59;--paper:#eef3fc}
+body[data-theme=contrast]{--bg:#000;--panel:#0c0c0c;--panel2:#1c1c1c;--line:#6a6a6a;--ink:#fff;--mute:#dadada;--desk:#000;--red:#ff6b5b;--blue:#a8cbff;--green:#7dffb5;--gold:#ffd84d;--paper:#fff}
+body[data-theme=contrast] .page{color:#000}
+#vScript{background:var(--desk)}
+.sbar{background:color-mix(in srgb,var(--desk) 92%,transparent)}
+.cont{background:linear-gradient(135deg,color-mix(in srgb,var(--red) 18%,var(--panel)),var(--panel));border-color:color-mix(in srgb,var(--red) 40%,var(--line))}
+.ic{flex:none;vertical-align:middle}
+.menu button .ic{color:var(--mute)}
+.menu .mh{font:700 12px var(--sans);color:var(--red);letter-spacing:.03em;padding:14px 12px 4px;text-transform:uppercase}
+.emptyx{text-align:center;padding:36px 18px;color:var(--mute);display:grid;justify-items:center;gap:8px}.emptyx .ic{color:var(--red);opacity:.85}.emptyx b{color:var(--ink);font:600 19px var(--serif)}.emptyx p{margin:0 0 6px;max-width:34ch}
+.seth{margin:20px 0 6px;font:700 12px var(--sans);color:var(--red);text-transform:uppercase;letter-spacing:.04em}
+.setrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);min-height:52px;cursor:pointer}.setrow span{flex:1}.setrow b{display:block;font-weight:600}.setrow small{color:var(--mute);font-size:13px}
+.sw2{appearance:none;-webkit-appearance:none;width:48px;height:28px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);position:relative;flex:none;cursor:pointer;transition:background .15s}
+.sw2::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--mute);transition:transform .15s,background .15s}
+.sw2:checked{background:var(--red);border-color:var(--red)}.sw2:checked::after{transform:translateX(20px);background:#fff}
+.thsw{display:block;height:28px;border-radius:8px;margin-bottom:8px;border:1px solid var(--line)}
+.th-night{background:linear-gradient(90deg,#16171c 60%,#f8f6f0 60%)}.th-paper{background:linear-gradient(90deg,#f3f1ea 60%,#fff 60%)}.th-studio{background:linear-gradient(90deg,#0f1724 60%,#eef3fc 60%)}.th-contrast{background:linear-gradient(90deg,#000 60%,#fff 60%)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{display:grid;gap:4px;align-content:start;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;min-height:118px}
+.tile .ic{color:var(--red);margin-bottom:6px}.tile b{font:600 16px var(--serif)}.tile small{color:var(--mute);font-size:13px;line-height:1.3}
+.srch{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 10px}.srch .in{border:0;background:none;padding-left:0}.srch .ic{color:var(--mute)}
+.sgrp{font:700 12px var(--sans);color:var(--red);text-transform:uppercase;letter-spacing:.03em;margin:14px 0 4px}
+.sitem{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:10px 6px;min-height:48px}.sitem:hover{background:var(--panel2)}
+.sitem .ic{color:var(--mute);margin-top:2px}.sitem b{display:block;font-weight:600;font-size:15px}.sitem small{display:block;color:var(--mute);font-size:13px}
+mark{background:#ffcf5c66;color:inherit;border-radius:3px}
+.tour{text-align:center;padding:10px 6px 0}.tour .ic{color:var(--red)}.tour h2{margin:12px 0 8px}.tour p{color:var(--mute);max-width:38ch;margin:0 auto}
+.dots2{display:flex;gap:6px;justify-content:center;margin:16px 0 4px}.dots2 span{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots2 span.on{background:var(--red);width:22px;border-radius:9px}
+body.focus header.top,body.focus .sbar,body.focus nav.tabs,body.focus .fab,body.focus .scrhelp{display:none!important}
+body.focus #page .el{opacity:.32;transition:opacity .2s}body.focus #page .el.cur,body.focus #page .el:focus{opacity:1}
+body.focus .page{box-shadow:none}
+#focusExit{position:fixed;top:calc(8px + var(--safe-t));right:10px;z-index:22;background:var(--panel);color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:6px 12px;min-height:36px;font-size:13px;opacity:.8}
+body.typing #focusExit{opacity:.5}
+.savedpill{display:inline-flex;align-items:center;gap:4px;font-size:12px;border-radius:99px;padding:3px 8px;flex:none}.savedpill.ok{color:var(--green);background:color-mix(in srgb,var(--green) 14%,transparent)}.savedpill.bad{color:#fff;background:var(--red)}
+#toast.act{pointer-events:auto;display:flex;gap:14px;align-items:center;padding:8px 8px 8px 16px}#toast button{background:none;border:0;color:var(--red);font-weight:700;min-height:36px;padding:0 10px}
+.poster{flex:none;width:54px;height:76px;border-radius:6px;padding:6px 5px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;box-shadow:0 6px 14px #0006;overflow:hidden;position:relative}
+.poster small{position:absolute;top:5px;left:5px;font:700 7px var(--sans);letter-spacing:.06em;opacity:.85}.poster b{font:700 9.5px/1.08 var(--serif);word-break:break-word}
+.split{display:block}
+@media(min-width:1000px){.split{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;padding-right:16px;align-items:start}.split .page{margin-left:auto;margin-right:auto}
+#side{position:sticky;top:56px;max-height:calc(100vh - 150px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px;margin-top:14px}}
+#side .sn2{font:700 13px var(--mono);color:var(--mute);min-width:26px}
+.sbeat{padding:8px 4px;border-bottom:1px solid var(--line)}.sbeat p{margin:2px 0 0;font-size:13.5px}.sbeat.done b{color:var(--green)}
+.kbhint{flex:none;align-self:stretch;display:flex;align-items:center;font-size:12px;color:var(--mute);padding:0 8px 0 4px;white-space:nowrap;position:sticky;left:-8px;background:var(--panel);z-index:1;box-shadow:6px 0 8px var(--panel)}.kbhint b{color:var(--blue)}
+.view.enter{animation:vin .18s ease-out}
+@keyframes vin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.chip.on{animation:pop .18s ease-out}@keyframes pop{50%{transform:scale(1.08)}}
+.tile:active,.proj:active,.btn:active,.sitem:active{transform:scale(.98)}
+body.nomotion *,body.nomotion *::before,body.nomotion *::after{animation:none!important;transition:none!important}
+.scard .acts button,.scard .acts select{min-height:44px}
+#kb button{min-height:44px}
+.chip{min-height:34px}
 @keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){#dlg{animation:none}.beat .hd .chev{transition:none}}
 </style>
 </head>
 <body class="lib">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-bible" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/></symbol><symbol id="i-prod" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="11" rx="1.5"/><path d="M3 9l2.5-5 3.5 1.5L7 9M10.5 9l2-4.5 3.5 1.5L14 9"/></symbol><symbol id="i-read" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></symbol><symbol id="i-notes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></symbol><symbol id="i-export" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v7h14v-7"/></symbol><symbol id="i-compare" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="7.5" height="16" rx="1.5"/><path d="M5.5 9h3M16 9h3M16 13h3"/></symbol><symbol id="i-versions" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></symbol><symbol id="i-rev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M12.5 10l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z"/></symbol><symbol id="i-sprint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 13V9M9.5 2.5h5M18.5 6.5l1.5-1.5"/></symbol><symbol id="i-focus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4"/></symbol><symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></symbol><symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .6-1.5 1.2-1.5 2.5"/><path d="M12 17h.01"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol><symbol id="i-scene" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 9h18M7 5v4M11 5v4M15 5v4"/></symbol><symbol id="i-cast" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.8 3.5-5.8 7-5.8s6.2 2 7 5.8"/></symbol><symbol id="i-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></symbol><symbol id="i-tool" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 00-5 5L4 17l3 3 5.5-5.5a4 4 0 005-5l-2.5 2.5-2.5-.5-.5-2.5z"/></symbol><symbol id="i-find" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="6"/><path d="M14.5 14.5L20 20M7.5 10h5"/></symbol><symbol id="i-script" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h5"/></symbol><symbol id="i-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 3l4 3 4-3M8 21h8"/></symbol><symbol id="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0114-5.3L20 9M20 4v5h-5M20 12a8 8 0 01-14 5.3L4 15M4 20v-5h5"/></symbol><symbol id="i-backup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10h14V9M10 13h4"/></symbol><symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></symbol><symbol id="i-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/></symbol><symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></symbol><symbol id="i-more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="1.8"/><circle cx="12" cy="6" r="1.8"/><circle cx="18" cy="6" r="1.8"/><circle cx="6" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18" cy="12" r="1.8"/><circle cx="6" cy="18" r="1.8"/><circle cx="12" cy="18" r="1.8"/><circle cx="18" cy="18" r="1.8"/></symbol><symbol id="i-dup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="1.5"/><path d="M16 8V4H4v12h4"/></symbol><symbol id="i-goal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-import" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 10l5 5 5-5"/><path d="M5 13v7h14v-7"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol></svg>
 <div class="app">
   <header class="top">
     <button class="ib" id="back" aria-label="All scripts" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="ttl" id="ttl"><b>Writers Room</b><small>Movies and shows, start to finish</small></div>
+    <span class="savedpill" id="savedPill" hidden role="status"></span>
     <span class="syncdot" id="syncDot" hidden title="Sync"></span>
-    <button class="ib" id="findBtn" aria-label="Find" hidden><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+    <button class="ib" id="findBtn" aria-label="Search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
     <button class="ib" id="menuBtn" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
   </header>
   <nav class="tabs" id="tabs">
@@ -329,8 +384,8 @@ ins{background:#6fd3a040;color:inherit;text-decoration:none;border-radius:3px}de
     <button data-tab="outline"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/></svg>Outline</button>
     <button data-tab="scenes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="8" height="6" rx="1"/><rect x="13" y="5" width="8" height="6" rx="1"/><rect x="3" y="14" width="8" height="6" rx="1"/><rect x="13" y="14" width="8" height="6" rx="1"/></svg>Scenes</button>
     <button data-tab="cast"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M17.5 14.5c2 .3 3.5 2 4 4.5"/></svg>Cast</button>
-    <button data-tab="bible"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/></svg>Bible</button>
     <button data-tab="coach"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Coach</button>
+    <button data-tab="more"><svg width="22" height="22"><use href="#i-more"/></svg>More</button>
   </nav>
   <main id="main">
     <section class="view" id="vLib"></section>
@@ -342,11 +397,13 @@ ins{background:#6fd3a040;color:inherit;text-decoration:none;border-radius:3px}de
     <section class="view" id="vCoach" hidden></section>
     <section class="view" id="vShow" hidden></section>
     <section class="view" id="vProd" hidden></section>
+    <section class="view" id="vMore" hidden></section>
   </main>
 </div>
 <div id="kb"><div class="rowx sug" id="kbSug"></div><div class="bot"><div class="rowx els" id="kbEls"></div><div class="fixed"><button data-k="undo" aria-label="Undo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button><button data-k="enter" class="go" aria-label="New line"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5v7a3 3 0 01-3 3H5"/><path d="M9 11l-4 4 4 4"/></svg></button><button data-k="done" aria-label="Done"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div></div></div>
 <button class="fab" id="fab" aria-label="Write" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
 <div id="player" hidden></div>
+<button id="focusExit" hidden aria-label="Leave focus mode">Exit focus</button>
 <div id="scrim" hidden></div>
 <div id="dlg" role="dialog" aria-modal="true" hidden></div>
 <div id="toast" role="status"></div>
@@ -597,8 +654,8 @@ function save(now) {
 function flush() {
   clearTimeout(saveT); if (!dirty) return; dirty = false;
   if (P) P.updated = Date.now();
-  try { localStorage.setItem(KEY, JSON.stringify(DB)); }
-  catch (e) { toast('Could not save: storage is full. Save a backup and delete old drafts.'); }
+  try { localStorage.setItem(KEY, JSON.stringify(DB)); if (typeof savedPill === 'function' && P) savedPill(true); }
+  catch (e) { toast('Could not save: storage is full. Save a backup and delete old drafts.'); if (typeof savedPill === 'function') savedPill(false); }
   if (typeof Sync !== 'undefined') Sync.schedule();
   if (typeof pushWidget === 'function') pushWidget();
 }
@@ -606,7 +663,7 @@ window.appSave = flush;
 window.addEventListener('pagehide', flush);
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); }
+function toast(msg) { const t = $('#toast'); t.classList.remove('act'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); }
 window.appToast = toast;
 
 /* dialog: html string, returns a promise resolved with the clicked button's value */
@@ -628,7 +685,7 @@ function growAll(root) { requestAnimationFrame(() => (root || document).querySel
 function closeDlg(v) { $('#dlg').hidden = true; $('#scrim').hidden = true; const r = dlgResolve; dlgResolve = null; if (r) r(v); }
 function confirmDlg(msg, yes = 'Yes') { return dialog(`<p>${esc(msg)}</p>`, [['Cancel', false, 'ghost'], [yes, true]]); }
 function menu(items) {
-  return dialog('<div class="menu">' + items.map((it, i) => it ? `<button data-mi="${i}"><span>${esc(it[0])}${it[2] ? `<small>${esc(it[2])}</small>` : ''}</span></button>` : '<hr style="border:0;border-top:1px solid var(--line);margin:4px 0">').join('') + '</div>', [['Close', null, 'ghost']]).then(() => {});
+  return dialog('<div class="menu">' + items.map((it, i) => !it ? '<hr style="border:0;border-top:1px solid var(--line);margin:4px 0">' : it[0][0] === '#' && !it[1] ? `<div class="mh">${esc(it[0].slice(1))}</div>` : `<button data-mi="${i}">${it[3] ? ic(it[3]) : ''}<span>${esc(it[0])}${it[2] ? `<small>${esc(it[2])}</small>` : ''}</span></button>`).join('') + '</div>', [['Close', null, 'ghost']]).then(() => {});
 }
 document.addEventListener('click', e => {
   const m = e.target.closest('[data-mi]'); if (!m || !menu.items) return;
@@ -753,9 +810,9 @@ function renderScript() {
   document.body.classList.toggle('multi', !!fmt().multi);
   document.body.classList.toggle('darkpaper', !!DB.settings.darkPaper);
   document.body.style.setProperty('--fs', (DB.settings.fs || 17) + 'px');
-  v.innerHTML = `<div class="sbar" id="sbar"></div><div class="page" id="page">${P.blocks.map(blockHTML).join('')}</div>
+  v.innerHTML = `<div class="sbar" id="sbar"></div><div class="split"><div><div class="page" id="page">${P.blocks.map(blockHTML).join('')}</div></div>${wide() ? '<aside id="side" aria-label="Side panel"></aside>' : ''}</div>
   <div class="wrap scrhelp" style="padding:0 14px"><p class="mute small">Enter = next element · Tab = change element · Backspace on an empty line removes it. On a phone, use the bar above the keyboard.</p></div>`;
-  marks();
+  marks(); if (wide()) sidePanel();
   if (pendingFocus) { const [id, pos] = pendingFocus; pendingFocus = null; focusBlock(id, pos); }
 }
 function blockHTML(b) {
@@ -767,7 +824,7 @@ const blockOf = el => P.blocks.find(b => b.id === el.dataset.id);
 
 /* page numbers, page breaks, scene numbers, status bar */
 let marksT = null;
-function marksSoon() { clearTimeout(marksT); marksT = setTimeout(marks, 700); }
+function marksSoon() { clearTimeout(marksT); marksT = setTimeout(() => { marks(); if (wide() && $('#side')) sidePanel(); }, 700); }
 function marks() {
   const page = $('#page'); if (!page) return;
   const L = layout(), nums = sceneNums(); let dual = false;
@@ -835,6 +892,7 @@ function focusBlock(id, pos = 'end') {
   const el = elOf(id); if (!el) return;
   const len = el.textContent.length;
   setCaret(el, pos === 'end' ? len : clamp(pos, 0, len));
+  if (DB.settings.typewriter || document.body.classList.contains('focus')) { requestAnimationFrame(() => typewriter(el)); return; }
   const r = el.getBoundingClientRect(), vh = window.visualViewport ? visualViewport.height : innerHeight;
   if (r.top < 60 || r.bottom > vh - 110) el.scrollIntoView({ block: 'center' });
 }
@@ -842,7 +900,7 @@ const textOf = el => el.textContent.replace(/ /g, ' ');
 
 /* ---------- editing ---------- */
 function setType(b, t, el) {
-  if (b.t !== t) { pushUndo(true); markRev(b); }
+  if (b.t !== t) { pushUndo(true); markRev(b); countEl(t); haptic(6); }
   b.t = t; el = el || elOf(b.id);
   if (el) { el.className = `el t-${t}`; el.dataset.ph = PH[t]; el.setAttribute('autocapitalize', EL[t].caps ? 'characters' : 'sentences'); }
   if (t === 'p') { b.x = b.x.replace(/^\(|\)$/g, ''); if (el) { el.textContent = b.x; setCaret(el, b.x.length); } }
@@ -861,7 +919,7 @@ function syncBlock(el) {
   else if (b.t === 'a' && /^(CUT|SMASH CUT|MATCH CUT|DISSOLVE|FADE) TO:$/.test(x)) setType(b, 't', el);
   save(); marksSoon(); refreshSug();
 }
-function insertAfter(i, t, x = '') { const nb = { id: uid(), t, x }; markRev(nb); P.blocks.splice(i + 1, 0, nb); return nb; }
+function insertAfter(i, t, x = '') { const nb = { id: uid(), t, x }; markRev(nb); countEl(t); P.blocks.splice(i + 1, 0, nb); return nb; }
 
 function doEnter(el) {
   pushUndo(true);
@@ -918,10 +976,10 @@ function bindEditor() {
     else if (e.key === 'ArrowDown' && caretPos(el) === textOf(el).length) { const i = blockIndex(el.dataset.id); if (i < P.blocks.length - 1) { e.preventDefault(); focusBlock(P.blocks[i + 1].id, 0); } }
     else if ((e.ctrlKey || e.metaKey) && /^[1-9]$/.test(e.key)) { e.preventDefault(); setType(blockOf(el), EL_ORDER[+e.key - 1], el); }
   });
-  v.addEventListener('input', e => { const el = e.target.closest && e.target.closest('.el'); if (el) syncBlock(el); });
+  v.addEventListener('input', e => { const el = e.target.closest && e.target.closest('.el'); if (el) { syncBlock(el); if (DB.settings.typewriter || document.body.classList.contains('focus')) { cancelAnimationFrame(syncBlock.tw); syncBlock.tw = requestAnimationFrame(() => typewriter(el)); } } });
   v.addEventListener('focusin', e => {
     const el = e.target.closest && e.target.closest('.el'); if (!el) return;
-    curId = el.dataset.id; document.body.classList.add('typing'); refreshKb(); updateBar();
+    curId = el.dataset.id; document.body.classList.add('typing'); refreshKb(); updateBar(); markCurrent();
   });
   v.addEventListener('focusout', e => {
     const el = e.target.closest && e.target.closest('.el'); if (!el) return;
@@ -958,7 +1016,7 @@ function moveBlock(i, d) { pushUndo(true); const j = i + d; if (j < 0 || j >= P.
 /* ---------- element bar + suggestions ---------- */
 function refreshKb() {
   const b = curId && P && P.blocks.find(x => x.id === curId); if (!b) return;
-  $('#kbEls').innerHTML = EL_ORDER.map(t => `<button data-el="${t}" class="${b.t === t ? 'on' : ''}">${EL[t].short}</button>`).join('');
+  $('#kbEls').innerHTML = `<span class="kbhint">↵ <b>${EL[NEXT_ENTER[b.t]].short}</b></span>` + barOrder(b.t).map(t => `<button data-el="${t}" class="${b.t === t ? 'on' : ''}" aria-pressed="${b.t === t}">${EL[t].short}</button>`).join('');
   const on = $('#kbEls .on'); if (on) on.scrollIntoView({ inline: 'nearest', block: 'nearest' });
   refreshSug();
 }
@@ -1126,7 +1184,7 @@ function renderScenes() {
     ${sceneSegs('cards')}
     <p class="mute">Your script as index cards. Drag a card by its ⠿ handle to move the whole scene. Tap Details for its story line, goal and mood.</p>
     <input class="in" id="scq" placeholder="Search scenes, characters, summaries" value="${esc(renderScenes.q || '')}" style="margin-bottom:12px">
-    ${sc.length ? '' : '<div class="empty">No scenes yet. Add a scene heading in the Script tab, or tap + Scene.</div>'}
+    ${sc.length ? '' : emptyState('scene', 'No scenes yet', 'Every scene heading you write (INT. KITCHEN - NIGHT) becomes a card here.', ['+ Scene', 'id="addScene2"'])}
     <div class="cards">${list.map(s => {
       const hd = s.act && s.act !== lastAct ? `<div class="secthd">${esc(s.act)}</div>` : ''; lastAct = s.act;
       const who = [...new Set([...s.chars, ...s.mentions])];
@@ -1152,7 +1210,7 @@ function renderScenes() {
     else if (t.dataset.det) sceneDetails(t.dataset.det);
     else if (t.dataset.sseg2) { renderScenes.seg = t.dataset.sseg2; renderScenes(); }
   };
-  $('#goProd').onclick = () => setTab('prod');
+  $('#goProd').onclick = () => setTab('prod'); if ($('#addScene2')) $('#addScene2').onclick = () => $('#addScene').click();
   if (!q) makeSortable($('#vScenes .cards'), '.scard', '.grip', (from, to) => { moveSceneTo(from, to); renderScenes(); toast('Scene moved'); });
   $('#addScene').onclick = () => { const b = { id: uid(), t: 'h', x: '' }; P.blocks.push(b, { id: uid(), t: 'a', x: '' }); save(); pendingFocus = [b.id, 0]; setTab('script'); };
 }
@@ -1188,7 +1246,7 @@ function renderCast() {
     <div class="row"><h1 class="grow" style="margin:0">Cast</h1><button class="btn sm pri" id="addChar">+ Character</button></div>
     ${castSegs('list')}
     <p class="mute">Everyone who speaks shows up here automatically. Give the main ones a profile: what they want, what they need, and how they talk.</p>
-    ${list.length ? '' : '<div class="empty">No characters yet. Type a character name in the script, or add one here.</div>'}
+    ${list.length ? '' : emptyState('cast', 'No characters yet', 'Anyone who speaks in the script shows up here by themselves. You can also add someone now and plan them first.')}
     <div class="cast">${list.map(c => { const pr = P.chars[c.name] || {}; return `<button class="who" data-ch="${esc(c.name)}">
       <span class="av" style="background:${colorFor(c.name)}">${esc(c.name[0] || '?')}</span>
       <span class="grow"><b>${esc(c.name)}</b><span class="small mute">${esc(pr.role || 'No role yet')} · ${c.speeches} speeches · ${c.scenes.size}/${sc.length} scenes</span><span class="bar"><i style="width:${c.words / max * 100}%"></i></span></span></button>`; }).join('')}</div></div>`;
@@ -1220,7 +1278,7 @@ function editChar(name) {
       : `<label class="f">${l}<span>${esc(h)}</span></label>${k === 'age' ? `<input class="in" data-cf="${k}" value="${esc(pr[k] || '')}">` : `<textarea class="in" data-cf="${k}">${esc(pr[k] || '')}</textarea>`}`).join('')}
     ${c.firstId ? `<p style="margin-top:14px"><button class="btn sm" data-gofirst="${c.firstId}">Go to first line</button></p>` : ''}`,
     [['Delete profile', 'del', 'ghost'], ['Done', 'ok']]).then(r => {
-      if (r === 'del') { confirmDlg(`Delete ${name}'s profile? Their lines in the script stay.`, 'Delete').then(y => { if (y) { delete P.chars[name]; save(); renderCast(); } }); return; }
+      if (r === 'del') { const old = P.chars[name]; delete P.chars[name]; save(); renderCast(); toastUndo(`${name}'s profile deleted`, () => { P.chars[name] = old; save(); renderCast(); }); return; }
       renderCast();
     });
   const d = $('#dlg');
@@ -1973,7 +2031,7 @@ const PROD_ACT = {
     dl.onclick = e => { if (e.target.id === 'bdGo') { closeDlg(); gotoBlock(id); } };
   },
   addDay() { strips().push({ k: 'd', id: uid() }); save(); renderProd(); },
-  delDay(id) { P.strips = strips().filter(x => x.id !== id); save(); renderProd(); },
+  delDay(id) { const st = strips(), i = st.findIndex(x => x.id === id), d = st[i]; st.splice(i, 1); save(); renderProd(); toastUndo('Day break removed', () => { strips().splice(i, 0, d); save(); renderProd(); }); },
   auto() {
     confirmDlg('Re-order every strip by location and time of day, and add day breaks? Your current order will be replaced.', 'Auto-schedule').then(y => {
       if (!y) return; const sc = scenes(), ppd = P.ppd || 5;
@@ -2191,7 +2249,7 @@ const epProject = ep => ep.pid && DB.projects.find(p => p.id === ep.pid);
 function openShow(id) {
   flush(); SH = (DB.shows || []).find(s => s.id === id); if (!SH) return renderLib();
   P = null; DB.settings.open = null; DB.settings.show = id; save();
-  document.body.classList.add('lib'); $('#back').hidden = false; $('#findBtn').hidden = true; $('#fab').hidden = true;
+  document.body.classList.add('lib'); $('#back').hidden = false; $('#fab').hidden = true;
   $('#ttl').innerHTML = `<b>${esc(SH.title)}</b><small>Season planner · ${esc((FORMATS[SH.format] || FORMATS.anim).name)}</small>`;
   showView('vShow'); renderShow();
 }
@@ -2248,11 +2306,12 @@ function showArcs() {
 }
 function showGags() {
   return `<p class="mute">Running gags and callbacks across the season. Tick the episodes where each one appears so you can build and pay them off.</p>
+  ${SH.gags.length ? '' : emptyState('star', 'No running gags yet', 'A joke that comes back and grows each time is gold. Add one and tick where it appears.')}
   ${SH.gags.map(g => { const n = SH.eps.filter(e => (g.eps || {})[e.id]).length; return `<div class="card">
     <div class="row"><input class="in grow" style="font-weight:600" data-f="gag|${g.id}|name" value="${esc(g.name)}" placeholder="Name of the gag"><button class="btn sm ghost" data-sa="gagDel" data-id="${g.id}">Delete</button></div>
     <textarea class="in" style="margin-top:8px" data-f="gag|${g.id}|desc" placeholder="How it works, how it escalates, how it pays off">${esc(g.desc || '')}</textarea>
     <div class="row" style="margin-top:8px">${SH.eps.map((e, i) => `<button class="chip epchip ${(g.eps || {})[e.id] ? 'on' : ''}" data-sa="gagEp" data-id="${g.id}|${e.id}">Ep ${i + 1}</button>`).join('')}</div>
-    <p class="small mute" style="margin:6px 0 0">In ${n} of ${SH.eps.length} episodes${n >= 3 ? '. Make sure it grows each time.' : ''}</p></div>`; }).join('') || '<div class="empty">No running gags yet.</div>'}
+    <p class="small mute" style="margin:6px 0 0">In ${n} of ${SH.eps.length} episodes${n >= 3 ? '. Make sure it grows each time.' : ''}</p></div>`; }).join('')}
   <button class="btn" data-sa="addGag" style="width:100%">+ Running gag</button>`;
 }
 function showBible() {
@@ -2276,7 +2335,7 @@ const SHOW_ACT = {
   addEp() { SH.eps.push({ id: uid(), title: '', logline: '', a: '', b: '', c: '', status: 'idea' }); saveShow(); renderShow(); const v = $('#vShow'); v.scrollTop = v.scrollHeight; },
   epUp(id) { const i = SH.eps.findIndex(e => e.id === id); if (i > 0) { SH.eps.splice(i - 1, 0, SH.eps.splice(i, 1)[0]); saveShow(); renderShow(); } },
   epDown(id) { const i = SH.eps.findIndex(e => e.id === id); if (i < SH.eps.length - 1) { SH.eps.splice(i + 1, 0, SH.eps.splice(i, 1)[0]); saveShow(); renderShow(); } },
-  epDel(id) { confirmDlg('Delete this episode from the season? A script you already wrote stays in your scripts.', 'Delete').then(y => { if (y) { SH.eps = SH.eps.filter(e => e.id !== id); saveShow(); renderShow(); } }); },
+  epDel(id) { const i = SH.eps.findIndex(e => e.id === id), ep = SH.eps[i]; SH.eps.splice(i, 1); saveShow(); renderShow(); toastUndo('Episode deleted', () => { SH.eps.splice(i, 0, ep); saveShow(); renderShow(); }); },
   openEp(id) { const ep = SH.eps.find(e => e.id === id), p = epProject(ep); if (p) { DB.settings.tab = 'script'; openProject(p.id); } },
   writeEp(id) {
     const ep = SH.eps.find(e => e.id === id), i = SH.eps.indexOf(ep), B = SH.bible;
@@ -2296,12 +2355,12 @@ const SHOW_ACT = {
   },
   ideas() { ideaDlg(x => { SH.eps.push({ id: uid(), title: '', logline: x.a, a: x.a, b: x.b, c: '', status: 'idea' }); saveShow(); renderShow(); toast('Added as a new episode'); }); },
   addGag() { SH.gags.push({ id: uid(), name: '', desc: '', eps: {} }); saveShow(); renderShow(); },
-  gagDel(id) { SH.gags = SH.gags.filter(g => g.id !== id); saveShow(); renderShow(); },
+  gagDel(id) { const i = SH.gags.findIndex(g => g.id === id), g = SH.gags[i]; SH.gags.splice(i, 1); saveShow(); renderShow(); toastUndo('Gag deleted', () => { SH.gags.splice(i, 0, g); saveShow(); renderShow(); }); },
   gagEp(key, btn) { const [gid, eid] = key.split('|'), g = SH.gags.find(x => x.id === gid); g.eps = g.eps || {}; g.eps[eid] = !g.eps[eid]; saveShow(); btn.classList.toggle('on', g.eps[eid]); },
   addCast() { SH.cast.push({ name: '', desc: '' }); saveShow(); renderShow(); },
-  castDel(i) { SH.cast.splice(+i, 1); saveShow(); renderShow(); },
+  castDel(i) { const c = SH.cast.splice(+i, 1)[0]; saveShow(); renderShow(); toastUndo('Removed ' + (c.name || 'cast member'), () => { SH.cast.splice(+i, 0, c); saveShow(); renderShow(); }); },
   goBible() { renderShow.seg = 'bible'; renderShow(); },
-  showDel() { confirmDlg(`Delete the show "${SH.title}"? Episode scripts you wrote stay in your scripts.`, 'Delete').then(y => { if (!y) return; DB.tomb = DB.tomb || {}; DB.tomb[SH.id] = Date.now(); DB.shows = DB.shows.filter(s => s.id !== SH.id); save(true); closeShow(); toast('Show deleted'); }); }
+  showDel() { deleteShowNow(SH); }
 };
 function newShowDialog() {
   dialog(`<h2 style="margin-top:0">New show</h2><label class="f">Title</label><input class="in" id="nsT" placeholder="Untitled show">
@@ -2475,7 +2534,7 @@ function bindMap() {
       <label class="f">Type</label><select class="in" id="rT">${REL_TYPES.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select><label class="f">How they feel about each other <span>Optional</span></label><input class="in" id="rN" placeholder="Married 15 years, still competing">`,
       [['Cancel', null, 'ghost'], ['Add', d => ({ a: $('#rA', d).value, b: $('#rB', d).value, type: $('#rT', d).value, note: $('#rN', d).value })]]).then(r => { if (!r || r.a === r.b) return; (P.rels = P.rels || []).push(r); save(); renderCast(); });
   };
-  $('#vCast').addEventListener('click', e => { const x = e.target.closest('[data-relx]'); if (x) { P.rels.splice(+x.dataset.relx, 1); save(); renderCast(); } });
+  $('#vCast').addEventListener('click', e => { const x = e.target.closest('[data-relx]'); if (x) { const i = +x.dataset.relx, r = P.rels.splice(i, 1)[0]; save(); renderCast(); toastUndo('Relationship removed', () => { P.rels.splice(i, 0, r); save(); renderCast(); }); } });
 }
 
 /* ---------- daily goals, streaks and sprints ---------- */
@@ -2666,7 +2725,7 @@ function bindMood(root, owner, rerender, saveFn) {
   root.addEventListener('click', async e => {
     const t = e.target.closest('[data-madd],[data-mdel],[data-paladd],[data-paldel]'); if (!t) return;
     if (t.dataset.madd) { const v = await pickImage(); if (!v) return; const id = await IMG.put(v); (owner.mood = owner.mood || []).push({ img: id, cap: '' }); saveFn(); rerender(); }
-    else if (t.dataset.mdel) { const [x] = owner.mood.splice(+t.dataset.mdel, 1); if (x) IMG.del(x.img); saveFn(); rerender(); }
+    else if (t.dataset.mdel) { const i = +t.dataset.mdel, [x] = owner.mood.splice(i, 1); saveFn(); rerender(); toastUndo('Picture removed', () => { owner.mood.splice(i, 0, x); saveFn(); rerender(); }); }
     else if (t.dataset.paladd) { (owner.palette = owner.palette || []).push(pick(COLORS)); saveFn(); rerender(); }
     else if (t.dataset.paldel) { owner.palette.pop(); saveFn(); rerender(); }
   });
@@ -2812,7 +2871,7 @@ function setupEdit(s) {
   dialog(`<h3>${esc(s.name)}</h3><label class="f">Name</label><input class="in" id="seN" value="${esc(s.name)}"><label class="f">Note</label><textarea class="in" id="seT">${esc(s.note || '')}</textarea>
     <div class="row" style="margin-top:10px">${s.setup ? `<button class="btn sm" data-sego="${s.setup}">Go to setup</button>` : ''}${s.payoff ? `<button class="btn sm" data-sego="${s.payoff}">Go to payoff</button>` : '<span class="small mute">No payoff yet</span>'}</div>`,
     [['Delete', 'del', 'ghost'], ['Save', d => ({ n: $('#seN', d).value, t: $('#seT', d).value })]]).then(r => {
-      if (r === 'del') { P.setups = P.setups.filter(x => x !== s); save(); refreshCurrent(); return; }
+      if (r === 'del') { const i = P.setups.indexOf(s); P.setups.splice(i, 1); save(); refreshCurrent(); toastUndo('Setup deleted', () => { P.setups.splice(i, 0, s); save(); refreshCurrent(); }); return; }
       if (r) { s.name = r.n || s.name; s.note = r.t; save(); refreshCurrent(); }
     });
   $('#dlg').onclick = e => { const g = e.target.closest('[data-sego]'); if (g) { closeDlg(); gotoBlock(g.dataset.sego); } };
@@ -3063,23 +3122,321 @@ function pushWidget() {
 
 </script>
 <script>
+/* Writers Room — UI/UX layer: icons, Settings, search, the More tab, the tour, empty states, focus mode,
+   typewriter scrolling, line gestures, the smart keyboard bar, haptics, themes, the tablet side panel,
+   posters, the Saved indicator, undo for deletes, automatic backups, trash, and app-wide text size. */
+
+const ic = (name, size = 20) => `<svg class="ic" width="${size}" height="${size}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+function haptic(ms = 8) { if (DB.settings.haptics === false) return; try { navigator.vibrate && navigator.vibrate(ms); } catch (e) { } }
+
+/* ---------- empty states ---------- */
+function emptyState(icon, title, text, btn) {
+  return `<div class="emptyx">${ic(icon, 44)}<b>${esc(title)}</b><p>${esc(text)}</p>${btn ? `<button class="btn pri" ${btn[1]}>${esc(btn[0])}</button>` : ''}</div>`;
+}
+
+/* ---------- appearance ---------- */
+const THEMES = [['night', 'Night', 'Dark room, warm page'], ['paper', 'Paper', 'Light and bright'], ['studio', 'Studio', 'Deep blue, cool page'], ['contrast', 'High contrast', 'Easiest to read']];
+function applyLook() {
+  const s = DB.settings, b = document.body;
+  b.dataset.theme = s.theme || 'night';
+  b.classList.toggle('nomotion', !!s.reduceMotion);
+  b.style.zoom = (s.ui || 100) / 100;
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(b).getPropertyValue('--bg').trim() || '#16171c';
+}
+
+/* ---------- Settings ---------- */
+function settingsDlg() {
+  const s = DB.settings, row = (k, l, d, on) => `<label class="setrow"><span><b>${l}</b>${d ? `<small>${d}</small>` : ''}</span><input type="checkbox" class="sw2" data-set="${k}" ${on ? 'checked' : ''}></label>`;
+  dialog(`<h2 style="margin-top:0">Settings</h2>
+    <h3 class="seth">Look</h3>
+    <div class="fmt" id="thPick">${THEMES.map(([k, l, d]) => `<button data-th="${k}" class="${(s.theme || 'night') === k ? 'on' : ''}"><span class="thsw th-${k}"></span><b>${l}</b><span class="small mute">${d}</span></button>`).join('')}</div>
+    <label class="f">App text size <span>Makes everything bigger or smaller</span></label><div class="row"><button class="btn" data-ui="-10" aria-label="Smaller">A−</button><b id="uiV" style="min-width:60px;text-align:center">${s.ui || 100}%</b><button class="btn" data-ui="10" aria-label="Bigger">A+</button></div>
+    <label class="f">Script text size</label><div class="row"><button class="btn" data-fs2="-1" aria-label="Smaller script text">A−</button><b id="fsV" style="min-width:60px;text-align:center">${s.fs || 17} px</b><button class="btn" data-fs2="1" aria-label="Bigger script text">A+</button></div>
+    ${row('darkPaper', 'Dark paper', 'A dark script page for writing at night', s.darkPaper)}
+    ${row('pageView', 'True page size', 'Real page proportions instead of phone-sized text', s.view === 'page')}
+    ${row('sceneNums', 'Scene numbers', '', s.sceneNums !== false)}
+    ${row('reduceMotion', 'Reduce motion', 'Turn off animations', s.reduceMotion)}
+    <h3 class="seth">Writing</h3>
+    ${row('typewriter', 'Typewriter scrolling', 'Keep the line you\'re typing in the middle of the screen', s.typewriter)}
+    ${row('smartBar', 'Smart keyboard bar', 'Puts the elements you use most first', s.smartBar !== false)}
+    ${row('haptics', 'Vibrate on taps', 'A light buzz when you switch elements', s.haptics !== false)}
+    ${row('sysSpell', 'Phone spell-check underlines', '', s.sysSpell !== false)}
+    ${row('swipeLines', 'Swipe a line to change it', 'Swipe right or left on a line to step through elements', s.swipeLines !== false)}
+    <div class="row" style="margin-top:8px"><button class="btn sm" data-sx="goal">Daily goal · ${goalWords() || 'off'}</button><button class="btn sm" data-sx="tour">Show the tour again</button></div>
+    <h3 class="seth">Your work</h3>
+    <div class="row"><button class="btn sm" data-sx="sync">${ic('sync', 16)} Sync ${Sync.cfg().token ? 'on' : 'off'}</button><button class="btn sm" data-sx="backups">${ic('backup', 16)} Automatic backups</button><button class="btn sm" data-sx="trash">${ic('trash', 16)} Trash${(DB.trash || []).length ? ' · ' + DB.trash.length : ''}</button><button class="btn sm" data-sx="backup">Save a backup file</button><button class="btn sm" data-sx="restore">Restore from file</button></div>
+    <p class="small mute" style="margin-top:16px">Writers Room · your work stays on this device unless you turn on sync.</p>`, [['Done', null]]).then(() => { if (P) setTab(DB.settings.tab); else if (SH) renderShow(); else renderLib(); });
+  const d = $('#dlg');
+  d.onchange = e => {
+    const k = e.target.dataset.set; if (!k) return; const on = e.target.checked;
+    if (k === 'pageView') s.view = on ? 'page' : 'comfort'; else s[k] = on;
+    save(); applyLook(); haptic();
+  };
+  d.onclick = e => {
+    const th = e.target.closest('[data-th]'); if (th) { s.theme = th.dataset.th; save(); applyLook(); $$('#thPick button').forEach(b => b.classList.toggle('on', b === th)); haptic(); return; }
+    const u = e.target.closest('[data-ui]'); if (u) { s.ui = clamp((s.ui || 100) + +u.dataset.ui, 80, 140); $('#uiV').textContent = s.ui + '%'; save(); applyLook(); return; }
+    const f = e.target.closest('[data-fs2]'); if (f) { s.fs = clamp((s.fs || 17) + +f.dataset.fs2, 12, 24); $('#fsV').textContent = s.fs + ' px'; document.body.style.setProperty('--fs', s.fs + 'px'); save(); return; }
+    const x = e.target.closest('[data-sx]'); if (!x) return; closeDlg();
+    ({ goal: goalDlg, tour: () => tourDlg(true), sync: syncDlg, backups: backupsDlg, trash: trashDlg, backup, restore: restoreBackup })[x.dataset.sx]();
+  };
+}
+
+/* ---------- More tab ---------- */
+function renderMore() {
+  const open = (P.comments || []).filter(c => !c.done).length;
+  const tiles = [
+    ['bible', 'Story bible', 'Title page, logline, world, mood board', "setTab('bible')"],
+    ['prod', 'Production', 'Breakdowns, schedule, call sheets', "setTab('prod')"],
+    ['read', 'Table read', 'Hear it read aloud', 'startRead()'],
+    ['notes', 'Notes', open ? open + ' open' : 'Review copies and line notes', 'commentsDlg()'],
+    ['export', 'Export and share', 'PDF, Final Draft, Fountain', 'exportMenu()'],
+    ['compare', 'Compare versions', 'What changed between drafts', 'compareDlg()'],
+    ['versions', 'Versions', (P.snaps || []).length + ' saved', 'versionsDlg()'],
+    ['rev', 'Revisions', P.rev && P.rev.on ? 'Marking in ' + REV[P.rev.level][0] : 'Coloured pages, starred lines', 'revisionDlg()'],
+    ['sprint', 'Writing sprint', SPRINT.on ? 'Running' : 'Race the clock', 'sprintDlg()'],
+    ['focus', 'Focus mode', 'Just you and the page', 'enterFocus()'],
+    ['settings', 'Settings', 'Theme, text size, backups, trash', 'settingsDlg()'],
+    ['help', 'Help and tour', 'How the editor works', 'tourDlg(true)']
+  ];
+  $('#vMore').innerHTML = `<div class="wrap"><h1>More</h1><div class="tiles">${tiles.map(([i, t, d, fn]) => `<button class="tile" data-run="${esc(fn)}">${ic(i, 26)}<b>${t}</b><small>${esc(d)}</small></button>`).join('')}</div></div>`;
+  $('#vMore').onclick = e => { const t = e.target.closest('[data-run]'); if (!t) return; haptic(); RUN[t.dataset.run](); };
+}
+const RUN = { "setTab('bible')": () => setTab('bible'), "setTab('prod')": () => setTab('prod'), 'startRead()': () => startRead(), 'commentsDlg()': () => commentsDlg(), 'exportMenu()': () => exportMenu(), 'compareDlg()': () => compareDlg(), 'versionsDlg()': () => versionsDlg(), 'revisionDlg()': () => revisionDlg(), 'sprintDlg()': () => sprintDlg(), 'enterFocus()': () => enterFocus(), 'settingsDlg()': () => settingsDlg(), 'tourDlg(true)': () => tourDlg(true) };
+
+/* ---------- search everything ---------- */
+const FEATURES = [
+  ['Table read', 'read aloud voices listen', () => startRead()], ['Export PDF', 'pdf print export share', () => exportPDFDlg()], ['Final Draft export', 'fdx final draft', () => exportMenu()],
+  ['Compare versions', 'compare diff changes', () => compareDlg()], ['Save this version', 'snapshot version', () => projectMenuAction('save')], ['Revisions', 'revision colour star lock scene numbers', () => revisionDlg()],
+  ['Production', 'breakdown schedule stripboard', () => setTab('prod')], ['Call sheet', 'call sheet shoot day', () => { renderProd.seg = 'rep'; setTab('prod'); }], ['Shooting schedule', 'schedule strips days', () => { renderProd.seg = 'sched'; setTab('prod'); }],
+  ['Spell check', 'spelling typos dictionary', () => { renderCoach.seg = 'spell'; setTab('coach'); }], ['Comedy stats', 'jokes laughs per page', () => { renderCoach.seg = 'comedy'; setTab('coach'); }], ['Setups and payoffs', 'setup payoff plant', () => { renderCoach.seg = 'setups'; setTab('coach'); }],
+  ['Script checkup', 'coach score problems', () => { renderCoach.seg = 'check'; setTab('coach'); }], ['Relationship map', 'map relationships', () => { renderCast.seg = 'map'; setTab('cast'); }], ['Voice check', 'voice guess who', () => { renderCast.seg = 'voice'; setTab('cast'); }],
+  ['Timeline', 'corkboard lanes mood chart', () => { renderScenes.seg = 'tl'; setTab('scenes'); }], ['Locations', 'places sets', () => { renderScenes.seg = 'locs'; setTab('scenes'); }], ['Mood board', 'pictures palette', () => setTab('bible')],
+  ['Title page', 'title page logo design', () => setTab('bible')], ['Notes', 'comments review', () => commentsDlg()], ['Review copy', 'send notes feedback', () => saveFile(safeName(P.title) + '_review.html', 'text/html', reviewCopy())],
+  ['Find and replace', 'find replace', () => findDialog()], ['Focus mode', 'focus distraction', () => enterFocus()], ['Writing sprint', 'sprint timer', () => sprintDlg()],
+  ['Episode ideas', 'idea generator', () => ideaDlg(x => toast('Open the Outline to use ideas'))], ['Change format', 'format feature sitcom', () => changeFormat()]
+];
+const GLOBAL_FEATURES = [['Settings', 'theme text size dark', () => settingsDlg()], ['Daily writing goal', 'goal streak words', () => goalDlg()], ['Sync', 'sync phone computer gist', () => syncDlg()], ['Trash', 'deleted restore', () => trashDlg()], ['Automatic backups', 'backup restore', () => backupsDlg()], ['New script', 'new create', () => newProjectDialog()], ['New show', 'season planner', () => newShowDialog()], ['Import', 'import fountain fdx', () => importMenu()]];
+function projectMenuAction(k) { if (k === 'save') { snapshot('Draft ' + ((P.snaps || []).length + 1)); toast('Version saved'); } }
+function searchDlg() {
+  dialog(`<div class="srch">${ic('search', 20)}<input class="in" id="sq" placeholder="${P ? 'Search scenes, lines, characters, tools' : 'Search scripts, shows and tools'}" autocomplete="off"></div><div id="sres"></div>`, [['Close', null, 'ghost']]);
+  const inp = $('#sq'); setTimeout(() => inp.focus(), 60);
+  const run = () => {
+    const q = inp.value.trim().toLowerCase(), out = [], R = [];
+    if (!q) { $('#sres').innerHTML = `<p class="small mute" style="margin-top:12px">Try a character's name, a line of dialogue, a location, or a tool like "call sheet".</p>`; return; }
+    const hit = s => String(s || '').toLowerCase().includes(q);
+    const group = (title, items) => { if (items.length) out.push(`<div class="sgrp">${title}</div>` + items.join('')); };
+    const item = (icn, main, sub, act) => { R.push(act); return `<button class="sitem" data-si="${R.length - 1}">${ic(icn, 18)}<span><b>${main}</b>${sub ? `<small>${sub}</small>` : ''}</span></button>`; };
+    const mark = s => { s = String(s); const i = s.toLowerCase().indexOf(q); if (i < 0) return esc(s.slice(0, 90)); const a = Math.max(0, i - 30); return (a ? '…' : '') + esc(s.slice(a, i)) + '<mark>' + esc(s.slice(i, i + q.length)) + '</mark>' + esc(s.slice(i + q.length, i + q.length + 50)); };
+    if (P) {
+      const sc = scenes(), nums = sceneNums();
+      group('Scenes', sc.filter(s => hit(s.heading) || hit(s.meta.syn)).slice(0, 6).map(s => item('scene', `${esc(nums[s.id])}. ${mark(s.heading)}`, s.meta.syn ? mark(s.meta.syn) : 'p.' + s.page, () => gotoBlock(s.id))));
+      group('Characters', Object.keys(cast()).filter(hit).slice(0, 6).map(n => item('cast', mark(n), (P.chars[n] || {}).role || '', () => { setTab('cast'); editChar(n); })));
+      group('Lines', P.blocks.filter(b => b.t !== 'h' && hit(b.x)).slice(0, 12).map(b => item('line', mark(b.x), EL[b.t].name + ' · p.' + ((layout().per[b.id] || {}).page || 1), () => gotoBlock(b.id))));
+      group('Notes', (P.comments || []).filter(c => hit(c.text)).slice(0, 5).map(c => item('notes', mark(c.text), esc(c.who), () => gotoBlock(c.block))));
+      group('Locations', locationList().filter(l => hit(l.name)).slice(0, 5).map(l => item('prod', mark(l.name), l.scenes.length + ' scenes', () => { renderScenes.seg = 'locs'; setTab('scenes'); })));
+      group('Tools', FEATURES.filter(([n, k]) => hit(n) || hit(k)).slice(0, 6).map(([n, k, f]) => item('tool', mark(n), '', f)));
+      if (P.blocks.some(b => hit(b.x))) group('', [item('find', 'Replace "' + esc(inp.value.trim()) + '" in the script…', '', () => { findDialog.q = inp.value.trim(); findDialog(); })]);
+    } else {
+      group('Scripts', DB.projects.filter(p => hit(p.title) || hit(p.bible && p.bible.logline)).slice(0, 8).map(p => item('script', mark(p.title), esc(FORMATS[p.format].name), () => openProject(p.id))));
+      group('Shows', (DB.shows || []).filter(s => hit(s.title) || s.eps.some(e => hit(e.title) || hit(e.logline))).slice(0, 6).map(s => item('show', mark(s.title), s.eps.length + ' episodes', () => openShow(s.id))));
+    }
+    group('App', GLOBAL_FEATURES.filter(([n, k]) => hit(n) || hit(k)).map(([n, k, f]) => item('tool', mark(n), '', f)));
+    $('#sres').innerHTML = out.join('') || '<p class="mute" style="margin-top:12px">Nothing found.</p>';
+    $('#sres').onclick = e => { const b = e.target.closest('[data-si]'); if (!b) return; const f = R[+b.dataset.si]; closeDlg(); setTimeout(f, 30); };
+  };
+  inp.oninput = run; run();
+}
+
+/* ---------- first-run tour ---------- */
+const TOUR = [
+  ['script', 'Write in real screenplay format', 'Enter makes the next element (Scene → Action, Character → Dialogue). The bar above the keyboard switches elements and suggests names, places and times.'],
+  ['tag', 'Tag lines as you go', 'Tap Tag on the keyboard bar to mark jokes, callbacks, cutaways, setups and payoffs, or leave yourself a note. Long-press any line for more.'],
+  ['outline', 'Plan before or while you write', 'The Outline tab walks you through every story beat with a question to get you unstuck. Scenes shows your script as cards and a timeline.'],
+  ['star', 'Let the Coach read it', 'The Coach checks format, pace, structure and comedy, and points to the exact line. It also has spelling, stats and craft guides.'],
+  ['more', 'Everything else lives in More', 'Story bible, production, table read, notes, exports, versions and Settings. Swipe left and right to move between tabs; the search button finds anything.']
+];
+function tourDlg(force) {
+  if (!force && DB.settings.toured) return; DB.settings.toured = true; save();
+  let i = 0;
+  const draw = () => {
+    const [icn, t, d] = TOUR[i];
+    $('#dlg').innerHTML = `<div class="tour">${ic(icn, 56)}<h2>${t}</h2><p>${d}</p><div class="dots2">${TOUR.map((_, k) => `<span class="${k === i ? 'on' : ''}"></span>`).join('')}</div></div>
+      <div class="acts"><button class="btn ghost" data-tr="skip">${i === TOUR.length - 1 ? 'Close' : 'Skip'}</button><button class="btn pri" data-tr="next">${i === TOUR.length - 1 ? 'Start writing' : 'Next'}</button></div>`;
+  };
+  dialog('', []); draw();
+  $('#dlg').onclick = e => { const b = e.target.closest('[data-tr]'); if (!b) return; if (b.dataset.tr === 'next' && i < TOUR.length - 1) { i++; draw(); haptic(); } else closeDlg(); };
+}
+
+/* ---------- focus mode and typewriter scrolling ---------- */
+function enterFocus() {
+  if (DB.settings.tab !== 'script') setTab('script');
+  document.body.classList.add('focus'); $('#focusExit').hidden = false; haptic(12);
+  setTimeout(writeAtEnd, 60);
+}
+function exitFocus() { document.body.classList.remove('focus'); $('#focusExit').hidden = true; }
+function typewriter(el) {
+  if (!el || !(DB.settings.typewriter || document.body.classList.contains('focus'))) return;
+  const v = $('#vScript'), vv = window.visualViewport, top = vv ? vv.offsetTop : 0, h = vv ? vv.height : innerHeight;
+  const r = el.getBoundingClientRect(), target = top + h * .4;
+  v.scrollTop += (r.top + Math.min(r.height, 60) / 2) - target;
+}
+function markCurrent() { $$('#page .el.cur').forEach(e => e.classList.remove('cur')); const el = curId && elOf(curId); if (el) el.classList.add('cur'); }
+
+/* ---------- line gestures: long-press menu and swipe to change element ---------- */
+function lineMenu(b) {
+  const i = blockIndex(b.id);
+  openMenu([
+    ['#Change to'], ...EL_ORDER.filter(t => t !== b.t).map(t => [EL[t].name, () => { const el = elOf(b.id); setType(b, t, el); marks(); haptic(); }]),
+    ['#Line'],
+    ['Tag, setup or note…', () => tagSheet(b), lineMarks(b) || ''],
+    ['Move up', () => { if (i > 0) moveBlock(i, -1); }], ['Move down', () => { if (i < P.blocks.length - 1) moveBlock(i, 1); }],
+    ['Duplicate', () => { pushUndo(true); const nb = { id: uid(), t: b.t, x: b.x }; P.blocks.splice(i + 1, 0, nb); save(); renderScript(); toast('Duplicated'); }],
+    ['Delete line', () => { const snap = JSON.stringify(P.blocks); pushUndo(true); P.blocks.splice(i, 1); if (!P.blocks.length) P.blocks.push({ id: uid(), t: 'a', x: '' }); save(); renderScript(); toastUndo('Line deleted', () => { P.blocks = JSON.parse(snap); save(); renderScript(); }); }]
+  ]);
+}
+let lastPointer = 'mouse';
+function bindGestures() {
+  const v = $('#vScript');
+  v.addEventListener('pointerdown', e => { lastPointer = e.pointerType; }, true);
+  v.addEventListener('contextmenu', e => {
+    const el = e.target.closest && e.target.closest('#page .el'); if (!el || READ.on) return;
+    if (lastPointer === 'touch' && document.activeElement === el) return; // let the phone select text while typing
+    e.preventDefault(); haptic(15); const b = blockOf(el); if (b) { curId = b.id; lineMenu(b); }
+  });
+  let sx = 0, sy = 0, st = 0, sel = null;
+  v.addEventListener('touchstart', e => { const el = e.target.closest && e.target.closest('#page .el'); sel = el; if (!el) return; const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });
+  v.addEventListener('touchend', e => {
+    if (!sel || DB.settings.swipeLines === false || READ.on) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) < 70 || Math.abs(dy) > 28 || Date.now() - st > 450) return;
+    const s = getSelection(); if (s && !s.isCollapsed) return;
+    const b = blockOf(sel); if (!b) return; const k = EL_ORDER.indexOf(b.t), t2 = EL_ORDER[(k + (dx > 0 ? 1 : EL_ORDER.length - 1)) % EL_ORDER.length];
+    setType(b, t2, sel); marks(); haptic(10); toast(EL[t2].name);
+  }, { passive: true });
+}
+
+/* ---------- smart keyboard bar ---------- */
+function countEl(t) { DB.elUse = DB.elUse || {}; DB.elUse[t] = (DB.elUse[t] || 0) + 1; }
+function barOrder(cur) {
+  if (DB.settings.smartBar === false) return EL_ORDER;
+  const u = DB.elUse || {}; return EL_ORDER.slice().sort((a, z) => (u[z] || 0) - (u[a] || 0) || EL_ORDER.indexOf(a) - EL_ORDER.indexOf(z));
+}
+
+/* ---------- Saved indicator ---------- */
+function savedPill(ok) {
+  const p = $('#savedPill'); if (!p) return;
+  p.hidden = false; p.className = 'savedpill ' + (ok ? 'ok' : 'bad'); p.innerHTML = ok ? ic('check', 14) + ' Saved' : '! Not saved';
+  clearTimeout(savedPill.t); if (ok) savedPill.t = setTimeout(() => { p.hidden = true; }, 1300);
+}
+
+/* ---------- undo toast ---------- */
+function toastUndo(msg, fn) {
+  const t = $('#toast'); t.innerHTML = `<span>${esc(msg)}</span><button id="tUndo">Undo</button>`; t.classList.add('on', 'act');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on', 'act'), 5500);
+  $('#tUndo').onclick = () => { t.classList.remove('on', 'act'); fn(); haptic(); };
+}
+
+/* ---------- trash ---------- */
+function trashItem(kind, item) {
+  DB.trash = DB.trash || []; DB.trash.unshift({ kind, item, at: Date.now() });
+  DB.tomb = DB.tomb || {}; DB.tomb[item.id] = Date.now();
+}
+function restoreTrash(i) {
+  const x = DB.trash.splice(i, 1)[0]; if (!x) return; x.item.updated = Date.now() + 1;
+  if (DB.tomb) delete DB.tomb[x.item.id];
+  if (x.kind === 'project') DB.projects.unshift(x.item); else (DB.shows = DB.shows || []).unshift(x.item);
+  save(true);
+}
+function deleteProjectNow(p) {
+  trashItem('project', p); (DB.shows || []).forEach(s => s.eps.forEach(e => { if (e.pid === p.id) e._pid = e.pid, delete e.pid; }));
+  DB.projects = DB.projects.filter(x => x.id !== p.id); save(true);
+  if (P && P.id === p.id) closeProject(); else renderLib();
+  toastUndo(`"${p.title}" moved to Trash`, () => { const i = DB.trash.findIndex(x => x.item === p); restoreTrash(i); (DB.shows || []).forEach(s => s.eps.forEach(e => { if (e._pid === p.id) { e.pid = p.id; delete e._pid; } })); renderLib(); });
+}
+function deleteShowNow(s) {
+  trashItem('show', s); DB.shows = DB.shows.filter(x => x.id !== s.id); save(true); closeShow();
+  toastUndo(`"${s.title}" moved to Trash`, () => { restoreTrash(DB.trash.findIndex(x => x.item === s)); renderLib(); });
+}
+function trashDlg() {
+  const T = DB.trash || [];
+  dialog(`<h3>Trash</h3><p class="small mute">Deleted scripts and shows stay here for 30 days.</p>${T.map((x, i) => `<div class="iss"><div class="tx"><b>${esc(x.item.title || 'Untitled')}</b><span class="small mute">${x.kind === 'show' ? 'Show' : 'Script'} · deleted ${timeAgo(x.at)}</span></div><div class="row"><button class="btn sm" data-tr2="${i}">Restore</button><button class="btn sm ghost" data-tx="${i}">Delete forever</button></div></div>`).join('') || emptyState('trash', 'Trash is empty', 'Deleted scripts and shows land here for 30 days.')}`,
+    T.length ? [['Empty trash', 'empty', 'ghost'], ['Done', null]] : [['Done', null]]).then(r => { if (r === 'empty') confirmDlg('Delete everything in the Trash forever?', 'Delete forever').then(y => { if (y) { DB.trash = []; save(true); toast('Trash emptied'); } }); });
+  $('#dlg').onclick = e => {
+    const r = e.target.closest('[data-tr2]'); if (r) { restoreTrash(+r.dataset.tr2); toast('Restored'); trashDlg(); if (!P && !SH) renderLib(); return; }
+    const x = e.target.closest('[data-tx]'); if (x) { DB.trash.splice(+x.dataset.tx, 1); save(true); trashDlg(); }
+  };
+}
+function purgeTrash() { const cut = Date.now() - 30 * 864e5; DB.trash = (DB.trash || []).filter(x => x.at > cut); }
+
+/* ---------- automatic daily backups (last 7 days, kept in IndexedDB) ---------- */
+const BK = {
+  db: null,
+  open() { if (this.db) return Promise.resolve(this.db); return new Promise((res, rej) => { try { const r = indexedDB.open('writersroom-bk', 1); r.onupgradeneeded = () => r.result.createObjectStore('bk'); r.onsuccess = () => res(this.db = r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); },
+  async all() { try { const db = await this.open(); return await new Promise(res => { const out = [], c = db.transaction('bk').objectStore('bk').openCursor(); c.onsuccess = () => { const cur = c.result; if (cur) { out.push({ key: cur.key, size: cur.value.length }); cur.continue(); } else res(out.sort((a, z) => z.key.localeCompare(a.key))); }; c.onerror = () => res([]); }); } catch (e) { return []; } },
+  async get(k) { const db = await this.open(); return new Promise(res => { const r = db.transaction('bk').objectStore('bk').get(k); r.onsuccess = () => res(r.result); r.onerror = () => res(null); }); },
+  async put(k, v) { const db = await this.open(); return new Promise(res => { const t = db.transaction('bk', 'readwrite'); t.objectStore('bk').put(v, k); t.oncomplete = res; t.onerror = res; }); },
+  async del(k) { const db = await this.open(); db.transaction('bk', 'readwrite').objectStore('bk').delete(k); }
+};
+async function autoBackup() {
+  try {
+    const k = today(); const list = await BK.all();
+    if (!list.some(x => x.key === k) && DB.projects.length) await BK.put(k, JSON.stringify({ projects: DB.projects, shows: DB.shows || [], log: DB.log || {} }));
+    (await BK.all()).slice(7).forEach(x => BK.del(x.key));
+  } catch (e) { }
+}
+async function backupsDlg() {
+  const list = await BK.all();
+  dialog(`<h3>Automatic backups</h3><p class="small mute">Once a day the app keeps a copy of all your scripts and shows. The last 7 days are kept on this device.</p>${list.map(x => `<div class="iss"><div class="tx"><b>${new Date(x.key + 'T12:00').toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}</b><span class="small mute">${Math.round(x.size / 1024)} KB</span></div><div class="row"><button class="btn sm" data-bkr="${x.key}">Restore</button><button class="btn sm ghost" data-bks="${x.key}">Save file</button></div></div>`).join('') || emptyState('backup', 'No backups yet', 'The first one is made today, the moment you have a script.')}`);
+  $('#dlg').onclick = async e => {
+    const s = e.target.closest('[data-bks]'); if (s) { const v = await BK.get(s.dataset.bks); if (v) saveFile('writers-room-backup-' + s.dataset.bks + '.json', 'application/json', v); return; }
+    const r = e.target.closest('[data-bkr]'); if (!r) return; const k = r.dataset.bkr;
+    confirmDlg(`Go back to the backup from ${k}? Everything is replaced by that day's copy. Your current work is saved as today's backup first.`, 'Restore').then(async y => {
+      if (!y) return; await BK.put(today() + '-before-restore', JSON.stringify({ projects: DB.projects, shows: DB.shows || [], log: DB.log || {} }));
+      const d = JSON.parse(await BK.get(k)); DB.projects = d.projects || []; DB.shows = d.shows || []; DB.projects.concat(DB.shows).forEach(x => x.updated = Date.now()); save(true); closeProject(); toast('Restored the backup from ' + k);
+    });
+  };
+}
+
+/* ---------- posters on the home screen ---------- */
+const POSTER = [['#ff5d4d', '#7a1f2b'], ['#7fb2ff', '#1e3a6e'], ['#6fd3a0', '#14533a'], ['#ffcf5c', '#7a4a10'], ['#c49bff', '#3d2470'], ['#ff9ad5', '#6e2252'], ['#66d9e8', '#155461'], ['#ffa94d', '#73360d']];
+function poster(title, label) {
+  let h = 0; for (const c of title || '?') h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const [a, b] = POSTER[h % POSTER.length], words = (title || 'Untitled').split(/\s+/).slice(0, 4).join(' ');
+  return `<span class="poster" style="background:linear-gradient(160deg,${a},${b})" aria-hidden="true"><small>${esc(label)}</small><b>${esc(words)}</b></span>`;
+}
+
+/* ---------- tablet / landscape side panel ---------- */
+const wide = () => innerWidth >= 1000;
+function sidePanel() {
+  const side = $('#side'); if (!side) return;
+  const seg = sidePanel.seg || 'scenes', sc = scenes(), nums = sceneNums();
+  let body = '';
+  if (seg === 'scenes') { let act = null; body = sc.map(s => { const h = s.act && s.act !== act ? `<div class="sgrp">${esc(s.act)}</div>` : ''; act = s.act; return h + `<button class="sitem" data-sgo="${s.id}"><span class="sn2">${esc(nums[s.id])}</span><span><b style="font-family:var(--mono);font-size:13px">${esc(s.heading)}</b><small>${esc(s.meta.syn || 'p.' + s.page + ' · ' + fmtPages(s.len) + ' pg')}</small></span></button>`; }).join('') || '<p class="mute small">No scenes yet.</p>'; }
+  else if (seg === 'outline') { const S = struct(); body = S.beats.map(([id, n, at]) => { const b = P.beats[id] || {}, t = S.stories.map((_, k) => b['s' + k]).filter(Boolean).join(' · '); return `<div class="sbeat ${b.done ? 'done' : ''}"><b>${esc(n)}</b> <span class="small mute">~p.${Math.max(1, Math.round(at * (P.target || fmt().target)))}</span><p>${t ? esc(t) : '<i class="mute">Not planned</i>'}</p></div>`; }).join(''); }
+  else if (seg === 'notes') { const C = (P.comments || []).filter(c => !c.done); body = C.map(c => `<button class="sitem" data-sgo="${c.block}"><span><b>${esc(c.who)}</b><small>${esc(c.text)}</small></span></button>`).join('') || '<p class="mute small">No open notes.</p>'; }
+  side.innerHTML = `<div class="segs">${[['scenes', 'Scenes'], ['outline', 'Outline'], ['notes', 'Notes']].map(([k, l]) => `<button data-sseg3="${k}" class="${seg === k ? 'on' : ''}">${l}</button>`).join('')}</div><div class="sidebody">${body}</div>`;
+  side.onclick = e => { const s = e.target.closest('[data-sseg3]'); if (s) { sidePanel.seg = s.dataset.sseg3; sidePanel(); return; } const g = e.target.closest('[data-sgo]'); if (g) gotoBlock(g.dataset.sgo); };
+}
+
+</script>
+<script>
 /* Writers Room — library, navigation, menus, start-up. */
-const TABS = { script: renderScript, outline: renderOutline, scenes: renderScenes, cast: renderCast, bible: renderBible, coach: renderCoach, prod: renderProd };
-const VIEW_ID = { script: 'vScript', outline: 'vOutline', scenes: 'vScenes', cast: 'vCast', bible: 'vBible', coach: 'vCoach', prod: 'vProd' };
+const TABS = { script: renderScript, outline: renderOutline, scenes: renderScenes, cast: renderCast, coach: renderCoach, more: renderMore, bible: renderBible, prod: renderProd };
+const VIEW_ID = { script: 'vScript', outline: 'vOutline', scenes: 'vScenes', cast: 'vCast', bible: 'vBible', coach: 'vCoach', prod: 'vProd', more: 'vMore' };
 
 function setHeader() {
   const t = $('#ttl');
   if (!P) { t.innerHTML = '<b>Writers Room</b><small>Movies and shows, start to finish</small>'; return; }
   t.innerHTML = `<b>${esc(P.title || 'Untitled')}</b><small>${esc(fmt().name)}${P.titlePage.episode ? ' · ' + esc(P.titlePage.episode) : ''}</small>`;
 }
-function showView(id) { $$('main .view').forEach(v => v.hidden = v.id !== id); }
+function showView(id) { $$('main .view').forEach(v => { const on = v.id === id; if (on && v.hidden) { v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter'); } v.hidden = !on; }); }
 function setTab(tab) {
   if (!P) return;
   if (READ.on && tab !== 'script') stopRead();
   flush(); DB.settings.tab = tab; save();
   document.body.classList.remove('typing');
-  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab || (tab === 'prod' && b.dataset.tab === 'scenes')));
-  showView(VIEW_ID[tab]); $('#findBtn').hidden = tab !== 'script'; $('#fab').hidden = tab !== 'script';
+  if (tab !== 'script') exitFocus();
+  $$('#tabs button').forEach(b => { const on = b.dataset.tab === tab || ((tab === 'prod' || tab === 'bible') && b.dataset.tab === 'more'); b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  showView(VIEW_ID[tab]); $('#fab').hidden = tab !== 'script';
   TABS[tab]();
   growAll($('#' + VIEW_ID[tab]));
   if (tab !== 'script') $('#' + VIEW_ID[tab]).scrollTop = 0;
@@ -3090,11 +3447,12 @@ function openProject(id) {
   DB.settings.open = id; save();
   document.body.classList.remove('lib'); $('#back').hidden = false; setHeader();
   setTab(DB.settings.tab || 'script');
+  setTimeout(() => tourDlg(), 400);
 }
 function closeProject() {
   if (READ.on) stopRead();
   flush(); P = null; SH = null; DB.settings.open = null; DB.settings.show = null; save();
-  document.body.classList.add('lib'); document.body.classList.remove('typing'); $('#back').hidden = true; $('#findBtn').hidden = true; $('#fab').hidden = true; setHeader(); renderLib();
+  exitFocus(); document.body.classList.add('lib'); document.body.classList.remove('typing'); $('#back').hidden = true; $('#fab').hidden = true; setHeader(); renderLib();
 }
 
 /* ---------- library ---------- */
@@ -3110,13 +3468,13 @@ function renderLib() {
   ${recent && !q ? `<button class="cont" data-open="${recent.id}"><small>CONTINUE WRITING</small><b>${esc(recent.title || 'Untitled')}</b><span class="small mute">${layout(recent).pages.toFixed(1)} pages · edited ${timeAgo(recent.updated)}</span></button>` : ''}
   ${goalCardHTML()}
   ${all.length > 4 ? `<div class="libtools"><input class="in" id="libq" placeholder="Search scripts" value="${esc(renderLib.q || '')}"></div>` : ''}
-  ${list.length ? list.map(p => { const L = layout(p); return `<button class="proj" data-open="${p.id}"><span class="pg"><i></i></span><span class="grow"><b>${esc(p.title || 'Untitled')}</b><span class="small mute">${esc((FORMATS[p.format] || FORMATS.film).name)} · ${L.pages.toFixed(1)} pages · edited ${timeAgo(p.updated)}</span>${p.sample ? '<span class="chip" style="margin-top:6px">Sample to explore</span>' : ''}</span></button>`; }).join('')
-      : '<div class="empty">No scripts yet. Start one, or import a Fountain or Final Draft file.</div>'}
+  ${list.length ? list.map(p => { const L = layout(p); return `<button class="proj" data-open="${p.id}">${poster(p.title, FORMATS[p.format].kind === 'tv' ? 'EPISODE' : 'FILM')}<span class="grow"><b>${esc(p.title || 'Untitled')}</b><span class="small mute">${esc((FORMATS[p.format] || FORMATS.film).name)} · ${L.pages.toFixed(1)} pages · edited ${timeAgo(p.updated)}</span>${p.sample ? '<span class="chip" style="margin-top:6px">Sample to explore</span>' : ''}</span></button>`; }).join('')
+      : emptyState('script', q ? 'No scripts match' : 'Your first script starts here', q ? 'Try another word.' : 'Start a movie, a short or a TV episode, or import a Fountain or Final Draft file.', q ? null : ['+ New script', 'id="newP2"'])}
   <div class="libsec"><h2>Shows</h2><button class="btn sm" id="newS">+ New show</button></div>
-  ${(DB.shows || []).length ? DB.shows.slice().sort((a, z) => z.updated - a.updated).map(s => `<button class="proj show" data-show="${s.id}"><span class="pg"><i></i></span><span class="grow"><b>${esc(s.title)}</b><span class="small mute">${s.eps.length} episodes · ${s.eps.filter(e => e.pid).length} written · ${esc((FORMATS[s.format] || FORMATS.anim).name)}</span></span></button>`).join('')
+  ${(DB.shows || []).length ? DB.shows.slice().sort((a, z) => z.updated - a.updated).map(s => `<button class="proj show" data-show="${s.id}">${poster(s.title, 'SHOW')}<span class="grow"><b>${esc(s.title)}</b><span class="small mute">${s.eps.length} episodes · ${s.eps.filter(e => e.pid).length} written · ${esc((FORMATS[s.format] || FORMATS.anim).name)}</span></span></button>`).join('')
       : '<p class="mute small">Plan a whole season: episodes, character arcs and running gags, then write each episode.</p>'}
   </div>`;
-  $('#newS').onclick = newShowDialog;
+  $('#newS').onclick = newShowDialog; if ($('#newP2')) $('#newP2').onclick = newProjectDialog;
   if ($('#goalCard')) $('#goalCard').onclick = goalDlg;
   $('#newP').onclick = newProjectDialog; $('#impP').onclick = importMenu;
   const lq = $('#libq'); if (lq) lq.oninput = () => { renderLib.q = lq.value; renderLib(); const n = $('#libq'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
@@ -3145,36 +3503,19 @@ function newProjectDialog() {
 
 /* ---------- menus ---------- */
 function projectMenu() {
+  if (!P && SH) return openMenu([['#Show'], ['Episode ideas', () => SHOW_ACT.ideas(), '', 'tool'], ['Delete show', () => deleteShowNow(SH), 'Moves it to Trash', 'trash'], ['#App'], ['Search', searchDlg, '', 'search'], ['Settings', settingsDlg, '', 'settings']]);
   if (!P) return openMenu([
-    ['New script', newProjectDialog], ['New show (season planner)', newShowDialog], ['Import a script', importMenu], null,
-    ['Sync phone and computer', syncDlg, Sync.cfg().token ? 'On' : 'Keep scripts the same on every device'], ['Daily writing goal', goalDlg, goalWords() ? goalWords() + ' words a day' : 'Off'], null,
-    ['Save a backup of everything', backup, 'Keep it somewhere safe, like Google Drive'], ['Restore a backup', restoreBackup], null,
-    ['About', aboutDlg]
+    ['#Create'], ['New script', newProjectDialog, '', 'plus'], ['New show', newShowDialog, 'Plan a whole season', 'show'], ['Import a script', importMenu, 'Fountain, Final Draft, text', 'import'],
+    ['#Your work'], ['Sync phone and computer', syncDlg, Sync.cfg().token ? 'On' : 'Off', 'sync'], ['Daily writing goal', goalDlg, goalWords() ? goalWords() + ' words a day' : 'Off', 'goal'], ['Trash', trashDlg, (DB.trash || []).length + ' items', 'trash'], ['Automatic backups', backupsDlg, 'The last 7 days', 'backup'],
+    ['#App'], ['Settings', settingsDlg, 'Theme, text size and more', 'settings'], ['About', aboutDlg, '', 'help']
   ]);
   openMenu([
-    ['Export / share', exportMenu, 'PDF, Final Draft, Fountain, text'],
-    ['Table read', startRead, 'Hear the script read aloud, a voice for every character'],
-    ['Writing sprint', sprintDlg, SPRINT.on ? 'Running' : 'Race the clock'],
-    ['Notes', commentsDlg, ((P.comments || []).filter(c => !c.done).length || 'No') + ' open · send a review copy, import notes'],
-    ['Compare versions', compareDlg, 'See exactly what changed between drafts'],
-    ['Production', () => setTab('prod'), 'Breakdowns, stripboard schedule, call sheets'],
-    ['Revisions', revisionDlg, P.rev && P.rev.on ? 'Marking changes in ' + REV[P.rev.level][0] : 'Coloured revisions, starred changes, locked scene numbers'],
-    ['Save this version', () => dialog('<h3>Save this version</h3><label class="f">Name</label><input class="in" id="sv" value="Draft ' + ((P.snaps || []).length + 1) + '">', [['Cancel', null, 'ghost'], ['Save', d => $('#sv', d).value || 'Saved version']]).then(l => { if (l) { snapshot(l); toast('Version saved'); } }), 'A copy you can go back to'],
-    ['Versions', versionsDlg, (P.snaps || []).length + ' saved'],
-    ['Find and replace', findDialog],
-    null,
-    [DB.settings.view === 'page' ? 'View: true page size' : 'View: comfortable text', () => { DB.settings.view = DB.settings.view === 'page' ? 'comfort' : 'page'; save(); if (DB.settings.tab === 'script') renderScript(); }, 'Switch between real page proportions and bigger text'],
-    ['Text size', textSizeDlg, (DB.settings.fs || 17) + ' px on the phone page'],
-    [DB.settings.darkPaper ? 'Paper: dark' : 'Paper: light', () => { DB.settings.darkPaper = !DB.settings.darkPaper; save(); if (DB.settings.tab === 'script') renderScript(); }, 'Dark paper for writing at night'],
-    [DB.settings.sceneNums ? 'Scene numbers: on' : 'Scene numbers: off', () => { DB.settings.sceneNums = !DB.settings.sceneNums; save(); if (DB.settings.tab === 'script') renderScript(); }],
-    ['Change format', changeFormat, fmt().name],
-    ['Keyboard and editing help', helpDlg],
-    null,
-    ['Daily writing goal', goalDlg], ['Sync phone and computer', syncDlg, Sync.cfg().token ? 'On' : 'Off'],
-    null,
-    ['Duplicate script', () => { const c = JSON.parse(JSON.stringify(P)); c.id = uid(); c.title += ' (copy)'; c.snaps = []; c.created = c.updated = Date.now(); delete c.sample; DB.projects.unshift(c); save(true); openProject(c.id); toast('Duplicated'); }],
-    ['Delete script', () => confirmDlg(`Delete "${P.title}"? This can't be undone unless you have a backup.`, 'Delete').then(y => { if (y) { DB.tomb = DB.tomb || {}; DB.tomb[P.id] = Date.now(); (DB.shows || []).forEach(s => s.eps.forEach(e => { if (e.pid === P.id) delete e.pid; })); DB.projects = DB.projects.filter(p => p.id !== P.id); save(true); closeProject(); toast('Deleted'); } })],
-    ['Back to all scripts', closeProject]
+    ['#Write'], ['Focus mode', enterFocus, 'Just you and the page', 'focus'], ['Find and replace', findDialog, '', 'find'], ['Writing sprint', sprintDlg, SPRINT.on ? 'Running' : 'Race the clock', 'sprint'],
+    ['#Share'], ['Export', exportMenu, 'PDF, Final Draft, Fountain, review copy', 'export'], ['Notes', commentsDlg, ((P.comments || []).filter(c => !c.done).length || 'No') + ' open', 'notes'],
+    ['#Drafts'], ['Save this version', () => dialog('<h3>Save this version</h3><label class="f">Name</label><input class="in" id="sv" value="Draft ' + ((P.snaps || []).length + 1) + '">', [['Cancel', null, 'ghost'], ['Save', d => $('#sv', d).value || 'Saved version']]).then(l => { if (l) { snapshot(l); toast('Version saved'); } }), '', 'versions'], ['Compare versions', compareDlg, '', 'compare'],
+    ['#Script'], ['Change format', changeFormat, fmt().name, 'script'], ['Duplicate script', () => { const c = JSON.parse(JSON.stringify(P)); c.id = uid(); c.title += ' (copy)'; c.snaps = []; c.created = c.updated = Date.now(); delete c.sample; DB.projects.unshift(c); save(true); openProject(c.id); toast('Duplicated'); }, '', 'dup'],
+    ['Delete script', () => deleteProjectNow(P), 'Moves it to Trash for 30 days', 'trash'],
+    ['#App'], ['Settings', settingsDlg, 'Theme, text size, paper, backups', 'settings'], ['Keyboard and editing help', helpDlg, '', 'help']
   ]);
 }
 function versionsDlg() {
@@ -3231,11 +3572,12 @@ function addSample() {
 function init() {
   load();
   if (!DB.projects.length && !DB.settings.seeded) { addSample(); DB.settings.seeded = true; save(true); }
-  bindEditor(); bindPlayer(); syncDot();
+  purgeTrash(); applyLook(); bindEditor(); bindPlayer(); bindGestures(); syncDot();
+  let wasWide = wide(); addEventListener('resize', () => { if (wide() !== wasWide) { wasWide = wide(); if (P && DB.settings.tab === 'script' && !document.body.classList.contains('typing')) renderScript(); } });
   $('#tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); };
   $('#back').onclick = closeProject;
   $('#menuBtn').onclick = projectMenu;
-  $('#findBtn').onclick = findDialog;
+  $('#findBtn').onclick = searchDlg; $('#findBtn').hidden = false; $('#focusExit').onclick = exitFocus;
   $('#scrim').onclick = () => closeDlg(null);
   $('#fab').onclick = writeAtEnd;
   // text boxes grow as you type
@@ -3252,16 +3594,16 @@ function init() {
   let dy0 = null;
   $('#dlg').addEventListener('touchstart', e => { dy0 = $('#dlg').scrollTop <= 0 && e.touches[0].clientY - $('#dlg').getBoundingClientRect().top < 60 ? e.touches[0].clientY : null; }, { passive: true });
   $('#dlg').addEventListener('touchend', e => { if (dy0 != null && e.changedTouches[0].clientY - dy0 > 70) closeDlg(null); dy0 = null; }, { passive: true });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlg').hidden) closeDlg(null); if ((e.ctrlKey || e.metaKey) && e.key === 'f' && P) { e.preventDefault(); findDialog(); } if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); flush(); toast('Saved'); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlg').hidden) closeDlg(null); if ((e.ctrlKey || e.metaKey) && e.key === 'f' && P) { e.preventDefault(); findDialog(); } if ((e.ctrlKey || e.metaKey) && e.key === 'k') { e.preventDefault(); searchDlg(); } if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); flush(); toast('Saved'); } });
   // keep the element bar above the on-screen keyboard
   if (window.visualViewport) { const fit = () => { const kb = $('#kb'); const off = innerHeight - visualViewport.height - visualViewport.offsetTop; kb.style.bottom = Math.max(0, off) + 'px'; }; visualViewport.addEventListener('resize', fit); visualViewport.addEventListener('scroll', fit); }
   // phone back button (Android): close dialogs, leave the editor, then go to the library
   history.pushState({ wr: 1 }, '');
-  addEventListener('popstate', () => { if (READ.on) stopRead(); else if (!$('#dlg').hidden) closeDlg(null); else if (document.body.classList.contains('typing')) { document.activeElement && document.activeElement.blur(); document.body.classList.remove('typing'); } else if (P || SH) closeProject(); else { history.back(); return; } history.pushState({ wr: 1 }, ''); });
+  addEventListener('popstate', () => { if (READ.on) stopRead(); else if (document.body.classList.contains('focus') && $('#dlg').hidden) exitFocus(); else if (!$('#dlg').hidden) closeDlg(null); else if (document.body.classList.contains('typing')) { document.activeElement && document.activeElement.blur(); document.body.classList.remove('typing'); } else if (P || SH) closeProject(); else { history.back(); return; } history.pushState({ wr: 1 }, ''); });
   if (DB.settings.open && DB.projects.some(p => p.id === DB.settings.open)) openProject(DB.settings.open);
   else if (DB.settings.show && (DB.shows || []).some(s => s.id === DB.settings.show)) openShow(DB.settings.show);
   else renderLib();
-  Sync.run();
+  Sync.run(); setTimeout(autoBackup, 3000);
 }
 init();
 
