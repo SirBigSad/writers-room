@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16171c">
+<title>Writers Room</title>
+<style>
+/* VOICE: a working writers' room at night: focused, warm, no clutter between you and the page.
+   IDEA: the script page on a dark desk, marked up with a revision-red pen and blue index cards.
+   COLOUR: charcoal desk, warm paper page, revision red for action, blue pencil for planning.
+   TYPE: Courier on the page (industry standard), a book serif for titles, system sans for the room.
+   LAYOUT: phone first: one tool at a time with bottom tabs; the element bar rides above the keyboard. */
+:root{--bg:#16171c;--panel:#1e2027;--panel2:#272a33;--line:#30333d;--ink:#f2f1ee;--mute:#9a9ca8;
+--red:#ff5d4d;--red2:#e0453a;--blue:#7fb2ff;--gold:#ffcf5c;--green:#6fd3a0;
+--paper:#f8f6f0;--pink:#1d1d1f;--pmute:#7b7870;
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:"Courier Prime","Courier Final Draft","Courier New",Courier,monospace;
+--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+.app{display:grid;grid-template-rows:auto 1fr auto;height:100%;padding-top:var(--safe-t)}
+header.top{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid var(--line);background:var(--bg);z-index:5}
+.ib{background:none;border:0;min-width:44px;min-height:44px;border-radius:12px;display:grid;place-items:center;color:var(--ink);flex:none}
+.ib:active,.ib:hover{background:var(--panel2)}
+.ttl{flex:1;padding:2px 4px;overflow:hidden}
+.ttl b{display:block;font:600 18px/1.2 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl small{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{overflow:hidden;position:relative;grid-row:2}
+.view{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 14px 120px}
+.wrap{max-width:900px;margin:0 auto}
+nav.tabs{grid-row:3;display:grid;grid-template-columns:repeat(6,1fr);background:var(--panel);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
+nav.tabs button{background:none;border:0;color:var(--mute);padding:7px 0 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;min-height:54px}
+nav.tabs button.on{color:var(--ink)}nav.tabs button.on svg{color:var(--red)}
+body.lib nav.tabs{display:none}
+body.typing nav.tabs{display:none}
+@media(min-width:900px){.app{grid-template-rows:auto auto 1fr}main{grid-row:3}nav.tabs{grid-row:2;display:flex;justify-content:center;gap:4px;border:0;border-bottom:1px solid var(--line);background:var(--bg);padding:4px}
+nav.tabs button{flex-direction:row;gap:8px;font-size:14px;padding:8px 14px;border-radius:10px;min-height:42px}nav.tabs button.on{background:var(--panel2)}body.typing nav.tabs{display:flex}}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;margin:0 0 10px}
+h1{font-size:30px}h2{font-size:22px;margin-top:24px}h3{font-size:17px}
+p{margin:0 0 10px}
+.mute{color:var(--mute)}.small{font-size:13.5px}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-height:44px;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.btn.ghost{background:none}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px;border-radius:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+label.f{display:block;margin:12px 0 4px;font-size:14px;font-weight:600}
+label.f span{display:block;font-weight:400;color:var(--mute);font-size:13px}
+input.in,textarea.in,select.in{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px}
+textarea.in{min-height:84px;resize:vertical;line-height:1.45}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;color:var(--ink)}
+.empty{text-align:center;padding:40px 16px;color:var(--mute)}
+
+/* library */
+.hero{display:grid;gap:14px;margin:6px 0 20px}
+.hero h1{font-size:clamp(30px,7vw,44px)}
+.proj{display:flex;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;width:100%;text-align:left}
+.proj .pg{flex:none;width:54px;height:70px;background:var(--paper);border-radius:4px;position:relative;box-shadow:0 6px 14px #0006}
+.proj .pg::before{content:"";position:absolute;inset:12px 9px;background:repeating-linear-gradient(#0000 0 5px,#c9c5ba 5px 6px)}
+.proj .pg i{position:absolute;left:0;right:0;bottom:-6px;height:6px;background:var(--red);border-radius:0 0 4px 4px}
+.proj b{display:block;font:600 18px/1.2 var(--serif)}
+.fmt{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:8px 0}
+.fmt button{text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:44px}
+.fmt button.on{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.fmt b{display:block}
+
+/* script editor */
+#vScript{padding:0 0 60vh;background:#101115}
+.sbar{position:sticky;top:0;z-index:3;display:flex;gap:8px;align-items:center;padding:8px 12px;background:#101115ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line);font-size:13.5px;color:var(--mute)}
+.sbar b{color:var(--ink);font-weight:600}
+.page{background:var(--paper);color:var(--pink);margin:14px auto;max-width:8.5in;padding:28px clamp(14px,5%,1in) 60px clamp(18px,8%,1.5in);box-shadow:0 10px 30px #0008;font-family:var(--mono);font-size:16px;line-height:1.25;container-type:inline-size;border-radius:3px}
+body.pagemode .page{font-size:min(16px,calc(100cqw/36))}
+.el{white-space:pre-wrap;word-wrap:break-word;outline:none;min-height:1.25em;position:relative;caret-color:var(--red2);padding:1px 0}
+.el:focus{background:#ff5d4d14;box-shadow:-6px 0 0 #ff5d4d14,6px 0 0 #ff5d4d14}
+.el:empty::before{content:attr(data-ph);color:#b3aea2;pointer-events:none}
+.t-h{text-transform:uppercase;font-weight:700;margin-top:1.6em}
+.t-a{margin-top:1em}
+.t-c{text-transform:uppercase;margin:1em 0 0 37%}
+.t-p{margin-left:27%;margin-right:30%}
+.t-p:not(:empty)::before{content:"("}.t-p:not(:empty)::after{content:")"}
+.t-d{margin-left:17%;margin-right:22%}
+.t-t{text-transform:uppercase;text-align:right;margin-top:1em}
+.t-s{text-transform:uppercase;margin-top:1em}
+.t-b{text-transform:uppercase;text-align:center;text-decoration:underline;margin-top:2em;font-weight:700}
+.t-n{margin-top:1em;background:#fff3b0;color:#5a4b00;border-radius:4px;padding:4px 8px;font-family:var(--sans);font-size:.9em}
+.page>.el:first-child{margin-top:0}
+body.multi .t-d{line-height:2.1}
+body.multi .t-a{text-transform:uppercase}
+.el[data-pg]::after{content:attr(data-pg);position:absolute;right:calc(-1 * clamp(10px,4.5%,.9in));top:0;font:12px var(--sans);color:var(--pmute)}
+.el.pbreak{border-top:1px dashed #cfc9bc;padding-top:.6em}
+.t-h[data-sn]::before{content:attr(data-sn);position:absolute;left:calc(-1 * clamp(16px,7%,1.2in));top:1px;font-weight:400;color:var(--pmute);font-size:.85em}
+.el.hit{background:#ffe08a}
+/* element bar above keyboard */
+#kb{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);z-index:20;padding-bottom:var(--safe-b);display:none}
+body.typing #kb{display:block}
+#kb .rowx{display:flex;gap:6px;overflow-x:auto;padding:6px 8px;scrollbar-width:none}
+#kb .rowx::-webkit-scrollbar{display:none}
+#kb button{flex:none;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:40px;font-size:14px;white-space:nowrap}
+#kb .els button.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+#kb .sug button{background:var(--bg);color:var(--blue);font-family:var(--mono);font-size:14px}
+#kb .sug:empty{display:none}
+#kb .done{color:var(--mute)}
+@media(min-width:900px){#kb{position:sticky;top:0}}
+
+/* outline / beats */
+.meter{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--red)}
+.beat{border-left:4px solid var(--blue)}
+.beat.done{border-left-color:var(--green)}
+.beat .hd{display:flex;gap:10px;align-items:baseline}
+.beat .hd b{font:600 18px/1.2 var(--serif);flex:1}
+.beat .pgt{font-size:13px;color:var(--mute);white-space:nowrap}
+.beat .q{font-style:italic;color:var(--gold);font-size:14.5px;margin:6px 0}
+.stories{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.stories label{font-size:12.5px;color:var(--mute);font-weight:600}
+.stories textarea{min-height:64px}
+.timeline{position:relative;height:56px;margin:16px 0 8px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.timeline .tk{position:absolute;top:8px;bottom:8px;width:2px;background:var(--blue);border-radius:2px}
+.timeline .tk.done{background:var(--green)}
+.timeline .sc{position:absolute;bottom:4px;height:5px;background:var(--red);opacity:.6;border-radius:2px}
+.timeline .now{position:absolute;top:0;bottom:0;width:2px;background:var(--red)}
+.linked{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+
+/* scene cards */
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.scard{background:#f4f1e8;color:#222;border-radius:6px;padding:12px 12px 10px;position:relative;box-shadow:0 4px 14px #0007;border-top:6px solid var(--c,#7fb2ff)}
+.scard .sh{font:700 14px/1.25 var(--mono);text-transform:uppercase;margin-right:34px}
+.scard .meta{font-size:12.5px;color:#6a675f;margin:4px 0 6px}
+.scard textarea{width:100%;background:#0000;border:0;border-top:1px solid #d9d4c6;color:#222;resize:vertical;min-height:58px;font-size:15px;padding:6px 0;line-height:1.4}
+.scard .num{position:absolute;right:10px;top:8px;font:700 14px var(--mono);color:#6a675f}
+.scard .acts{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.scard .acts button,.scard .acts select{background:#e8e3d6;border:0;border-radius:8px;min-height:36px;padding:0 10px;color:#333;font-size:13px}
+.scard .chips{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
+.scard .chips span{font-size:11.5px;background:#e3ded0;border-radius:99px;padding:2px 8px}
+.secthd{grid-column:1/-1;font:700 13px var(--sans);letter-spacing:.02em;color:var(--red);margin-top:8px}
+.dots{display:flex;gap:6px}
+.dots button{width:28px;height:28px;border-radius:50%;border:2px solid #0000;background:var(--c)}
+.dots button.on{border-color:#222}
+
+/* cast */
+.cast{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.who{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px}
+.av{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 18px var(--serif);color:#111}
+.who b{display:block}
+.bar{height:6px;background:var(--panel2);border-radius:9px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.stats div{background:var(--panel2);border-radius:12px;padding:8px;text-align:center}
+.stats b{display:block;font:600 20px var(--serif)}
+.stats small{color:var(--mute);font-size:12px}
+
+/* coach */
+.score{display:flex;gap:16px;align-items:center}
+.ring{flex:none;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--v)*1%),var(--panel2) 0)}
+.ring b{width:72px;height:72px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font:600 28px var(--serif)}
+.iss{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.iss:first-child{border-top:0}
+.iss .dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:7px}
+.iss .dot.w{background:var(--red)}.iss .dot.i{background:var(--blue)}.iss .dot.g{background:var(--green)}
+.iss .tx{flex:1}
+.iss .tx b{display:block}
+details.guide{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+details.guide summary{padding:14px;font:600 17px var(--serif);cursor:pointer;min-height:44px;list-style:none;display:flex;justify-content:space-between;gap:8px}
+details.guide summary::after{content:"+";color:var(--mute)}
+details.guide[open] summary::after{content:"–"}
+details.guide .gb{padding:0 14px 12px}
+details.guide ul{margin:0 0 10px;padding-left:20px}
+details.guide li{margin-bottom:6px}
+.segs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px;overflow-x:auto}
+.segs button{flex:1;background:none;border:0;border-radius:9px;min-height:38px;color:var(--mute);white-space:nowrap;padding:0 10px}
+.segs button.on{background:var(--panel2);color:var(--ink)}
+
+/* dialog, menu, toast */
+#scrim{position:fixed;inset:0;background:#000a;z-index:40}
+#dlg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 20px));max-height:calc(100vh - 40px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;z-index:41;box-shadow:0 20px 60px #000c}
+#dlg .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.menu button{display:flex;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:12px;min-height:48px;gap:12px;align-items:center}
+.menu button:hover{background:var(--panel2)}
+.menu small{display:block;color:var(--mute);font-size:13px}
+#toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:60;font-size:14.5px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body class="lib">
+<div class="app">
+  <header class="top">
+    <button class="ib" id="back" aria-label="All scripts" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="ttl" id="ttl"><b>Writers Room</b><small>Movies and shows, start to finish</small></div>
+    <button class="ib" id="findBtn" aria-label="Find" hidden><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+    <button class="ib" id="menuBtn" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+  </header>
+  <nav class="tabs" id="tabs">
+    <button data-tab="script"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h5"/></svg>Script</button>
+    <button data-tab="outline"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/></svg>Outline</button>
+    <button data-tab="scenes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="8" height="6" rx="1"/><rect x="13" y="5" width="8" height="6" rx="1"/><rect x="3" y="14" width="8" height="6" rx="1"/><rect x="13" y="14" width="8" height="6" rx="1"/></svg>Scenes</button>
+    <button data-tab="cast"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M17.5 14.5c2 .3 3.5 2 4 4.5"/></svg>Cast</button>
+    <button data-tab="bible"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/></svg>Bible</button>
+    <button data-tab="coach"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Coach</button>
+  </nav>
+  <main id="main">
+    <section class="view" id="vLib"></section>
+    <section class="view" id="vScript" hidden></section>
+    <section class="view" id="vOutline" hidden></section>
+    <section class="view" id="vScenes" hidden></section>
+    <section class="view" id="vCast" hidden></section>
+    <section class="view" id="vBible" hidden></section>
+    <section class="view" id="vCoach" hidden></section>
+  </main>
+</div>
+<div id="kb"><div class="rowx sug" id="kbSug"></div><div class="rowx els" id="kbEls"></div></div>
+<div id="scrim" hidden></div>
+<div id="dlg" role="dialog" aria-modal="true" hidden></div>
+<div id="toast" role="status"></div>
+<input type="file" id="fileIn" accept=".fountain,.txt,.json,.fdx,text/plain,application/json" hidden>
+<script>
+/* Writers Room — reference data: formats, story structures, element rules and craft guides. */
+
+/* Element types. key: code stored on each block */
+const EL = {
+  h: { name: 'Scene Heading', short: 'Scene', caps: true },
+  a: { name: 'Action', short: 'Action' },
+  c: { name: 'Character', short: 'Char', caps: true },
+  p: { name: 'Parenthetical', short: '( )' },
+  d: { name: 'Dialogue', short: 'Dialog' },
+  t: { name: 'Transition', short: 'Trans', caps: true },
+  s: { name: 'Shot', short: 'Shot', caps: true },
+  b: { name: 'Act / Section', short: 'Act', caps: true },
+  n: { name: 'Note (not printed)', short: 'Note' }
+};
+const EL_ORDER = ['h', 'a', 'c', 'p', 'd', 't', 's', 'b', 'n'];
+/* What Enter makes next, and what Tab turns the current line into */
+const NEXT_ENTER = { h: 'a', a: 'a', c: 'd', p: 'd', d: 'c', t: 'h', s: 'a', b: 'h', n: 'a' };
+const NEXT_TAB = { a: 'c', c: 't', t: 'h', h: 'a', d: 'p', p: 'd', s: 'a', b: 'h', n: 'a' };
+
+const TRANSITIONS = ['CUT TO:', 'SMASH CUT TO:', 'MATCH CUT TO:', 'DISSOLVE TO:', 'FADE OUT.', 'FADE IN:', 'FADE TO BLACK.', 'BACK TO SCENE', 'INTERCUT WITH:', 'FLASHBACK TO:', 'END FLASHBACK'];
+const TIMES = ['DAY', 'NIGHT', 'CONTINUOUS', 'LATER', 'MOMENTS LATER', 'MORNING', 'EVENING', 'SAME TIME', 'FLASHBACK'];
+const EXTENSIONS = ['(V.O.)', '(O.S.)', '(O.C.)', "(CONT'D)", '(ON PHONE)', '(SINGING)'];
+const ROLES = ['Protagonist', 'Antagonist', 'Deuteragonist', 'Love interest', 'Mentor', 'Sidekick / best friend', 'Comic relief', 'Family member', 'Rival', 'Recurring guest', 'Supporting', 'Minor'];
+
+/* Formats. pages: [min, max] a finished draft usually lands in. */
+const FORMATS = {
+  film: {
+    name: 'Feature Film', kind: 'film', pages: [90, 120], target: 105,
+    blurb: '90–120 pages. One page is roughly one minute on screen.',
+    structures: ['stc', 'three', 'hero', 'circle'],
+    template: [['t', 'FADE IN:'], ['h', ''], ['a', '']]
+  },
+  short: {
+    name: 'Short Film', kind: 'film', pages: [5, 15], target: 10,
+    blurb: '5–15 pages. One idea, one turn, out fast.',
+    structures: ['three', 'circle'],
+    template: [['t', 'FADE IN:'], ['h', ''], ['a', '']]
+  },
+  anim: {
+    name: 'Animated Comedy (half hour)', kind: 'tv', pages: [38, 50], target: 44,
+    blurb: 'In the spirit of Family Guy, The Simpsons, Bob\'s Burgers: cold open, three acts, tag. Animated scripts run long because of visual gags.',
+    structures: ['anim', 'circle', 'sitcom'],
+    template: [['b', 'COLD OPEN'], ['h', ''], ['a', ''], ['b', 'ACT ONE'], ['h', ''], ['a', ''], ['b', 'ACT TWO'], ['h', ''], ['a', ''], ['b', 'ACT THREE'], ['h', ''], ['a', ''], ['b', 'TAG'], ['h', ''], ['a', '']]
+  },
+  single: {
+    name: 'Single-Camera Comedy (half hour)', kind: 'tv', pages: [28, 36], target: 32,
+    blurb: 'Shot like a film, no studio audience. Think The Office or Abbott Elementary.',
+    structures: ['sitcom', 'circle'],
+    template: [['b', 'COLD OPEN'], ['h', ''], ['a', ''], ['b', 'ACT ONE'], ['h', ''], ['a', ''], ['b', 'ACT TWO'], ['h', ''], ['a', ''], ['b', 'TAG'], ['h', ''], ['a', '']]
+  },
+  multi: {
+    name: 'Multi-Camera Sitcom', kind: 'tv', pages: [45, 55], target: 50, multi: true,
+    blurb: 'Studio audience, few sets, dialogue double-spaced so the page count runs high.',
+    structures: ['sitcom', 'circle'],
+    template: [['b', 'COLD OPEN'], ['h', ''], ['a', ''], ['b', 'ACT ONE'], ['h', ''], ['a', ''], ['b', 'ACT TWO'], ['h', ''], ['a', ''], ['b', 'TAG'], ['h', ''], ['a', '']]
+  },
+  drama: {
+    name: 'One-Hour Drama', kind: 'tv', pages: [52, 65], target: 58,
+    blurb: 'Teaser plus five acts, each act ending on a hook to beat the commercial break.',
+    structures: ['drama', 'circle', 'three'],
+    template: [['b', 'TEASER'], ['h', ''], ['a', ''], ['b', 'ACT ONE'], ['h', ''], ['a', ''], ['b', 'ACT TWO'], ['h', ''], ['a', ''], ['b', 'ACT THREE'], ['h', ''], ['a', ''], ['b', 'ACT FOUR'], ['h', ''], ['a', ''], ['b', 'ACT FIVE'], ['h', ''], ['a', '']]
+  }
+};
+const SECTION_LABELS = ['COLD OPEN', 'TEASER', 'ACT ONE', 'END OF ACT ONE', 'ACT TWO', 'END OF ACT TWO', 'ACT THREE', 'END OF ACT THREE', 'ACT FOUR', 'END OF ACT FOUR', 'ACT FIVE', 'END OF ACT FIVE', 'TAG', 'END OF SHOW'];
+
+/* Story structures. at: where the beat lands, as a share of the running time. */
+const STRUCTURES = {
+  stc: {
+    name: 'Save the Cat (15 beats)', stories: ['A story', 'B story'],
+    beats: [
+      ['open', 'Opening Image', 0, 'A snapshot of the hero\'s world and problem before anything changes. It should mirror the Final Image.', 'What single picture shows who your hero is at the start?'],
+      ['theme', 'Theme Stated', .05, 'Someone (rarely the hero) hints at the lesson the hero will have to learn. The hero doesn\'t get it yet.', 'What does your hero need to learn, and who could say it to them in passing?'],
+      ['setup', 'Set-Up', .06, 'Show the hero\'s ordinary life, flaws, and the people and places that matter. Plant everything you\'ll pay off.', 'What is broken in your hero\'s life that they don\'t see?'],
+      ['catalyst', 'Catalyst', .11, 'The event that knocks life off course: the call, the death, the letter, the meet-cute.', 'What happens TO your hero that they can\'t ignore?'],
+      ['debate', 'Debate', .13, 'The hero resists or doubts. Should I go? Can I do this? It shows the stakes.', 'What makes saying yes scary?'],
+      ['b2', 'Break into Two', .23, 'The hero CHOOSES to enter the new world or take on the goal. It must be an active decision.', 'What decision launches Act Two?'],
+      ['bstory', 'B Story', .27, 'A new relationship (love interest, mentor, rival) that carries the theme and helps the hero change.', 'Who will teach your hero the theme?'],
+      ['fun', 'Fun and Games', .30, 'The promise of the premise: the scenes from the trailer. The hero explores the new world.', 'What are the set pieces people bought a ticket to see?'],
+      ['mid', 'Midpoint', .50, 'A false victory or false defeat. Stakes rise, the clock may start, and the hero shifts from wants to needs.', 'What twist at the middle raises the stakes?'],
+      ['bad', 'Bad Guys Close In', .55, 'Outside pressure tightens while inside doubts and team conflict tear things apart.', 'How does everything start going wrong?'],
+      ['lost', 'All Is Lost', .68, 'The lowest point. Often a "whiff of death": something or someone is lost.', 'What does your hero lose?'],
+      ['dark', 'Dark Night of the Soul', .70, 'The hero wallows, then finally understands the theme.', 'What realization pulls them out?'],
+      ['b3', 'Break into Three', .77, 'A and B stories meet: the lesson gives the hero the solution.', 'How does what they learned give them a new plan?'],
+      ['finale', 'Finale', .80, 'The hero executes the plan, proves they\'ve changed, and defeats the problem.', 'How does the changed hero win (or lose meaningfully)?'],
+      ['final', 'Final Image', .99, 'The opposite of the Opening Image: proof that change happened.', 'What picture shows how far they\'ve come?']
+    ]
+  },
+  three: {
+    name: 'Three-Act Structure', stories: ['Main plot', 'Subplot'],
+    beats: [
+      ['setup', 'Setup', 0, 'Establish the hero, their world, what they want and what is missing.', 'Who is the hero and what do they want?'],
+      ['inciting', 'Inciting Incident', .12, 'The event that starts the story and poses the central question.', 'What question will the climax answer?'],
+      ['pp1', 'Plot Point One', .25, 'The hero commits to the goal; no going back. End of Act One.', 'What locks your hero in?'],
+      ['pinch1', 'First Pinch', .37, 'A reminder of the antagonist\'s power. The opposition pushes back.', 'How does the opposition show its strength?'],
+      ['mid', 'Midpoint', .50, 'A reversal or revelation that changes the hero from reactive to proactive.', 'What changes everything at the middle?'],
+      ['pinch2', 'Second Pinch', .62, 'The opposition strikes harder; the cost of failure becomes clear.', 'What does failure now cost?'],
+      ['pp2', 'Plot Point Two / Crisis', .75, 'The lowest point and the final piece of information. End of Act Two.', 'What forces the final confrontation?'],
+      ['climax', 'Climax', .88, 'The final confrontation answers the central question.', 'How is the question answered?'],
+      ['res', 'Resolution', .97, 'The new normal. Show the result of the change.', 'What does life look like now?']
+    ]
+  },
+  hero: {
+    name: 'Hero\'s Journey (12 stages)', stories: ['Journey', 'Relationship'],
+    beats: [
+      ['ord', 'Ordinary World', 0, 'The hero at home, limited in some way.', 'What is ordinary life and what is lacking?'],
+      ['call', 'Call to Adventure', .08, 'A challenge or opportunity appears.', 'What calls them away?'],
+      ['refusal', 'Refusal of the Call', .12, 'Fear or duty makes them hesitate.', 'Why do they say no at first?'],
+      ['mentor', 'Meeting the Mentor', .17, 'Someone gives advice, a gift, or confidence.', 'Who prepares them?'],
+      ['thresh', 'Crossing the Threshold', .25, 'The hero commits and enters the special world.', 'What is the moment of no return?'],
+      ['tests', 'Tests, Allies, Enemies', .30, 'The hero learns the rules of the new world.', 'Who helps and who hinders?'],
+      ['approach', 'Approach to the Inmost Cave', .45, 'Preparing for the big ordeal.', 'What is the plan and what are they afraid of?'],
+      ['ordeal', 'The Ordeal', .55, 'A life-or-death crisis; a symbolic death and rebirth.', 'What nearly destroys them?'],
+      ['reward', 'Reward', .65, 'They seize the sword: knowledge, an object, reconciliation.', 'What do they win?'],
+      ['road', 'The Road Back', .75, 'Consequences chase them; a push to return home.', 'What chases them back?'],
+      ['resur', 'Resurrection', .88, 'The final test where everything learned is used.', 'How do they prove they changed?'],
+      ['elixir', 'Return with the Elixir', .97, 'The hero comes home transformed with something to share.', 'What do they bring back?']
+    ]
+  },
+  circle: {
+    name: 'Story Circle (8 steps)', stories: ['A story', 'B story', 'C story / runner'],
+    beats: [
+      ['you', '1. You', 0, 'A character in a zone of comfort.', 'Who are we following and where are they comfortable?'],
+      ['need', '2. Need', .12, 'But they want something.', 'What do they want right now?'],
+      ['go', '3. Go', .25, 'They enter an unfamiliar situation.', 'Where does the want take them?'],
+      ['search', '4. Search', .37, 'They adapt to it, struggling.', 'What do they try, and how does it go wrong?'],
+      ['find', '5. Find', .50, 'They get what they wanted.', 'How do they get it?'],
+      ['take', '6. Take', .62, 'They pay a heavy price for it.', 'What does getting it cost?'],
+      ['return', '7. Return', .75, 'They return to their familiar situation.', 'How do they get back to normal?'],
+      ['change', '8. Change', .88, 'Having changed (or, in a sitcom, having learned and reset).', 'What is different, or what did they learn before the reset?']
+    ]
+  },
+  anim: {
+    name: 'Animated Comedy Episode', stories: ['A story', 'B story', 'C story / runner'],
+    beats: [
+      ['cold', 'Cold Open', 0, 'A quick self-contained gag or a hook into the A story. Get a laugh in the first 10 seconds.', 'What is the funniest thing that can happen before the title?'],
+      ['asetup', 'A-Story Setup', .06, 'The main character gets a want, a scheme or a problem. The premise in one clear line.', 'What does the lead want this week, in one sentence?'],
+      ['bsetup', 'B-Story Setup', .14, 'Hand the other family members or friends their own small story. It often comments on the A story\'s theme.', 'What are the other characters up to?'],
+      ['act1', 'Act One Out', .30, 'A turn that makes things bigger or stranger. End on a laugh or a "uh oh".', 'What surprise makes the audience come back after the break?'],
+      ['escalate', 'Escalation', .40, 'Heighten. Each scene should be bigger, weirder, more committed than the last. Room for cutaways and set pieces.', 'How does the scheme spiral? What would only work in animation?'],
+      ['act2', 'Act Two Out', .65, 'The worst point, or the biggest twist. The lead has made everything as bad as it can get.', 'How can the lead make it even worse?'],
+      ['collide', 'Stories Collide', .78, 'The A and B stories crash together for the climax.', 'How do the A and B stories smash into each other?'],
+      ['reset', 'Resolution / Reset', .90, 'A heartfelt beat or a lesson (often undercut by a joke), then the status quo is restored.', 'What is the heart moment, and how do you undercut it?'],
+      ['tag', 'Tag', .97, 'A final button: a callback, a runner paid off, or one last absurd image.', 'What callback can you end on?']
+    ]
+  },
+  sitcom: {
+    name: 'Half-Hour Sitcom', stories: ['A story', 'B story', 'C story / runner'],
+    beats: [
+      ['cold', 'Cold Open', 0, 'A runner, a character moment or a hook. Short.', 'What quick bit shows the characters at their funniest?'],
+      ['setup', 'A & B Setup', .08, 'Launch the A story (the lead\'s problem) and the B story.', 'What do the lead and the supporting cast want this week?'],
+      ['comp', 'Complication', .25, 'The plan meets an obstacle; a lie or misunderstanding starts to grow.', 'What goes wrong first?'],
+      ['act1', 'Act One Break', .45, 'The big turn at the middle of the episode.', 'What makes the problem impossible to escape?'],
+      ['spiral', 'Spiral', .55, 'Attempts to fix it make it worse. Pay off setups.', 'How does fixing it make it worse?'],
+      ['climax', 'Climax', .80, 'Everything is exposed. The confrontation or the reveal.', 'When does it all come out?'],
+      ['res', 'Resolution', .90, 'Relationships repaired; small lesson.', 'What is the small human truth?'],
+      ['tag', 'Tag', .97, 'Closing joke, often a B or C story button.', 'What is the last laugh?']
+    ]
+  },
+  drama: {
+    name: 'One-Hour Drama', stories: ['A story', 'B story', 'C story'],
+    beats: [
+      ['teaser', 'Teaser', 0, 'Hook the audience: a mystery, a crime, a question.', 'What question makes us stay through the titles?'],
+      ['act1', 'Act One Out', .20, 'The case or problem is defined and the stakes appear.', 'What is the problem and why does it matter to our lead?'],
+      ['act2', 'Act Two Out', .40, 'A complication or a wrong theory.', 'What sends the lead the wrong way?'],
+      ['act3', 'Act Three Out (Midpoint)', .58, 'The big reversal: what we believed was wrong.', 'What twist turns it all around?'],
+      ['act4', 'Act Four Out', .78, 'The lowest point or a cliffhanger. Personal stakes collide with the case.', 'What is the worst that could happen, and does it?'],
+      ['act5', 'Act Five', .90, 'Resolution of the episode, and a hook for the next one.', 'How is it solved, and what thread is left hanging?']
+    ]
+  }
+};
+
+/* Craft guides shown in the Coach tab. Each: [title, tags, paragraphs or bullet lists] */
+const GUIDES = [
+  ['Write a logline', 'all', [
+    'A logline is your whole story in one sentence. If you can\'t write it, the story isn\'t clear yet.',
+    'Formula: When [inciting incident], a [specific, flawed hero] must [goal] before [stakes / ticking clock].',
+    ['Make the hero specific: "a burned-out ER nurse" beats "a woman".', 'Put the irony up front: the hero is the worst person for this job.', 'Name the opposition or obstacle.', 'Keep it under about 35 words.'],
+    'TV episode version: "When [lead] [does the dumb or desperate thing], [it spirals into ...], while [B-story character] [B story]."'
+  ]],
+  ['Screenplay format essentials', 'all', [
+    'Format is invisible when it\'s right and screams "amateur" when it\'s wrong. The app handles margins; you handle the choices.',
+    ['Scene headings: INT. or EXT., the place, then a time like DAY or NIGHT. "INT. PICKETT KITCHEN - NIGHT".', 'Action is present tense and short: three or four lines per paragraph at most.', 'Put a character\'s name in CAPS the first time they appear in action, with an age and a quick vivid description.', 'Parentheticals are for how a line is said only when it\'s not obvious. Use them rarely.', 'Avoid camera directions (ANGLE ON, PAN, CLOSE ON) in a spec script unless the shot is the joke or the point.', 'Write what we can see and hear. "She remembers her father" can\'t be filmed.', 'Modern spec scripts drop most CUT TO: lines; a new scene heading already means a cut.']
+  ]],
+  ['Structure and page targets', 'all', [
+    'Structure is where the turns land. In a feature: inciting incident around page 10–12, Act One ends around 25, midpoint around 55, Act Two ends around 85–90, climax after that.',
+    'In TV, structure is built around act breaks. Every act should end on a turn, a question or a laugh that pulls the audience past the commercial.',
+    'Use the Outline tab: link scenes to beats and the Coach will tell you if a beat lands too early or late.'
+  ]],
+  ['Build a great scene', 'all', [
+    ['Enter late, leave early. Start as close to the conflict as you can and cut out before the scene goes slack.', 'Every scene needs a goal, an obstacle and a turn. Someone wants something, someone or something is in the way, and by the end things are different.', 'Something must change: a value flips (safe to danger, love to suspicion, winning to losing).', 'If a scene could be cut without the story losing anything, cut it or combine it.', 'End scenes on a question, a reveal, a laugh or a decision.']
+  ]],
+  ['Dialogue that sounds alive', 'all', [
+    ['Subtext: people rarely say exactly what they mean. Let them argue about the dishes when they\'re really arguing about the marriage.', 'Give every character a distinct voice. Cover the names: can you tell who\'s talking?', 'Cut greetings, small talk and names in address ("Well, John...").', 'Keep speeches short. Big monologues need to earn their length.', 'Read it out loud. If you trip, the actor will too.', 'Avoid "as you know" dialogue that explains things both characters already know.']
+  ]],
+  ['Characters people remember', 'all', [
+    ['Want vs need: the want is the goal they chase; the need is what they actually lack. Good stories put them in conflict.', 'Give them a flaw or wound that makes the plot hard for them specifically.', 'Active heroes make choices. If things only happen to your hero, the story stalls.', 'Introduce them with an action that shows who they are, not a list of traits.', 'In comedy, a character is a joke engine: a clear point of view the audience can predict, so you can surprise them with how far it goes.']
+  ]],
+  ['Writing adult animated comedy', 'tv', [
+    'Shows like Family Guy, The Simpsons, Bob\'s Burgers, American Dad and Futurama write long, joke-dense scripts. Animation lets you do anything, so the only limit is what\'s funny.',
+    ['Jokes per page: aim for at least three laughs a page. Do a "punch-up" pass where every line is asked: can this be funnier?', 'Cutaways and non sequiturs: a quick jump to an unrelated gag ("This is worse than the time I..."). Keep them short and specific. They work best when they top the scene they interrupt.', 'Heart: the best episodes have one sincere moment, usually in Act Three, and many undercut it with a joke right after.', 'The family is the engine: each member has a predictable point of view. Bob is weary and decent, Homer is impulsive, Peter is selfish and stupid. Invent yours just as clearly.', 'Visual gags that only animation can do: physics breaking, background signs, impossible transformations. Write them clearly in action.', 'Runners and callbacks: a joke that repeats and grows across the episode, paid off in the tag.', 'Reset: most sitcom episodes return to the status quo. The fun is how far things get before snapping back.', 'Act outs: end each act on the biggest laugh or the worst turn so far.']
+  ]],
+  ['A, B and C stories', 'tv', [
+    'Most half-hours run an A story (the lead\'s main problem, about half the scenes), a B story (a second character\'s smaller problem) and sometimes a C story or runner (a quick recurring bit).',
+    ['Give the B story a different character than the A.', 'Let the stories share a theme so they comment on each other.', 'Cut between them to control pace: when A gets heavy, cut to B for a laugh.', 'The best climaxes collide the stories: the B story solves or wrecks the A story.'],
+    'Plan them side by side in the Outline tab: each beat has a box for each story.'
+  ]],
+  ['The comedy toolkit', 'tv', [
+    ['Rule of three: set up a pattern twice, break it on the third.', 'Heightening: each beat of a bit escalates the one before.', 'Misdirection: lead the audience to expect one thing, deliver another.', 'Specificity: "a 2004 Kia Sedona with one working door" is funnier than "an old car".', 'Reversal: the expected power or status flips.', 'Callback: bring back an earlier joke in a new context.', 'Character-based jokes age better than topical references.', 'Put the funny word at the end of the line.']
+  ]],
+  ['Rewriting checklist', 'all', [
+    ['Is the hero\'s goal clear by the end of Act One (or the first act break)?', 'Does every scene turn? Mark any that don\'t.', 'Is the antagonist (or obstacle) strong enough to make the hero struggle?', 'Do the midpoint and act breaks actually change the direction of the story?', 'Do setups pay off and payoffs have setups?', 'Can you cut 10% of the action lines without losing anything?', 'Read only one character\'s dialogue straight through: is their voice consistent?', 'Run the Script checkup in the Coach tab after each draft.']
+  ]]
+];
+
+/* Words the checkup looks for */
+const CAMERA_WORDS = /\b(ANGLE ON|CLOSE ON|CLOSE-UP|CLOSEUP|PAN (TO|ACROSS|UP|DOWN)|ZOOM|DOLLY|TRACKING SHOT|WE SEE|WE HEAR|CAMERA)\b/i;
+const WEAK_VERBS = /\b(begins? to|starts? to|beginning to|starting to)\b/i;
+
+</script>
+<script>
+/* Writers Room — state, saving, shared helpers, script analysis (pages, scenes, cast). */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const U = s => String(s || '').toUpperCase();
+const KEY = 'writersroom_v1';
+
+let DB = { projects: [], settings: { view: 'comfort', sceneNums: true, open: null, tab: 'script' } };
+let P = null; // the open project
+
+function load() {
+  try { const raw = localStorage.getItem(KEY); if (raw) { const d = JSON.parse(raw); if (d && Array.isArray(d.projects)) DB = Object.assign(DB, d, { settings: Object.assign(DB.settings, d.settings || {}) }); } } catch (e) { console.warn('load failed', e); }
+}
+let saveT = null, dirty = false;
+function save(now) {
+  dirty = true; clearTimeout(saveT);
+  if (now) return flush();
+  saveT = setTimeout(flush, 600);
+}
+function flush() {
+  clearTimeout(saveT); if (!dirty) return; dirty = false;
+  if (P) P.updated = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(DB)); }
+  catch (e) { toast('Could not save: storage is full. Save a backup and delete old drafts.'); }
+}
+window.appSave = flush;
+window.addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); }
+window.appToast = toast;
+
+/* dialog: html string, returns a promise resolved with the clicked button's value */
+let dlgResolve = null;
+function dialog(html, buttons = [['Close', null]]) {
+  const d = $('#dlg');
+  d.onclick = d.oninput = d.onchange = null;
+  d.innerHTML = html + '<div class="acts">' + buttons.map(([l, v, cls], i) => `<button class="btn ${cls || (i === buttons.length - 1 ? 'pri' : '')}" data-dv="${i}">${esc(l)}</button>`).join('') + '</div>';
+  d.hidden = false; $('#scrim').hidden = false;
+  const f = d.querySelector('input,textarea,select'); if (f) setTimeout(() => f.focus(), 30);
+  return new Promise(res => {
+    dlgResolve = res;
+    d.querySelectorAll('[data-dv]').forEach(b => b.onclick = () => { const v = buttons[+b.dataset.dv][1]; closeDlg(typeof v === 'function' ? v(d) : v); });
+  });
+}
+function closeDlg(v) { $('#dlg').hidden = true; $('#scrim').hidden = true; const r = dlgResolve; dlgResolve = null; if (r) r(v); }
+function confirmDlg(msg, yes = 'Yes') { return dialog(`<p>${esc(msg)}</p>`, [['Cancel', false, 'ghost'], [yes, true]]); }
+function menu(items) {
+  return dialog('<div class="menu">' + items.map((it, i) => it ? `<button data-mi="${i}"><span>${esc(it[0])}${it[2] ? `<small>${esc(it[2])}</small>` : ''}</span></button>` : '<hr style="border:0;border-top:1px solid var(--line);margin:4px 0">').join('') + '</div>', [['Close', null, 'ghost']]).then(() => {});
+}
+document.addEventListener('click', e => {
+  const m = e.target.closest('[data-mi]'); if (!m || !menu.items) return;
+  const it = menu.items[+m.dataset.mi]; closeDlg(null); if (it && it[1]) setTimeout(it[1], 20);
+});
+const openMenu = items => { menu.items = items; menu(items); };
+
+/* ---------- project model ---------- */
+function newProject(title, format, structure) {
+  const F = FORMATS[format];
+  const p = {
+    id: uid(), title: title || 'Untitled', format, structure: structure || F.structures[0], created: Date.now(), updated: Date.now(),
+    titlePage: { writtenBy: '', contact: '', draft: 'First Draft', basedOn: '', episode: '' },
+    blocks: F.template.map(([t, x]) => ({ id: uid(), t, x })),
+    sceneMeta: {}, beats: {}, chars: {}, bible: {}, snaps: [], target: F.target
+  };
+  DB.projects.unshift(p); save(true); return p;
+}
+const fmt = p => FORMATS[(p || P).format] || FORMATS.film;
+const struct = p => STRUCTURES[(p || P).structure] || STRUCTURES.three;
+const blockIndex = id => P.blocks.findIndex(b => b.id === id);
+const cleanName = s => U(s).replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim();
+const fmtPages = n => n < 1 ? Math.max(1, Math.round(n * 8)) + '/8' : (Math.floor(n) + (Math.round((n % 1) * 8) ? ' ' + Math.round((n % 1) * 8) + '/8' : ''));
+const isHeading = s => /^(INT|EXT|EST|INT\.?\/EXT|I\/E)[\. ]/i.test(s.trim());
+const timeAgo = t => { const s = (Date.now() - t) / 1000; if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + ' min ago'; if (s < 86400) return Math.floor(s / 3600) + ' h ago'; return new Date(t).toLocaleDateString(); };
+
+/* ---------- page math ----------
+   A screenplay page holds about 54 lines. Widths in characters per element type. */
+const LINES_PER_PAGE = 54;
+const WIDTH = { h: 58, a: 60, c: 30, p: 24, d: 35, t: 30, s: 58, b: 40, n: 0 };
+const SPACE_BEFORE = { h: 2, a: 1, c: 1, p: 0, d: 0, t: 1, s: 1, b: 2, n: 0 };
+function wrapLines(text, w) {
+  if (!w) return 0; let n = 0;
+  for (const para of String(text || '').split('\n')) {
+    if (!para.length) { n++; continue; }
+    const words = para.split(/\s+/); let line = 0, c = 1;
+    for (const wd of words) { const L = wd.length; if (line && line + 1 + L > w) { c++; line = L; } else line += (line ? 1 : 0) + L; while (line > w) { c++; line -= w; } }
+    n += c;
+  }
+  return n;
+}
+/* Returns per-block {page, lines, top} plus total pages. Caches by content. */
+let layoutCache = { key: '', res: null };
+function layout(p = P) {
+  const multi = !!FORMATS[p.format].multi;
+  const key = p.id + multi + p.blocks.length + ':' + p.blocks.map(b => b.t + b.x.length).join(',');
+  if (layoutCache.key === key) return layoutCache.res;
+  let page = 1, line = 0; const per = {};
+  p.blocks.forEach((b, i) => {
+    if (b.t === 'n' || !b.x.trim()) { per[b.id] = { page, lines: 0 }; return; }
+    let L = wrapLines(b.t === 'p' ? '(' + b.x + ')' : b.x, WIDTH[b.t]) || 1;
+    if (multi && b.t === 'd') L *= 2;
+    const sp = line === 0 ? 0 : SPACE_BEFORE[b.t];
+    let brk = false;
+    if (line + sp + L > LINES_PER_PAGE && line > 0) { page++; line = 0; brk = true; }
+    // don't leave a character cue or heading alone at the bottom of a page
+    else if ((b.t === 'c' || b.t === 'h') && line + sp + L + 2 > LINES_PER_PAGE && line > 0) { page++; line = 0; brk = true; }
+    line += (brk ? 0 : sp) + L;
+    per[b.id] = { page, lines: L + (brk ? 0 : sp), brk, top: line - L };
+  });
+  const total = p.blocks.length ? page - 1 + line / LINES_PER_PAGE : 0;
+  layoutCache = { key, res: { per, pages: Math.max(total, 0), lastPage: page } };
+  return layoutCache.res;
+}
+
+/* Scenes: each starts at a heading (or a section label starts a new act group) */
+function scenes(p = P) {
+  const L = layout(p), out = []; let cur = null, act = '';
+  p.blocks.forEach((b, i) => {
+    if (b.t === 'b') { act = U(b.x).replace(/^END OF .*/, '') || act; if (/^END OF/i.test(b.x)) act = act; cur = null; return; }
+    if (b.t === 'h') {
+      cur = { id: b.id, i, heading: U(b.x) || '(untitled scene)', act: act, page: L.per[b.id].page, lines: 0, chars: new Set(), mentions: new Set(), blocks: [b], words: 0 };
+      out.push(cur); return;
+    }
+    if (!cur) return;
+    cur.blocks.push(b); cur.lines += (L.per[b.id] || {}).lines || 0; cur.words += (b.x.match(/\S+/g) || []).length;
+    if (b.t === 'c') { const n = cleanName(b.x); if (n) cur.chars.add(n); }
+  });
+  out.forEach((s, k) => { s.n = k + 1; s.len = (s.lines + 3) / LINES_PER_PAGE; s.meta = p.sceneMeta[s.id] || {}; });
+  // find caps mentions in action for cast presence
+  const names = Object.keys(cast(p, true));
+  out.forEach(s => s.blocks.forEach(b => { if (b.t === 'a') { for (const n of names) if (new RegExp('\\b' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(b.x)) s.mentions.add(n); } }));
+  return out;
+}
+/* Cast: speaking characters from cues plus anyone given a profile */
+function cast(p = P, quick) {
+  const L = quick ? null : layout(p); const out = {};
+  const get = n => out[n] || (out[n] = { name: n, lines: 0, words: 0, speeches: 0, first: null, firstId: null, scenes: new Set() });
+  let speaker = null, sceneId = null;
+  p.blocks.forEach(b => {
+    if (b.t === 'h') sceneId = b.id;
+    if (b.t === 'c') { const n = cleanName(b.x); if (!n) { speaker = null; return; } speaker = get(n); speaker.speeches++; if (sceneId) speaker.scenes.add(sceneId); if (!speaker.firstId) { speaker.firstId = b.id; if (L) speaker.first = L.per[b.id].page; } }
+    else if (b.t === 'd' && speaker) { speaker.lines++; speaker.words += (b.x.match(/\S+/g) || []).length; }
+    else if (b.t !== 'p') speaker = null;
+  });
+  Object.keys(p.chars || {}).forEach(n => get(n));
+  return out;
+}
+const COLORS = ['#7fb2ff', '#ff5d4d', '#6fd3a0', '#ffcf5c', '#c49bff', '#ff9ad5', '#66d9e8', '#ffa94d'];
+const colorFor = n => { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0; return COLORS[h % COLORS.length]; };
+
+/* snapshots: keep up to 20 versions per project */
+function snapshot(label) {
+  P.snaps = P.snaps || [];
+  P.snaps.unshift({ at: Date.now(), label: label || 'Saved version', blocks: JSON.parse(JSON.stringify(P.blocks)), pages: layout().pages });
+  P.snaps = P.snaps.slice(0, 20); save(true);
+}
+
+</script>
+<script>
+/* Writers Room — the screenplay editor.
+   Each block is its own contenteditable line. Enter makes the next logical element, Tab changes the element,
+   the bar above the keyboard switches elements and offers names, places and times. */
+let curId = null;      // focused block id
+let pendingFocus = null;
+
+const PH = { h: 'INT. PLACE - DAY', a: 'What we see and hear...', c: 'CHARACTER', p: 'beat', d: 'Dialogue...', t: 'CUT TO:', s: 'CLOSE ON', b: 'ACT ONE', n: 'A note to yourself (not printed)' };
+
+function renderScript() {
+  const v = $('#vScript');
+  document.body.classList.toggle('pagemode', DB.settings.view === 'page');
+  document.body.classList.toggle('multi', !!fmt().multi);
+  v.innerHTML = `<div class="sbar" id="sbar"></div><div class="page" id="page">${P.blocks.map(blockHTML).join('')}</div>
+  <div class="wrap" style="padding:0 14px"><p class="mute small">Enter = next element · Tab = change element · Backspace on an empty line removes it. On a phone, use the bar above the keyboard.</p></div>`;
+  marks();
+  if (pendingFocus) { const [id, pos] = pendingFocus; pendingFocus = null; focusBlock(id, pos); }
+}
+function blockHTML(b) {
+  return `<div class="el t-${b.t}" data-id="${b.id}" contenteditable="${CE}" spellcheck="true" data-ph="${esc(PH[b.t])}" autocapitalize="${EL[b.t].caps ? 'characters' : 'sentences'}">${esc(b.x)}</div>`;
+}
+const CE = (() => { const d = document.createElement('div'); d.contentEditable = 'plaintext-only'; return d.contentEditable === 'plaintext-only' ? 'plaintext-only' : 'true'; })();
+const elOf = id => $(`#page .el[data-id="${id}"]`);
+const blockOf = el => P.blocks.find(b => b.id === el.dataset.id);
+
+/* page numbers, page breaks, scene numbers, status bar */
+let marksT = null;
+function marksSoon() { clearTimeout(marksT); marksT = setTimeout(marks, 700); }
+function marks() {
+  const page = $('#page'); if (!page) return;
+  const L = layout(); let sn = 0;
+  for (const el of page.children) {
+    const b = P.blocks.find(x => x.id === el.dataset.id); if (!b) continue;
+    const m = L.per[b.id] || {};
+    el.classList.toggle('pbreak', !!m.brk);
+    if (m.brk) el.dataset.pg = m.page + '.'; else delete el.dataset.pg;
+    if (b.t === 'h') { sn++; if (DB.settings.sceneNums) el.dataset.sn = sn; else delete el.dataset.sn; }
+  }
+  updateBar();
+}
+function updateBar() {
+  const bar = $('#sbar'); if (!bar) return;
+  const L = layout(), F = fmt();
+  const cur = curId && L.per[curId] ? L.per[curId].page : null;
+  const pages = L.pages, [lo, hi] = F.pages;
+  const state = pages < lo ? 'mute' : pages > hi ? 'over' : 'ok';
+  const sc = P.blocks.filter(b => b.t === 'h').length;
+  bar.innerHTML = `<span><b>${pages < 1 ? fmtPages(pages) : pages.toFixed(1)}</b> pages${cur ? ` · on p.${cur}` : ''}</span><span>·</span><span>${sc} scene${sc === 1 ? '' : 's'}</span><span class="grow"></span><span style="color:${state === 'over' ? 'var(--red)' : state === 'ok' ? 'var(--green)' : 'var(--mute)'}">target ${lo}–${hi}</span>`;
+}
+
+/* ---------- caret helpers ---------- */
+function caretPos(el) {
+  const s = getSelection(); if (!s.rangeCount) return 0;
+  const r = s.getRangeAt(0); if (!el.contains(r.startContainer)) return 0;
+  const pre = r.cloneRange(); pre.selectNodeContents(el); pre.setEnd(r.startContainer, r.startOffset);
+  return pre.toString().length;
+}
+function setCaret(el, pos) {
+  el.focus(); const s = getSelection(), r = document.createRange();
+  const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n, left = pos;
+  while ((n = w.nextNode())) { if (left <= n.length) { r.setStart(n, left); r.collapse(true); s.removeAllRanges(); s.addRange(r); return; } left -= n.length; }
+  r.selectNodeContents(el); r.collapse(false); s.removeAllRanges(); s.addRange(r);
+}
+function focusBlock(id, pos = 'end') {
+  const el = elOf(id); if (!el) return;
+  const len = el.textContent.length;
+  setCaret(el, pos === 'end' ? len : clamp(pos, 0, len));
+  const r = el.getBoundingClientRect(), vh = window.visualViewport ? visualViewport.height : innerHeight;
+  if (r.top < 60 || r.bottom > vh - 110) el.scrollIntoView({ block: 'center' });
+}
+const textOf = el => el.textContent.replace(/ /g, ' ');
+
+/* ---------- editing ---------- */
+function setType(b, t, el) {
+  b.t = t; el = el || elOf(b.id);
+  if (el) { el.className = `el t-${t}`; el.dataset.ph = PH[t]; el.setAttribute('autocapitalize', EL[t].caps ? 'characters' : 'sentences'); }
+  if (t === 'p') { b.x = b.x.replace(/^\(|\)$/g, ''); if (el) { el.textContent = b.x; setCaret(el, b.x.length); } }
+  save(); marksSoon(); refreshKb();
+}
+function syncBlock(el) {
+  const b = blockOf(el); if (!b) return;
+  let x = textOf(el);
+  if (x.includes('\n') && el.innerText !== undefined) x = x.replace(/\n+$/, '');
+  b.x = x;
+  // smart conversions while typing
+  if (b.t === 'a' && isHeading(x) && /[\. ]$|\.\w/.test(x)) setType(b, 'h', el);
+  else if ((b.t === 'd' || b.t === 'a') && x === '(' ) { const prev = P.blocks[blockIndex(b.id) - 1]; if (b.t === 'd' || (prev && prev.t === 'c')) { b.x = ''; el.textContent = ''; setType(b, 'p', el); } }
+  else if (b.t === 'a' && /^(CUT|SMASH CUT|MATCH CUT|DISSOLVE|FADE) TO:$/.test(x)) setType(b, 't', el);
+  save(); marksSoon(); refreshSug();
+}
+function insertAfter(i, t, x = '') { const nb = { id: uid(), t, x }; P.blocks.splice(i + 1, 0, nb); return nb; }
+
+function doEnter(el) {
+  const b = blockOf(el), i = blockIndex(b.id), text = textOf(el), pos = caretPos(el);
+  const before = text.slice(0, pos), after = text.slice(pos);
+  // empty dialogue-ish line: step out to action (like Final Draft)
+  if (!text.trim() && (b.t === 'c' || b.t === 'd' || b.t === 'p')) { setType(b, 'a', el); return; }
+  if (!text.trim() && b.t === 'a') { setType(b, 'h', el); return; }
+  b.x = before;
+  if (b.t === 'h' || b.t === 'c' || b.t === 't' || b.t === 's' || b.t === 'b') b.x = U(before);
+  let nt = NEXT_ENTER[b.t];
+  // an action line that is just a known character's name becomes their cue
+  if (b.t === 'a' && !after && before.trim() && before.trim().length < 40 && cast(P, true)[cleanName(before)]) { b.t = 'c'; b.x = U(before.trim()); nt = 'd'; }
+  if (b.t === 'a' && /TO:$/.test(before.trim()) && before === U(before)) { b.t = 't'; nt = 'h'; }
+  if (pos === 0 && text) { const nb = insertAfter(i - 1, b.t, ''); b.x = text; pendingFocus = [b.id, 0]; renderScript(); save(); return; }
+  const nb = insertAfter(i, nt, after);
+  pendingFocus = [nb.id, 0];
+  save(); renderScript();
+}
+function doBackspace(el) {
+  const b = blockOf(el), i = blockIndex(b.id); if (i <= 0) return false;
+  const prev = P.blocks[i - 1], text = textOf(el);
+  if (!text) { P.blocks.splice(i, 1); pendingFocus = [prev.id, 'end']; renderScript(); save(); return true; }
+  // caret at start: join with the line above
+  const pl = prev.x.length; prev.x += text; P.blocks.splice(i, 1); pendingFocus = [prev.id, pl]; renderScript(); save(); return true;
+}
+function cycleType(el, back) {
+  const b = blockOf(el);
+  let t;
+  if (back) { const k = EL_ORDER.indexOf(b.t); t = EL_ORDER[(k + EL_ORDER.length - 1) % EL_ORDER.length]; }
+  else t = NEXT_TAB[b.t];
+  setType(b, t, el);
+}
+
+function bindEditor() {
+  const v = $('#vScript');
+  v.addEventListener('beforeinput', e => {
+    const el = e.target.closest && e.target.closest('.el'); if (!el) return;
+    if (e.inputType === 'insertParagraph' || (e.inputType === 'insertLineBreak' && !e.shiftKey)) { e.preventDefault(); doEnter(el); }
+    else if (e.inputType === 'deleteContentBackward') {
+      const s = getSelection(); if (s.rangeCount && !s.isCollapsed) return;
+      if (caretPos(el) === 0) { e.preventDefault(); doBackspace(el); }
+    }
+  });
+  v.addEventListener('keydown', e => {
+    const el = e.target.closest && e.target.closest('.el'); if (!el) return;
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); doEnter(el); }
+    else if (e.key === 'Tab') { e.preventDefault(); cycleType(el, e.shiftKey); }
+    else if (e.key === 'Backspace' && !e.isComposing) { const s = getSelection(); if (s.isCollapsed && caretPos(el) === 0) { e.preventDefault(); doBackspace(el); } }
+    else if (e.key === 'ArrowUp' && caretPos(el) === 0) { const i = blockIndex(el.dataset.id); if (i > 0) { e.preventDefault(); focusBlock(P.blocks[i - 1].id, 'end'); } }
+    else if (e.key === 'ArrowDown' && caretPos(el) === textOf(el).length) { const i = blockIndex(el.dataset.id); if (i < P.blocks.length - 1) { e.preventDefault(); focusBlock(P.blocks[i + 1].id, 0); } }
+    else if ((e.ctrlKey || e.metaKey) && /^[1-9]$/.test(e.key)) { e.preventDefault(); setType(blockOf(el), EL_ORDER[+e.key - 1], el); }
+  });
+  v.addEventListener('input', e => { const el = e.target.closest && e.target.closest('.el'); if (el) syncBlock(el); });
+  v.addEventListener('focusin', e => {
+    const el = e.target.closest && e.target.closest('.el'); if (!el) return;
+    curId = el.dataset.id; document.body.classList.add('typing'); refreshKb(); updateBar();
+  });
+  v.addEventListener('focusout', e => {
+    const el = e.target.closest && e.target.closest('.el'); if (!el) return;
+    const b = blockOf(el); if (b && EL[b.t].caps && b.x !== U(b.x)) { b.x = U(b.x); save(); }
+    setTimeout(() => { if (!document.activeElement || !document.activeElement.closest('#page,#kb')) document.body.classList.remove('typing'); }, 150);
+  });
+  v.addEventListener('paste', e => {
+    const el = e.target.closest && e.target.closest('.el'); if (!el) return;
+    const txt = (e.clipboardData || window.clipboardData).getData('text/plain'); if (!txt) return;
+    e.preventDefault();
+    if (!txt.includes('\n')) { document.execCommand('insertText', false, txt); return; }
+    const parsed = parseFountain(txt).blocks; if (!parsed.length) return;
+    const b = blockOf(el), i = blockIndex(b.id);
+    if (!b.x.trim()) P.blocks.splice(i, 1, ...parsed); else P.blocks.splice(i + 1, 0, ...parsed);
+    pendingFocus = [parsed[parsed.length - 1].id, 'end']; save(); renderScript(); toast(`Pasted ${parsed.length} lines as script`);
+  });
+  // element bar: keep focus in the page while tapping it
+  $('#kb').addEventListener('pointerdown', e => { if (e.target.closest('button')) e.preventDefault(); });
+  $('#kb').addEventListener('click', e => {
+    const btn = e.target.closest('button'); if (!btn) return;
+    const el = curId && elOf(curId); if (!el) return;
+    if (btn.dataset.el) { setType(blockOf(el), btn.dataset.el, el); el.focus(); }
+    else if (btn.dataset.sug != null) applySug(el, btn.dataset.sug, btn.dataset.mode);
+    else if (btn.dataset.k === 'done') { el.blur(); document.body.classList.remove('typing'); }
+    else if (btn.dataset.k === 'enter') doEnter(el);
+    else if (btn.dataset.k === 'up') { const i = blockIndex(curId); if (i > 0) moveBlock(i, -1); }
+  });
+}
+function moveBlock(i, d) { const j = i + d; if (j < 0 || j >= P.blocks.length) return; const [b] = P.blocks.splice(i, 1); P.blocks.splice(j, 0, b); pendingFocus = [b.id, 'end']; save(); renderScript(); }
+
+/* ---------- element bar + suggestions ---------- */
+function refreshKb() {
+  const b = curId && P && P.blocks.find(x => x.id === curId); if (!b) return;
+  $('#kbEls').innerHTML = EL_ORDER.map(t => `<button data-el="${t}" class="${b.t === t ? 'on' : ''}">${EL[t].short}</button>`).join('') + `<button data-k="enter">↵ New line</button><button data-k="done" class="done">Done</button>`;
+  refreshSug();
+}
+function refreshSug() {
+  const b = curId && P && P.blocks.find(x => x.id === curId); if (!b) return;
+  const x = U(b.x), out = []; // [label, value, mode]
+  if (b.t === 'h') {
+    if (!/^(INT|EXT|EST|I\/E)/.test(x)) ['INT. ', 'EXT. ', 'INT./EXT. '].forEach(s => out.push([s.trim(), s, 'replace']));
+    else if (!/ - /.test(x)) {
+      const prefix = (x.match(/^(INT\.\/EXT\.|INT\.|EXT\.|EST\.|I\/E\.?)\s*/) || [''])[0];
+      const typed = x.slice(prefix.length).trim();
+      locations().filter(l => !typed || (l.startsWith(typed) && l !== typed)).slice(0, 8).forEach(l => out.push([l, prefix + l + ' - ', 'replace']));
+      if (typed) TIMES.slice(0, 5).forEach(t => out.push(['- ' + t, prefix + typed + ' - ' + t, 'replace']));
+    } else { const base = x.replace(/ - .*$/, ''); TIMES.forEach(t => out.push([t, base + ' - ' + t, 'replace'])); }
+  } else if (b.t === 'c') {
+    const typed = cleanName(x), C = cast(P, true);
+    const guess = nextSpeaker(b.id);
+    const names = Object.values(C).sort((a, z) => z.speeches - a.speeches).map(c => c.name).filter(n => n !== typed && (!typed || n.startsWith(typed)));
+    if (guess && !typed && names.includes(guess)) { names.splice(names.indexOf(guess), 1); names.unshift(guess); }
+    names.slice(0, 10).forEach(n => out.push([n, n, 'replace']));
+    if (typed) EXTENSIONS.forEach(e => { if (!x.includes(e)) out.push([e, typed + ' ' + e, 'replace']); });
+  } else if (b.t === 't') TRANSITIONS.forEach(t => out.push([t, t, 'replace']));
+  else if (b.t === 'b') SECTION_LABELS.forEach(t => out.push([t, t, 'replace']));
+  else if (b.t === 'p') ['beat', 'whispering', 'sarcastic', 'to himself', 'to herself', 'off his look', 'off her look', 're: the note'].forEach(t => out.push([t, t, 'replace']));
+  $('#kbSug').innerHTML = out.map(([l, v, m]) => `<button data-sug="${esc(v)}" data-mode="${m}">${esc(l)}</button>`).join('');
+}
+function applySug(el, v, mode) {
+  const b = blockOf(el); b.x = v; el.textContent = v; setCaret(el, v.length); save(); marksSoon();
+  // a finished scene heading or a character cue moves straight on
+  if ((b.t === 'h' && / - [A-Z ]+$/.test(v) && TIMES.some(t => v.endsWith(t))) || (b.t === 'c' && !/\($/.test(v)) || b.t === 't' || b.t === 'b') { doEnter(el); return; }
+  refreshSug();
+}
+function locations() {
+  const counts = {};
+  P.blocks.forEach(b => { if (b.t !== 'h') return; const m = U(b.x).replace(/^(INT\.\/EXT\.|INT\.|EXT\.|EST\.|I\/E\.?)\s*/, '').replace(/ - .*$/, '').trim(); if (m) counts[m] = (counts[m] || 0) + 1; });
+  return Object.keys(counts).sort((a, z) => counts[z] - counts[a]);
+}
+/* In a back-and-forth, the next speaker is usually the one before the last */
+function nextSpeaker(id) {
+  const i = blockIndex(id), seen = [];
+  for (let k = i - 1; k >= 0 && seen.length < 2; k--) { const b = P.blocks[k]; if (b.t === 'h') break; if (b.t === 'c') { const n = cleanName(b.x); if (n && !seen.includes(n)) seen.push(n); } }
+  return seen.length === 2 ? seen[1] : null;
+}
+
+/* ---------- jumping and finding ---------- */
+function gotoBlock(id) {
+  setTab('script');
+  requestAnimationFrame(() => { const el = elOf(id); if (!el) return; el.scrollIntoView({ block: 'center' }); el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 1400); });
+}
+function findDialog() {
+  dialog(`<h3>Find and replace</h3><label class="f">Find</label><input class="in" id="fq" value="${esc(findDialog.q || '')}"><label class="f">Replace with <span>Leave empty to only find</span></label><input class="in" id="fr">`,
+    [['Cancel', null, 'ghost'], ['Replace all', d => ({ q: $('#fq', d).value, r: $('#fr', d).value, all: true }), ''], ['Find next', d => ({ q: $('#fq', d).value })]]).then(res => {
+      if (!res || !res.q) return; findDialog.q = res.q; const q = res.q.toLowerCase();
+      if (res.all) {
+        let n = 0; const re = new RegExp(res.q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+        P.blocks.forEach(b => { const m = b.x.match(re); if (m) { n += m.length; b.x = b.x.replace(re, res.r); } });
+        save(); renderScript(); toast(n ? `Replaced ${n}` : 'Not found'); return;
+      }
+      const start = curId ? blockIndex(curId) + 1 : 0;
+      const order = [...P.blocks.slice(start), ...P.blocks.slice(0, start)];
+      const hit = order.find(b => b.x.toLowerCase().includes(q));
+      if (!hit) return toast('Not found');
+      curId = hit.id; gotoBlock(hit.id);
+    });
+}
+
+</script>
+<script>
+/* Writers Room — planning tools: Outline (beat board), Scenes (index cards), Cast, Bible. */
+
+/* ---------- Outline ---------- */
+function renderOutline() {
+  const S = struct(), F = fmt(), L = layout(), sc = scenes();
+  const target = P.target || F.target, pages = L.pages;
+  const nStories = S.stories.length;
+  const filled = S.beats.filter(([id]) => { const n = P.beats[id] || {}; return S.stories.some((_, k) => (n['s' + k] || '').trim()); }).length;
+  const sceneBeat = {}; sc.forEach(s => { if (s.meta.beat) (sceneBeat[s.meta.beat] = sceneBeat[s.meta.beat] || []).push(s); });
+  $('#vOutline').innerHTML = `<div class="wrap">
+  <div class="row"><h1 class="grow" style="margin:0">Outline</h1><button class="btn sm" id="chStruct">${esc(S.name)} ▾</button></div>
+  <p class="mute">Plan every beat before (or while) you write. Tap a beat's question if you're stuck. Link scenes to beats on the Scenes tab.</p>
+  <div class="card">
+    <div class="row"><b class="grow">${filled} of ${S.beats.length} beats planned</b><span class="mute small">${pages.toFixed(1)} of ~${target} pages</span></div>
+    <div class="meter" style="margin-top:8px"><i style="width:${Math.round(filled / S.beats.length * 100)}%"></i></div>
+    <div class="timeline" aria-label="Where beats land">${S.beats.map(([id, n, at]) => `<div class="tk ${(P.beats[id] || {}).done ? 'done' : ''}" style="left:${at * 100}%" title="${esc(n)}"></div>`).join('')}
+      ${sc.map(s => `<div class="sc" style="left:${clamp((s.page - 1) / target * 100, 0, 100)}%;width:${Math.max(.6, s.len / target * 100)}%"></div>`).join('')}
+      <div class="now" style="left:${clamp(pages / target * 100, 0, 100)}%"></div></div>
+    <p class="small mute" style="margin:0">Blue ticks: where each beat should land. Red: your written scenes. Red line: where your draft ends now.</p>
+  </div>
+  ${S.beats.map(([id, name, at, desc, q]) => {
+    const n = P.beats[id] || {}; const pg = Math.max(1, Math.round(at * target));
+    const linked = sceneBeat[id] || [];
+    return `<div class="card beat ${n.done ? 'done' : ''}" data-beat="${id}">
+      <div class="hd"><b>${esc(name)}</b><span class="pgt">~p.${pg}</span></div>
+      <p class="small mute" style="margin:4px 0">${esc(desc)}</p>
+      <div class="q">${esc(q)}</div>
+      <div class="stories">${S.stories.map((st, k) => `<div><label>${esc(st)}</label><textarea class="in" data-bk="${id}" data-s="${k}" placeholder="${k ? 'Optional' : 'What happens here?'}">${esc(n['s' + k] || '')}</textarea></div>`).join('')}</div>
+      <div class="row" style="margin-top:8px">${linked.length ? `<div class="linked grow">${linked.map(s => `<button class="chip" data-goto="${s.id}">${s.n}. ${esc(s.heading.slice(0, 32))} · p.${s.page}</button>`).join('')}</div>` : '<span class="grow small mute">No scenes linked yet</span>'}
+      <label class="chip"><input type="checkbox" data-done="${id}" ${n.done ? 'checked' : ''}> Done</label></div>
+    </div>`;
+  }).join('')}
+  </div>`;
+  const v = $('#vOutline');
+  v.oninput = e => { const t = e.target; if (t.dataset.bk) { const n = P.beats[t.dataset.bk] = P.beats[t.dataset.bk] || {}; n['s' + t.dataset.s] = t.value; save(); } };
+  v.onchange = e => { const t = e.target; if (t.dataset.done) { const n = P.beats[t.dataset.done] = P.beats[t.dataset.done] || {}; n.done = t.checked; save(); renderOutline(); } };
+  v.onclick = e => { const g = e.target.closest('[data-goto]'); if (g) gotoBlock(g.dataset.goto); };
+  $('#chStruct').onclick = chooseStructure;
+}
+function chooseStructure() {
+  const opts = fmt().structures.concat(Object.keys(STRUCTURES).filter(k => !fmt().structures.includes(k)));
+  dialog(`<h3>Story structure</h3><p class="mute small">Switching keeps your notes for any beat the structures share.</p><div class="fmt">${opts.map(k => `<button data-st="${k}" class="${P.structure === k ? 'on' : ''}"><b>${esc(STRUCTURES[k].name)}</b><span class="small mute">${STRUCTURES[k].beats.length} beats${fmt().structures.includes(k) ? ' · suits this format' : ''}</span></button>`).join('')}</div>`, [['Close', null]]);
+  $('#dlg').onclick = e => { const b = e.target.closest('[data-st]'); if (!b) return; P.structure = b.dataset.st; save(); closeDlg(); $('#dlg').onclick = null; renderOutline(); };
+}
+
+/* ---------- Scenes ---------- */
+const CARD_COLORS = ['#7fb2ff', '#ff5d4d', '#6fd3a0', '#ffcf5c', '#c49bff', '#ff9ad5'];
+function renderScenes() {
+  const sc = scenes(), S = struct();
+  const q = (renderScenes.q || '').toUpperCase();
+  let lastAct = null;
+  const list = sc.filter(s => !q || s.heading.includes(q) || [...s.chars].some(c => c.includes(q)) || (s.meta.syn || '').toUpperCase().includes(q));
+  $('#vScenes').innerHTML = `<div class="wrap">
+    <div class="row"><h1 class="grow" style="margin:0">Scenes</h1><button class="btn sm pri" id="addScene">+ Scene</button></div>
+    <p class="mute">Your script as index cards. Write a one-line summary, colour-code, link to a beat, and reorder whole scenes.</p>
+    <input class="in" id="scq" placeholder="Search scenes, characters, summaries" value="${esc(renderScenes.q || '')}" style="margin-bottom:12px">
+    ${sc.length ? '' : '<div class="empty">No scenes yet. Add a scene heading in the Script tab, or tap + Scene.</div>'}
+    <div class="cards">${list.map(s => {
+      const hd = s.act && s.act !== lastAct ? `<div class="secthd">${esc(s.act)}</div>` : ''; lastAct = s.act;
+      const who = [...new Set([...s.chars, ...s.mentions])];
+      return hd + `<div class="scard" style="--c:${s.meta.color || '#cfc9bc'}" data-sid="${s.id}">
+        <span class="num">${s.n}</span><div class="sh">${esc(s.heading)}</div>
+        <div class="meta">p.${s.page} · ${fmtPages(s.len)} pg${s.meta.beat && S.beats.find(b => b[0] === s.meta.beat) ? ' · ' + esc(S.beats.find(b => b[0] === s.meta.beat)[1]) : ''}</div>
+        ${who.length ? `<div class="chips">${who.slice(0, 6).map(n => `<span>${esc(n)}</span>`).join('')}</div>` : ''}
+        <textarea data-syn="${s.id}" placeholder="What happens? What changes?">${esc(s.meta.syn || '')}</textarea>
+        <div class="acts"><button data-go="${s.id}">Open</button><button data-mv="${s.id}" data-d="-1" aria-label="Move earlier">↑</button><button data-mv="${s.id}" data-d="1" aria-label="Move later">↓</button>
+        <select data-beat="${s.id}" aria-label="Beat"><option value="">Beat…</option>${S.beats.map(([id, n]) => `<option value="${id}" ${s.meta.beat === id ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+        <button data-col="${s.id}" aria-label="Colour">●</button></div>
+      </div>`;
+    }).join('')}</div></div>`;
+  const v = $('#vScenes');
+  $('#scq').oninput = e => { renderScenes.q = e.target.value; const pos = e.target.selectionStart; renderScenes(); const n = $('#scq'); n.focus(); n.setSelectionRange(pos, pos); };
+  v.oninput = e => { const t = e.target; if (t.dataset.syn) { meta(t.dataset.syn).syn = t.value; save(); } };
+  v.onchange = e => { const t = e.target; if (t.dataset.beat) { meta(t.dataset.beat).beat = t.value; save(); renderScenes(); } };
+  v.onclick = e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.go) gotoBlock(t.dataset.go);
+    else if (t.dataset.mv) moveScene(t.dataset.mv, +t.dataset.d);
+    else if (t.dataset.col) pickColor(t.dataset.col);
+  };
+  $('#addScene').onclick = () => { const b = { id: uid(), t: 'h', x: '' }; P.blocks.push(b, { id: uid(), t: 'a', x: '' }); save(); pendingFocus = [b.id, 0]; setTab('script'); };
+}
+const meta = id => P.sceneMeta[id] = P.sceneMeta[id] || {};
+function pickColor(id) {
+  dialog(`<h3>Card colour</h3><div class="dots" style="margin-top:10px">${CARD_COLORS.map(c => `<button style="--c:${c}" data-c="${c}" class="${meta(id).color === c ? 'on' : ''}" aria-label="colour"></button>`).join('')}<button style="--c:#cfc9bc" data-c="" aria-label="none"></button></div>`, [['Close', null]]);
+  $('#dlg').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; meta(id).color = b.dataset.c; save(); closeDlg(); $('#dlg').onclick = null; renderScenes(); };
+}
+/* moves a scene (heading through the line before the next heading or act label) */
+function moveScene(id, d) {
+  const sc = scenes(), k = sc.findIndex(s => s.id === id), other = sc[k + d]; if (!other) return;
+  const range = s => { const i = s.i; let j = i + 1; while (j < P.blocks.length && P.blocks[j].t !== 'h' && P.blocks[j].t !== 'b') j++; return [i, j]; };
+  const [a1, a2] = range(sc[k]); const chunk = P.blocks.splice(a1, a2 - a1);
+  let [b1, b2] = range(other.i > a1 ? { i: other.i - chunk.length } : other);
+  const at = d > 0 ? b2 : b1;
+  P.blocks.splice(at, 0, ...chunk); save(); renderScenes();
+}
+
+/* ---------- Cast ---------- */
+function renderCast() {
+  const C = cast(), list = Object.values(C).sort((a, z) => z.words - a.words || a.name.localeCompare(z.name));
+  const max = Math.max(1, ...list.map(c => c.words)), sc = scenes();
+  $('#vCast').innerHTML = `<div class="wrap">
+    <div class="row"><h1 class="grow" style="margin:0">Cast</h1><button class="btn sm pri" id="addChar">+ Character</button></div>
+    <p class="mute">Everyone who speaks shows up here automatically. Give the main ones a profile: what they want, what they need, and how they talk.</p>
+    ${list.length ? '' : '<div class="empty">No characters yet. Type a character name in the script, or add one here.</div>'}
+    <div class="cast">${list.map(c => { const pr = P.chars[c.name] || {}; return `<button class="who" data-ch="${esc(c.name)}">
+      <span class="av" style="background:${colorFor(c.name)}">${esc(c.name[0] || '?')}</span>
+      <span class="grow"><b>${esc(c.name)}</b><span class="small mute">${esc(pr.role || 'No role yet')} · ${c.speeches} speeches · ${c.scenes.size}/${sc.length} scenes</span><span class="bar"><i style="width:${c.words / max * 100}%"></i></span></span></button>`; }).join('')}</div></div>`;
+  $('#vCast').onclick = e => { const b = e.target.closest('[data-ch]'); if (b) editChar(b.dataset.ch); };
+  $('#addChar').onclick = () => dialog(`<h3>New character</h3><label class="f">Name</label><input class="in" id="nc" autocapitalize="characters">`, [['Cancel', null, 'ghost'], ['Add', d => cleanName($('#nc', d).value)]]).then(n => { if (!n) return; P.chars[n] = P.chars[n] || {}; save(); editChar(n); });
+}
+const CHAR_FIELDS = [
+  ['role', 'Role', 'select'],
+  ['age', 'Age', 'Use it in their introduction: JUNE (40s)'],
+  ['desc', 'Introduction', 'How they\'re described the first time we meet them. Show who they are in one image.'],
+  ['want', 'Want', 'The goal they consciously chase in this story.'],
+  ['need', 'Need', 'What they actually lack. Usually the opposite of the want.'],
+  ['flaw', 'Flaw / wound', 'The thing that makes this story hard for them in particular.'],
+  ['arc', 'Arc', 'Who they are at the start → who they are at the end. (Sitcom leads may reset.)'],
+  ['voice', 'Voice', 'How they talk: vocabulary, rhythm, what they never say.'],
+  ['catch', 'Catchphrases and running bits', 'Repeating jokes or habits that belong to them.'],
+  ['rel', 'Relationships', 'How they feel about the other characters.'],
+  ['secret', 'Secret', 'What they hide, and from whom.']
+];
+function editChar(name) {
+  const pr = P.chars[name] || {}, c = cast()[name] || { speeches: 0, words: 0, lines: 0, scenes: new Set() };
+  const intro = c.firstId ? introOK(name, c.firstId) : null;
+  dialog(`<div class="row"><span class="av" style="background:${colorFor(name)}">${esc(name[0])}</span><h2 class="grow" style="margin:0">${esc(name)}</h2></div>
+    <div class="stats"><div><b>${c.speeches}</b><small>speeches</small></div><div><b>${c.words}</b><small>words</small></div><div><b>${c.scenes.size}</b><small>scenes</small></div><div><b>${c.first ? 'p.' + c.first : '–'}</b><small>first line</small></div></div>
+    ${intro === false ? `<p class="small" style="color:var(--gold)">${esc(name)} speaks before being introduced in action. Add a line like "${esc(name)} (30s), ..." where we first see them.</p>` : ''}
+    ${CHAR_FIELDS.map(([k, l, h]) => h === 'select' ? `<label class="f">${l}</label><select class="in" data-cf="${k}"><option value="">Choose…</option>${ROLES.map(r => `<option ${pr[k] === r ? 'selected' : ''}>${r}</option>`).join('')}</select>`
+      : `<label class="f">${l}<span>${esc(h)}</span></label>${k === 'age' ? `<input class="in" data-cf="${k}" value="${esc(pr[k] || '')}">` : `<textarea class="in" data-cf="${k}">${esc(pr[k] || '')}</textarea>`}`).join('')}
+    ${c.firstId ? `<p style="margin-top:14px"><button class="btn sm" data-gofirst="${c.firstId}">Go to first line</button></p>` : ''}`,
+    [['Delete profile', 'del', 'ghost'], ['Done', 'ok']]).then(r => {
+      if (r === 'del') { confirmDlg(`Delete ${name}'s profile? Their lines in the script stay.`, 'Delete').then(y => { if (y) { delete P.chars[name]; save(); renderCast(); } }); return; }
+      renderCast();
+    });
+  const d = $('#dlg');
+  d.oninput = d.onchange = e => { const t = e.target; if (t.dataset.cf) { P.chars[name] = P.chars[name] || {}; P.chars[name][t.dataset.cf] = t.value; save(); } };
+  d.onclick = e => { const g = e.target.closest('[data-gofirst]'); if (g) { closeDlg(); d.onclick = d.oninput = d.onchange = null; gotoBlock(g.dataset.gofirst); } };
+}
+/* Has the character been introduced in caps in an action line before their first cue? */
+function introOK(name, firstId) {
+  const i = blockIndex(firstId), re = new RegExp('\\b' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b');
+  for (let k = 0; k < i; k++) if (P.blocks[k].t === 'a' && re.test(P.blocks[k].x)) return true;
+  return false;
+}
+
+/* ---------- Bible ---------- */
+function bibleFields() {
+  const tv = fmt().kind === 'tv';
+  return [
+    ['Pitch', [
+      ['logline', 'Logline', 'When [inciting incident], a [flawed hero] must [goal] before [stakes].'],
+      ['genre', 'Genre and tone', tv ? 'Animated family comedy, edgy, absurd, heartfelt underneath' : 'Dark comedy thriller, grounded, fast'],
+      ['comps', 'Comparisons', tv ? '"Bob\'s Burgers meets The Office"' : '"Get Out meets Knives Out"'],
+      ['theme', 'Theme', 'The question or truth the story explores. Family is who shows up.']
+    ]],
+    tv ? ['Show', [
+      ['series', 'Series premise', 'What the show is every week. The engine that makes episodes.'],
+      ['episode', 'This episode', 'Episode title and one-line summary.'],
+      ['astory', 'A story', 'The lead\'s main problem this week.'],
+      ['bstory', 'B story', 'A second character\'s smaller problem.'],
+      ['cstory', 'C story / runner', 'A small recurring bit.'],
+      ['gags', 'Running gags and callbacks', 'Jokes that repeat and pay off. Note where each appears.'],
+      ['sets', 'Recurring locations', 'The kitchen, the bar, the school, the shop.']
+    ]] : ['Story', [
+      ['premise', 'Premise', 'The setup and the central conflict in a short paragraph.'],
+      ['synopsis', 'Synopsis', 'Beginning, middle and end, including the ending.'],
+      ['stakes', 'Stakes', 'What happens if the hero fails? Make it personal.'],
+      ['opposition', 'Antagonist / opposition', 'Who or what stands in the way, and why they think they\'re right.']
+    ]],
+    ['World', [
+      ['world', 'World and rules', 'Where and when. Any rules the audience must understand.'],
+      ['research', 'Research', 'Facts, references, links.'],
+      ['ideas', 'Ideas parking lot', 'Jokes, images, lines and scenes you haven\'t placed yet.']
+    ]]
+  ];
+}
+function renderBible() {
+  const B = P.bible, tp = P.titlePage;
+  $('#vBible').innerHTML = `<div class="wrap"><h1>Story bible</h1><p class="mute">Everything about the story that isn't the script. Saved as you type.</p>
+  <div class="card"><h3>Title page</h3>
+    <label class="f">Title</label><input class="in" data-tp="title" value="${esc(P.title)}">
+    ${fmt().kind === 'tv' ? `<label class="f">Episode title</label><input class="in" data-tp="episode" value="${esc(tp.episode || '')}">` : ''}
+    <label class="f">Written by</label><input class="in" data-tp="writtenBy" value="${esc(tp.writtenBy)}">
+    <label class="f">Based on <span>Optional</span></label><input class="in" data-tp="basedOn" value="${esc(tp.basedOn)}">
+    <label class="f">Draft</label><input class="in" data-tp="draft" value="${esc(tp.draft)}">
+    <label class="f">Contact <span>Shown bottom-left of the title page</span></label><textarea class="in" data-tp="contact">${esc(tp.contact)}</textarea>
+    <label class="f">Target length in pages</label><input class="in" type="number" min="1" max="300" data-tp="target" value="${esc(P.target || fmt().target)}">
+  </div>
+  ${bibleFields().map(([h, fs]) => `<div class="card"><h3>${h}</h3>${fs.map(([k, l, ph]) => `<label class="f">${l}</label><textarea class="in" data-bb="${k}" placeholder="${esc(ph)}">${esc(B[k] || '')}</textarea>`).join('')}</div>`).join('')}
+  </div>`;
+  $('#vBible').oninput = e => {
+    const t = e.target;
+    if (t.dataset.bb) { P.bible[t.dataset.bb] = t.value; save(); }
+    else if (t.dataset.tp) { const k = t.dataset.tp; if (k === 'title') { P.title = t.value; setHeader(); } else if (k === 'target') P.target = clamp(+t.value || fmt().target, 1, 300); else P.titlePage[k] = t.value; save(); }
+  };
+}
+
+</script>
+<script>
+/* Writers Room — the Coach: a script checkup that reads your pages like a script reader would, plus craft guides. */
+
+function checkup() {
+  const F = fmt(), S = struct(), L = layout(), sc = scenes(), C = cast(), out = [];
+  const add = (lvl, title, body, id, weight = 0) => out.push({ lvl, title, body, id, weight });
+  const pages = L.pages, target = P.target || F.target, [lo, hi] = F.pages, tv = F.kind === 'tv';
+  const B = P.blocks;
+  if (!sc.length) { add('w', 'No scenes yet', 'Start with a scene heading like INT. KITCHEN - NIGHT. Use the Outline tab to plan first if you like.', null, 10); return out; }
+
+  // length
+  if (pages > hi) add('w', `Running long: ${pages.toFixed(1)} pages`, `${F.name} drafts usually land between ${lo} and ${hi} pages. Look for scenes that repeat information, and trim action lines.`, null, 8);
+  else if (pages >= lo) add('g', `Length on target: ${pages.toFixed(1)} pages`, `Right in the ${lo}–${hi} page range for ${F.name.toLowerCase()}.`);
+  else add('i', `${pages.toFixed(1)} of about ${target} pages`, `Keep going. Roughly ${Math.max(0, Math.round(target - pages))} pages to a full draft.`);
+
+  // scene headings
+  const badH = B.filter(b => b.t === 'h' && b.x.trim() && !isHeading(b.x));
+  badH.slice(0, 3).forEach(b => add('w', 'Scene heading without INT. or EXT.', `"${U(b.x)}" should start with INT. (inside) or EXT. (outside).`, b.id, 3));
+  const noTime = B.filter(b => b.t === 'h' && isHeading(b.x) && !/ - /.test(b.x));
+  if (noTime.length) add('i', `${noTime.length} scene heading${noTime.length > 1 ? 's' : ''} without a time of day`, 'End scene headings with " - DAY", " - NIGHT" or " - CONTINUOUS" so the crew knows how to light it.', noTime[0].id, 1);
+  const emptyH = B.filter(b => b.t === 'h' && !b.x.trim());
+  if (emptyH.length) add('i', `${emptyH.length} empty scene heading${emptyH.length > 1 ? 's' : ''}`, 'Fill them in or delete them.', emptyH[0].id);
+
+  // long scenes
+  const maxLen = tv ? 3 : 4;
+  sc.filter(s => s.len > maxLen).slice(0, 4).forEach(s => add('w', `Scene ${s.n} runs ${fmtPages(s.len)} pages`, `Long scenes need several turns to hold attention. Can you enter later, leave earlier, or split it? (${s.heading})`, s.id, 3));
+  const flat = sc.filter(s => s.len > 1 && s.chars.size === 0);
+  flat.slice(0, 2).forEach(s => add('i', `Scene ${s.n} has no dialogue for ${fmtPages(s.len)} pages`, 'Fine for action set pieces. Otherwise, check the pace.', s.id));
+
+  // dense action
+  const dense = B.filter(b => b.t === 'a' && wrapLines(b.x, 60) > 4);
+  if (dense.length) add('w', `${dense.length} action paragraph${dense.length > 1 ? 's are' : ' is'} longer than 4 lines`, 'Readers skim big blocks. Break action into short paragraphs, each one a new image or beat.', dense[0].id, Math.min(6, dense.length));
+
+  // monologues
+  const mono = []; for (let i = 0; i < B.length; i++) if (B[i].t === 'd' && wrapLines(B[i].x, 35) > 8) mono.push(B[i]);
+  if (mono.length) add('i', `${mono.length} speech${mono.length > 1 ? 'es run' : ' runs'} over 8 lines`, 'Long speeches can work if they build. Check that each one earns its length, or break it up with action or interruptions.', mono[0].id, 1);
+
+  // parentheticals
+  const cues = B.filter(b => b.t === 'c').length, pars = B.filter(b => b.t === 'p').length;
+  if (cues > 8 && pars / cues > .25) add('w', `Parentheticals on ${Math.round(pars / cues * 100)}% of speeches`, 'Use them only when the line would be misread without one. Trust the dialogue and the actors.', B.find(b => b.t === 'p').id, 3);
+
+  // camera talk and weak verbs
+  const cam = B.filter(b => (b.t === 'a' || b.t === 's') && CAMERA_WORDS.test(b.x));
+  if (cam.length > 3) add('w', `${cam.length} lines direct the camera`, '"We see", "ANGLE ON" and "CAMERA PANS" read as directing on the page. Describe what happens instead, unless the shot itself is the joke.', cam[0].id, 2);
+  const weak = B.filter(b => b.t === 'a' && WEAK_VERBS.test(b.x));
+  if (weak.length > 2) add('i', `"Begins to" / "starts to" used ${weak.length} times`, 'Characters on screen just do things. "She starts to run" → "She runs."', weak[0].id, 1);
+
+  // transitions
+  const cuts = B.filter(b => b.t === 't' && /^CUT TO:/.test(U(b.x))).length;
+  if (cuts > 4 && cuts > sc.length / 3) add('i', `${cuts} CUT TO: transitions`, 'A new scene heading already implies a cut. Save transitions for when they mean something (SMASH CUT for a joke, MATCH CUT for an idea).', null, 1);
+
+  // character introductions
+  const unintro = Object.values(C).filter(c => c.firstId && c.speeches > 1 && !introOK(c.name, c.firstId));
+  unintro.slice(0, 4).forEach(c => add('w', `${c.name} speaks before being introduced`, `The first time we see a character, put their name in CAPS in an action line with an age and a quick vivid description: "${c.name} (40s), ...".`, c.firstId, 2));
+
+  // similar names
+  const names = Object.keys(C).filter(n => C[n].speeches > 1);
+  for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
+    const a = names[i], b = names[j];
+    if (a[0] === b[0] && (lev(a, b) <= 2 || (a.length > 3 && b.length > 3 && a.slice(0, 3) === b.slice(0, 3)))) add('i', `${a} and ${b} look alike on the page`, 'Readers mix up names that start the same. Consider renaming one so each has a different first letter and sound.', null, 1);
+  }
+  // one-line speakers
+  const tiny = Object.values(C).filter(c => c.speeches === 1 && !/^(MAN|WOMAN|GUY|KID|COP|WAITER|NURSE|DOCTOR|VOICE|ALL|BOTH|EVERYONE|CROWD)/.test(c.name) && !/#?\d/.test(c.name));
+  if (tiny.length > 3) add('i', `${tiny.length} named characters speak only once`, `Names make readers try to remember people. One-line roles can be WAITER or COP #2. (${tiny.slice(0, 4).map(c => c.name).join(', ')})`);
+
+  // protagonist presence
+  const prot = Object.keys(P.chars).filter(n => P.chars[n].role === 'Protagonist');
+  prot.forEach(n => { const inN = sc.filter(s => s.chars.has(n) || s.mentions.has(n)).length; if (sc.length > 5 && inN / sc.length < .5) add('w', `${n} is in only ${inN} of ${sc.length} scenes`, 'Your protagonist should drive most scenes. If the story keeps leaving them, check whose story it really is.', null, 3); });
+  if (!prot.length && Object.keys(C).length) add('i', 'No protagonist marked', 'Open the Cast tab and set a role for your lead so the Coach can track them.');
+
+  // dialogue share
+  const dl = B.filter(b => b.t === 'd').reduce((n, b) => n + (L.per[b.id] || {}).lines, 0), al = B.filter(b => b.t === 'a').reduce((n, b) => n + (L.per[b.id] || {}).lines, 0);
+  if (dl + al > 100) { const share = dl / (dl + al); if (tv && share < .4) add('i', `Dialogue is ${Math.round(share * 100)}% of the page`, 'Half-hour comedy usually leans on dialogue. Check whether action lines are over-describing.'); }
+
+  // TV structure
+  if (tv) {
+    const labels = B.filter(b => b.t === 'b').map(b => U(b.x));
+    if (!labels.some(l => /^ACT /.test(l))) add('w', 'No act breaks marked', 'TV scripts mark each act (ACT ONE, ACT TWO...). Use the Act element.', null, 4);
+    if ((F === FORMATS.anim || F === FORMATS.single || F === FORMATS.multi) && !labels.includes('COLD OPEN')) add('i', 'No cold open', 'Most half-hours open with a quick bit before the titles.');
+    // act lengths
+    const acts = []; let cur = null;
+    B.forEach(b => { if (b.t === 'b' && !/^END OF/.test(U(b.x))) { cur = { name: U(b.x), lines: 0, id: b.id }; acts.push(cur); } else if (cur) cur.lines += (L.per[b.id] || {}).lines || 0; });
+    const real = acts.filter(a => /^ACT /.test(a.name));
+    if (real.length > 1 && pages > target * .7) { const avg = real.reduce((n, a) => n + a.lines, 0) / real.length; real.forEach(a => { if (a.lines > avg * 1.6) add('i', `${a.name} is much longer than your other acts`, `About ${fmtPages(a.lines / LINES_PER_PAGE)} pages vs ${fmtPages(avg / LINES_PER_PAGE)} on average. Acts should feel balanced.`, a.id, 1); }); }
+  }
+  // beat timing
+  const sceneOf = {}; sc.forEach(s => { if (s.meta.beat) (sceneOf[s.meta.beat] = sceneOf[s.meta.beat] || []).push(s); });
+  S.beats.forEach(([id, name, at]) => {
+    const list = sceneOf[id]; if (!list || at === 0 || pages < target * .6) return;
+    const pg = list[0].page, want = Math.max(1, Math.round(at * target)), off = pg - want;
+    if (Math.abs(off) > Math.max(3, target * .1)) add('w', `${name} lands on p.${pg}`, `It usually lands around p.${want} for a ${target}-page script. ${off > 0 ? 'Everything before it may be taking too long.' : 'You may be rushing the setup.'}`, list[0].id, 3);
+  });
+  const missing = S.beats.filter(([id]) => !(P.beats[id] && Object.keys(P.beats[id]).some(k => k[0] === 's' && P.beats[id][k].trim())));
+  if (missing.length && missing.length < S.beats.length) add('i', `${missing.length} beats not planned yet`, `Next up: ${missing.slice(0, 3).map(b => b[1]).join(', ')}. Plan them in the Outline tab.`);
+  else if (missing.length === S.beats.length) add('i', 'Outline is empty', 'Even a few words per beat in the Outline tab makes writing much faster.');
+  // logline
+  if (!(P.bible.logline || '').trim()) add('i', 'No logline yet', 'Write your story in one sentence in the Bible tab. If you can\'t, the story may not be clear yet.');
+  return out;
+}
+function lev(a, b) { const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) d[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[m][n]; }
+
+function renderCoach() {
+  const seg = renderCoach.seg || 'check', tv = fmt().kind === 'tv';
+  let body = '';
+  if (seg === 'check') {
+    const list = checkup(), lost = list.reduce((n, x) => n + x.weight, 0), score = clamp(100 - lost * 2, 0, 100);
+    const col = score >= 80 ? 'var(--green)' : score >= 55 ? 'var(--gold)' : 'var(--red)';
+    const order = { w: 0, i: 1, g: 2 }; list.sort((a, z) => order[a.lvl] - order[z.lvl] || z.weight - a.weight);
+    body = `<div class="card score"><div class="ring" style="--v:${score};--c:${col}"><b>${score}</b></div><div><h3 style="margin:0 0 4px">Script checkup</h3><p class="mute small" style="margin:0">Reads your pages the way a script reader would: format, pace, structure and craft. Red items cost points.</p></div></div>
+    <div class="card">${list.map(x => `<div class="iss"><span class="dot ${x.lvl}"></span><div class="tx"><b>${esc(x.title)}</b><span class="small mute">${esc(x.body)}</span></div>${x.id ? `<button class="btn sm" data-goto="${x.id}">Show</button>` : ''}</div>`).join('') || '<p>No issues found.</p>'}</div>`;
+  } else if (seg === 'stats') body = statsHTML();
+  else {
+    const gs = GUIDES.filter(g => g[1] === 'all' || (g[1] === 'tv') === tv || g[1] === 'tv');
+    body = gs.map(([t, tag, parts]) => `<details class="guide"><summary>${esc(t)}${tag === 'tv' ? ' <span class="chip">TV</span>' : ''}</summary><div class="gb">${parts.map(p => Array.isArray(p) ? `<ul>${p.map(li => `<li>${esc(li)}</li>`).join('')}</ul>` : `<p>${esc(p)}</p>`).join('')}</div></details>`).join('');
+  }
+  $('#vCoach').innerHTML = `<div class="wrap"><h1>Coach</h1>
+    <div class="segs">${[['check', 'Checkup'], ['stats', 'Stats'], ['guides', 'Guides']].map(([k, l]) => `<button data-seg="${k}" class="${seg === k ? 'on' : ''}">${l}</button>`).join('')}</div>${body}</div>`;
+  $('#vCoach').onclick = e => {
+    const s = e.target.closest('[data-seg]'); if (s) { renderCoach.seg = s.dataset.seg; renderCoach(); return; }
+    const g = e.target.closest('[data-goto]'); if (g) gotoBlock(g.dataset.goto);
+  };
+}
+function statsHTML() {
+  const L = layout(), sc = scenes(), C = Object.values(cast()).sort((a, z) => z.words - a.words), B = P.blocks;
+  const words = B.reduce((n, b) => n + (b.t === 'n' ? 0 : (b.x.match(/\S+/g) || []).length), 0);
+  const ints = sc.filter(s => /^INT/.test(s.heading)).length, exts = sc.filter(s => /^EXT/.test(s.heading)).length;
+  const nights = sc.filter(s => /NIGHT/.test(s.heading)).length;
+  const locs = {}; sc.forEach(s => { const l = s.heading.replace(/^(INT\.\/EXT\.|INT\.|EXT\.|EST\.|I\/E\.?)\s*/, '').replace(/ - .*$/, ''); locs[l] = (locs[l] || 0) + 1; });
+  const topLocs = Object.entries(locs).sort((a, z) => z[1] - a[1]).slice(0, 8);
+  const totalW = C.reduce((n, c) => n + c.words, 0) || 1;
+  const avgLen = sc.length ? L.pages / sc.length : 0;
+  return `<div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr))">
+    <div><b>${L.pages.toFixed(1)}</b><small>pages (~min)</small></div><div><b>${sc.length}</b><small>scenes</small></div><div><b>${words.toLocaleString()}</b><small>words</small></div><div><b>${fmtPages(avgLen)}</b><small>avg scene pg</small></div>
+    <div><b>${ints}/${exts}</b><small>int / ext</small></div><div><b>${nights}</b><small>night scenes</small></div><div><b>${Object.keys(locs).length}</b><small>locations</small></div><div><b>${C.length}</b><small>speaking roles</small></div></div>
+    <div class="card"><h3>Who talks most</h3>${C.slice(0, 10).map(c => `<div class="row small" style="margin:6px 0"><span style="width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.name)}</span><span class="grow bar" style="margin:0"><i style="width:${c.words / totalW * 100}%;background:${colorFor(c.name)}"></i></span><span style="width:48px;text-align:right">${Math.round(c.words / totalW * 100)}%</span></div>`).join('') || '<p class="mute">No dialogue yet.</p>'}</div>
+    <div class="card"><h3>Most used locations</h3>${topLocs.map(([l, n]) => `<div class="row small" style="margin:4px 0"><span class="grow">${esc(l || '(blank)')}</span><b>${n}</b></div>`).join('') || '<p class="mute">No scenes yet.</p>'}</div>
+    <div class="card"><h3>Scene lengths</h3><div style="display:flex;align-items:flex-end;gap:2px;height:90px">${sc.map(s => `<button data-goto="${s.id}" title="Scene ${s.n}: ${esc(s.heading)}" style="flex:1;min-width:3px;border:0;padding:0;border-radius:2px 2px 0 0;background:${s.len > (fmt().kind === 'tv' ? 3 : 4) ? 'var(--red)' : 'var(--blue)'};height:${clamp(s.len / 5 * 100, 4, 100)}%"></button>`).join('')}</div><p class="small mute" style="margin:6px 0 0">Each bar is a scene; red ones run long. Tap to open.</p></div>`;
+}
+
+</script>
+<script>
+/* Writers Room — import and export: Fountain, print-ready pages (save as PDF), plain text, backups. */
+
+/* ---------- Fountain ---------- */
+function parseFountain(text) {
+  const lines = String(text).replace(/\r\n?/g, '\n').replace(/\t/g, '    ').split('\n');
+  const tp = {}; let i = 0;
+  // title page: "Key: value" lines at the very top
+  if (/^\s*(title|credit|author|authors|source|draft date|contact|notes)\s*:/i.test(lines[0] || '')) {
+    let key = null;
+    for (; i < lines.length && lines[i].trim() !== ''; i++) {
+      const m = lines[i].match(/^\s*([A-Za-z ]+):\s*(.*)$/);
+      if (m && !/^\s{2,}/.test(lines[i])) { key = m[1].toLowerCase(); tp[key] = m[2].trim(); }
+      else if (key) tp[key] += (tp[key] ? '\n' : '') + lines[i].trim();
+    }
+  }
+  const out = []; const push = (t, x) => out.push({ id: uid(), t, x });
+  let inDialog = false;
+  for (; i < lines.length; i++) {
+    const raw = lines[i], line = raw.trim(), prevBlank = i === 0 || lines[i - 1].trim() === '', nextLine = (lines[i + 1] || '').trim();
+    if (!line) { inDialog = false; continue; }
+    if (/^\[\[.*\]\]$/.test(line)) { push('n', line.slice(2, -2).trim()); continue; }
+    if (/^(#|=)/.test(line) && !/^===/.test(line)) continue; // sections and synopses
+    if (/^===+$/.test(line)) continue; // page break
+    if (inDialog) {
+      if (/^\(.*\)$/.test(line)) push('p', line.slice(1, -1));
+      else { const last = out[out.length - 1]; if (last && last.t === 'd') last.x += '\n' + line; else push('d', line); }
+      continue;
+    }
+    if (/^>.*<$/.test(line)) { push('b', line.slice(1, -1).trim()); continue; }
+    if (/^>/.test(line)) { push('t', line.slice(1).trim()); continue; }
+    if (/^\.[^.]/.test(line)) { push('h', line.slice(1).trim()); continue; }
+    if (prevBlank && isHeading(line)) { push('h', line.replace(/\s+#[^#]+#$/, '')); continue; }
+    if (prevBlank && /^[A-Z0-9 .\-']+TO:$/.test(line) && !nextLine) { push('t', line); continue; }
+    if (/^!/.test(line)) { push('a', line.slice(1)); continue; }
+    if (/^@/.test(line) || (prevBlank && nextLine && line === line.toUpperCase() && /[A-Z]/.test(line) && !/^[^A-Z]*$/.test(line) && line.length < 45 && !/[.!?:]$/.test(line.replace(/\(.*\)/, '').trim()))) {
+      push('c', line.replace(/^@/, '').replace(/\s*\^$/, '')); inDialog = true; continue;
+    }
+    if (/^(COLD OPEN|TEASER|TAG|ACT [A-Z]+|END OF (ACT [A-Z]+|SHOW|COLD OPEN|TEASER))$/.test(line)) { push('b', line); continue; }
+    const last = out[out.length - 1];
+    if (last && last.t === 'a' && !prevBlank) last.x += '\n' + line; else push('a', line);
+  }
+  return { blocks: out, titlePage: tp };
+}
+function toFountain(p = P) {
+  const tp = p.titlePage || {}, o = [];
+  o.push('Title: ' + (p.title || 'Untitled'));
+  if (tp.episode) o.push('Episode: ' + tp.episode);
+  o.push('Credit: Written by', 'Author: ' + (tp.writtenBy || ''));
+  if (tp.basedOn) o.push('Source: ' + tp.basedOn);
+  if (tp.draft) o.push('Draft date: ' + tp.draft);
+  if (tp.contact) o.push('Contact:', ...tp.contact.split('\n').map(l => '    ' + l));
+  o.push('');
+  let prev = null;
+  p.blocks.forEach(b => {
+    const x = b.x; const tight = (b.t === 'd' || b.t === 'p') && prev && /[cdp]/.test(prev.t);
+    if (!tight) o.push('');
+    if (b.t === 'h') o.push(isHeading(x) ? U(x) : '.' + U(x));
+    else if (b.t === 'a') o.push(x && x === U(x) && /[A-Z]/.test(x) ? '!' + x : x);
+    else if (b.t === 'c') o.push(/[a-z]/.test(x) || !/[A-Z]/.test(x) ? '@' + U(x) : U(x));
+    else if (b.t === 'p') o.push('(' + x.replace(/^\(|\)$/g, '') + ')');
+    else if (b.t === 'd') o.push(x);
+    else if (b.t === 't') o.push(/TO:$/.test(U(x)) ? U(x) : '> ' + U(x));
+    else if (b.t === 's') o.push('!' + U(x));
+    else if (b.t === 'b') o.push('> ' + U(x) + ' <');
+    else if (b.t === 'n') o.push('[[' + x + ']]');
+    prev = b;
+  });
+  return o.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+}
+
+/* ---------- print-ready pages ---------- */
+function toPrintHTML(p = P) {
+  const L = layout(p), tp = p.titlePage || {}, multi = !!FORMATS[p.format].multi; let sn = 0;
+  const pages = [[]];
+  p.blocks.forEach(b => { if (b.t === 'n') return; const m = L.per[b.id]; if (m && m.brk) pages.push([]); pages[pages.length - 1].push(b); });
+  const cls = { h: 'h', a: 'a', c: 'c', p: 'p', d: 'd', t: 't', s: 's', b: 'b' };
+  const body = pages.map((pg, k) => `<section class="pg">${k ? `<div class="num">${k + 1}.</div>` : ''}${pg.map((b, j) => {
+    let x = esc(EL[b.t].caps ? U(b.x) : b.x).replace(/\n/g, '<br>');
+    if (b.t === 'p') x = '(' + x.replace(/^\(|\)$/g, '') + ')';
+    if (b.t === 'h' && DB.settings.sceneNums) { sn++; return `<p class="h${j ? '' : ' first'}"><span class="sn l">${sn}</span>${x}<span class="sn r">${sn}</span></p>`; }
+    return `<p class="${cls[b.t]}${j ? '' : ' first'}">${x || '&nbsp;'}</p>`;
+  }).join('')}</section>`).join('');
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(p.title)}</title><style>
+@page{size:8.5in 11in;margin:0}
+body{margin:0;background:#888;font:12pt/1 "Courier Prime","Courier New",Courier,monospace;color:#000}
+.pg{width:8.5in;height:11in;box-sizing:border-box;padding:1in 1in 1in 1.5in;margin:.3in auto;background:#fff;position:relative;overflow:hidden;page-break-after:always}
+.num{position:absolute;top:.5in;right:1in}
+p{margin:12pt 0 0;white-space:normal}p.first{margin-top:0}
+.h{font-weight:bold;margin-top:24pt;position:relative}.h.first{margin-top:0}
+.sn{position:absolute;font-weight:normal}.sn.l{left:-.75in}.sn.r{right:-.6in}
+.c{margin-left:2.2in}.p{margin:0 0 0 1.6in;width:2in}.d{margin:0 0 0 1in;width:3.5in${multi ? ';line-height:2' : ''}}
+.t{text-align:right}.b{text-align:center;text-decoration:underline;font-weight:bold;margin-top:24pt}
+${multi ? '.a{text-transform:uppercase}' : ''}
+.tp{display:flex;flex-direction:column}.tp .mid{margin-top:3in;text-align:center;line-height:1.6}.tp .mid b{font-size:12pt;text-decoration:underline}.tp .ct{position:absolute;bottom:1in;left:1.5in;white-space:pre-line;line-height:1.3}
+@media print{body{background:#fff}.pg{margin:0}}
+</style></head><body>
+<section class="pg tp"><div class="mid"><b>${esc(U(p.title))}</b>${tp.episode ? `<br><br>"${esc(tp.episode)}"` : ''}<br><br><br>Written by<br><br>${esc(tp.writtenBy || '')}${tp.basedOn ? `<br><br><br>Based on ${esc(tp.basedOn)}` : ''}</div><div class="ct">${esc(tp.contact || '')}${tp.draft ? '\n\n' + esc(tp.draft) : ''}</div></section>
+${body}</body></html>`;
+}
+function toPlain(p = P) {
+  const pad = (s, n) => s.split('\n').map(l => ' '.repeat(n) + l).join('\n');
+  return [U(p.title), '', ...p.blocks.filter(b => b.t !== 'n').map(b => {
+    const x = EL[b.t].caps ? U(b.x) : b.x;
+    return { h: '\n' + x, a: '\n' + x, c: '\n' + pad(x, 22), p: pad('(' + x + ')', 16), d: pad(x, 10), t: '\n' + pad(x, 45), s: '\n' + x, b: '\n' + pad(x, 25) }[b.t];
+  })].join('\n') + '\n';
+}
+
+/* ---------- saving files ---------- */
+async function saveFile(name, mime, text) {
+  if (window.Android && Android.saveFile) { Android.saveFile(name, mime, text); return; }
+  try {
+    if (window.claude && claude.use) { const dl = await claude.use('downloads'); if (dl) { await dl.save({ filename: name, data: new Blob([text], { type: mime }) }); toast('Saved ' + name); return; } }
+  } catch (e) { }
+  try {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: mime })); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast('Saved ' + name);
+  } catch (e) { copyText(text); }
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); toast('Copied'); }
+  catch (e) { dialog('<h3>Copy this</h3><textarea class="in" style="min-height:50vh" readonly>' + esc(text) + '</textarea>'); }
+}
+const safeName = s => (s || 'script').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') || 'script';
+
+function exportMenu() {
+  openMenu([
+    ['Print-ready pages (.html)', () => saveFile(safeName(P.title) + '.html', 'text/html', toPrintHTML()), 'Open it in Chrome and choose Print → Save as PDF for an industry-format PDF'],
+    ['Fountain (.fountain)', () => saveFile(safeName(P.title) + '.fountain', 'text/plain', toFountain()), 'Opens in Final Draft, Highland, WriterDuet, Fade In and more'],
+    ['Plain text (.txt)', () => saveFile(safeName(P.title) + '.txt', 'text/plain', toPlain())],
+    ['Copy as Fountain', () => copyText(toFountain())],
+    ['Outline and notes (.txt)', () => saveFile(safeName(P.title) + '_outline.txt', 'text/plain', outlineText())]
+  ]);
+}
+function outlineText() {
+  const S = struct(), sc = scenes(), o = [U(P.title), fmt().name, ''];
+  if (P.bible.logline) o.push('LOGLINE', P.bible.logline, '');
+  o.push('OUTLINE — ' + S.name, '');
+  S.beats.forEach(([id, n]) => { const b = P.beats[id] || {}; o.push(n.toUpperCase()); S.stories.forEach((s, k) => { if ((b['s' + k] || '').trim()) o.push('  ' + s + ': ' + b['s' + k].trim()); }); o.push(''); });
+  o.push('SCENES', ''); sc.forEach(s => o.push(`${s.n}. ${s.heading} (p.${s.page})${s.meta.syn ? '\n   ' + s.meta.syn : ''}`));
+  o.push('', 'CAST', ''); Object.entries(P.chars).forEach(([n, c]) => { o.push(n + (c.role ? ' — ' + c.role : '')); ['want', 'need', 'flaw', 'arc'].forEach(k => { if (c[k]) o.push('  ' + k + ': ' + c[k]); }); });
+  return o.join('\n');
+}
+
+/* ---------- import / backups ---------- */
+function pickFile(accept) { return new Promise(res => { const f = $('#fileIn'); f.accept = accept; f.value = ''; f.onchange = () => { const file = f.files[0]; if (!file) return res(null); const r = new FileReader(); r.onload = () => res({ name: file.name, text: r.result }); r.readAsText(file); }; f.click(); }); }
+async function importScript(text, name) {
+  if (/<FinalDraft/i.test(text)) return importFDX(text, name);
+  const { blocks, titlePage } = parseFountain(text);
+  if (!blocks.length) return toast('Nothing to import');
+  const tv = blocks.some(b => b.t === 'b' && /^ACT /.test(U(b.x)));
+  const p = newProject((titlePage.title || name || 'Imported').replace(/\.(fountain|txt)$/i, '').replace(/[_*]/g, ''), tv ? 'anim' : 'film');
+  p.blocks = blocks; p.titlePage.writtenBy = (titlePage.author || titlePage.authors || '').trim(); if (titlePage.contact) p.titlePage.contact = titlePage.contact;
+  save(true); openProject(p.id); toast(`Imported ${blocks.length} lines`);
+}
+/* Final Draft .fdx: paragraphs with a Type attribute */
+function importFDX(text, name) {
+  const doc = new DOMParser().parseFromString(text, 'text/xml');
+  const map = { 'Scene Heading': 'h', 'Action': 'a', 'Character': 'c', 'Parenthetical': 'p', 'Dialogue': 'd', 'Transition': 't', 'Shot': 's', 'New Act': 'b', 'End of Act': 'b', 'General': 'a', 'Cast List': 'a' };
+  const blocks = [...doc.querySelectorAll('Content > Paragraph')].map(p => ({ id: uid(), t: map[p.getAttribute('Type')] || 'a', x: [...p.querySelectorAll('Text')].map(t => t.textContent).join('') })).filter(b => b.x.trim() || b.t === 'h');
+  blocks.forEach(b => { if (b.t === 'p') b.x = b.x.replace(/^\(|\)$/g, ''); });
+  if (!blocks.length) return toast('No script found in that file');
+  const p = newProject((name || 'Imported').replace(/\.fdx$/i, ''), blocks.some(b => b.t === 'b') ? 'anim' : 'film');
+  p.blocks = blocks; save(true); openProject(p.id); toast(`Imported ${blocks.length} lines from Final Draft`);
+}
+function importMenu() {
+  openMenu([
+    ['Open a script file', async () => { const f = await pickFile('.fountain,.txt,.fdx,text/plain'); if (f) importScript(f.text, f.name); }, 'Fountain, plain text or Final Draft (.fdx)'],
+    ['Paste a script', () => dialog('<h3>Paste a script</h3><p class="mute small">Fountain or plain screenplay text.</p><textarea class="in" id="pst" style="min-height:40vh"></textarea>', [['Cancel', null, 'ghost'], ['Import', d => $('#pst', d).value]]).then(t => { if (t && t.trim()) importScript(t, 'Pasted script'); })],
+    ['Restore a backup', restoreBackup, 'A .json backup saved from this app']
+  ]);
+}
+function backup() { flush(); saveFile('writers-room-backup-' + new Date().toISOString().slice(0, 10) + '.json', 'application/json', JSON.stringify(DB)); }
+async function restoreBackup() {
+  const f = await pickFile('.json,application/json'); if (!f) return;
+  try {
+    const d = JSON.parse(f.text); if (!Array.isArray(d.projects)) throw 0;
+    const ids = new Set(DB.projects.map(p => p.id)); let n = 0;
+    d.projects.forEach(p => { if (ids.has(p.id)) { DB.projects = DB.projects.map(x => x.id === p.id ? p : x); } else DB.projects.push(p); n++; });
+    save(true); renderLib(); toast(`Restored ${n} project${n === 1 ? '' : 's'}`);
+  } catch (e) { toast('That file is not a Writers Room backup'); }
+}
+
+</script>
+<script>
+/* Writers Room — library, navigation, menus, start-up. */
+const TABS = { script: renderScript, outline: renderOutline, scenes: renderScenes, cast: renderCast, bible: renderBible, coach: renderCoach };
+const VIEW_ID = { script: 'vScript', outline: 'vOutline', scenes: 'vScenes', cast: 'vCast', bible: 'vBible', coach: 'vCoach' };
+
+function setHeader() {
+  const t = $('#ttl');
+  if (!P) { t.innerHTML = '<b>Writers Room</b><small>Movies and shows, start to finish</small>'; return; }
+  t.innerHTML = `<b>${esc(P.title || 'Untitled')}</b><small>${esc(fmt().name)}${P.titlePage.episode ? ' · ' + esc(P.titlePage.episode) : ''}</small>`;
+}
+function showView(id) { $$('main .view').forEach(v => v.hidden = v.id !== id); }
+function setTab(tab) {
+  if (!P) return;
+  flush(); DB.settings.tab = tab; save();
+  document.body.classList.remove('typing');
+  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  showView(VIEW_ID[tab]); $('#findBtn').hidden = tab !== 'script';
+  TABS[tab]();
+  if (tab !== 'script') $('#' + VIEW_ID[tab]).scrollTop = 0;
+}
+function openProject(id) {
+  flush(); P = DB.projects.find(p => p.id === id); if (!P) return renderLib();
+  DB.settings.open = id; save();
+  document.body.classList.remove('lib'); $('#back').hidden = false; setHeader();
+  setTab(DB.settings.tab || 'script');
+}
+function closeProject() {
+  flush(); P = null; DB.settings.open = null; save();
+  document.body.classList.add('lib'); document.body.classList.remove('typing'); $('#back').hidden = true; $('#findBtn').hidden = true; setHeader(); renderLib();
+}
+
+/* ---------- library ---------- */
+function renderLib() {
+  showView('vLib');
+  const list = DB.projects.slice().sort((a, z) => z.updated - a.updated);
+  $('#vLib').innerHTML = `<div class="wrap">
+  <div class="hero"><h1>Your scripts</h1><p class="mute" style="margin:0">Write features, shorts and TV episodes in proper screenplay format, plan them beat by beat, and get coached as you go.</p>
+  <div class="row"><button class="btn pri" id="newP">+ New script</button><button class="btn" id="impP">Import</button></div></div>
+  ${list.length ? list.map(p => { const L = layout(p); return `<button class="proj" data-open="${p.id}"><span class="pg"><i></i></span><span class="grow"><b>${esc(p.title || 'Untitled')}</b><span class="small mute">${esc((FORMATS[p.format] || FORMATS.film).name)} · ${L.pages.toFixed(1)} pages · edited ${timeAgo(p.updated)}</span>${p.sample ? '<span class="chip" style="margin-top:6px">Sample to explore</span>' : ''}</span></button>`; }).join('')
+      : '<div class="empty">No scripts yet. Start one, or import a Fountain or Final Draft file.</div>'}
+  </div>`;
+  $('#newP').onclick = newProjectDialog; $('#impP').onclick = importMenu;
+  $('#vLib').onclick = e => { const b = e.target.closest('[data-open]'); if (b) openProject(b.dataset.open); };
+}
+function newProjectDialog() {
+  let format = 'film';
+  const draw = () => {
+    const F = FORMATS[format];
+    $('#npFmt').innerHTML = Object.entries(FORMATS).map(([k, f]) => `<button data-f="${k}" class="${k === format ? 'on' : ''}"><b>${esc(f.name)}</b><span class="small mute">${esc(f.blurb)}</span></button>`).join('');
+    $('#npSt').innerHTML = F.structures.map(s => `<option value="${s}">${esc(STRUCTURES[s].name)}</option>`).join('');
+  };
+  dialog(`<h2 style="margin-top:0">New script</h2><label class="f">Title</label><input class="in" id="npT" placeholder="Untitled">
+    <label class="f">What are you writing?</label><div class="fmt" id="npFmt"></div>
+    <label class="f">Story structure <span>You can change it any time in the Outline tab</span></label><select class="in" id="npSt"></select>`,
+    [['Cancel', null, 'ghost'], ['Create', d => ({ t: $('#npT', d).value.trim(), f: format, s: $('#npSt', d).value })]]).then(r => {
+      if (!r) return; const p = newProject(r.t, r.f, r.s); DB.settings.tab = 'outline'; openProject(p.id);
+      toast('Start with your logline and outline, or jump straight into the Script tab');
+    });
+  draw();
+  $('#npFmt').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { format = b.dataset.f; draw(); } };
+}
+
+/* ---------- menus ---------- */
+function projectMenu() {
+  if (!P) return openMenu([
+    ['New script', newProjectDialog], ['Import a script', importMenu], null,
+    ['Save a backup of everything', backup, 'Keep it somewhere safe, like Google Drive'], ['Restore a backup', restoreBackup], null,
+    ['About', aboutDlg]
+  ]);
+  openMenu([
+    ['Export / share', exportMenu, 'PDF-ready pages, Fountain for Final Draft, text'],
+    ['Save this version', () => dialog('<h3>Save this version</h3><label class="f">Name</label><input class="in" id="sv" value="Draft ' + ((P.snaps || []).length + 1) + '">', [['Cancel', null, 'ghost'], ['Save', d => $('#sv', d).value || 'Saved version']]).then(l => { if (l) { snapshot(l); toast('Version saved'); } }), 'A copy you can go back to'],
+    ['Versions', versionsDlg, (P.snaps || []).length + ' saved'],
+    ['Find and replace', findDialog],
+    null,
+    [DB.settings.view === 'page' ? 'View: true page size' : 'View: comfortable text', () => { DB.settings.view = DB.settings.view === 'page' ? 'comfort' : 'page'; save(); if (DB.settings.tab === 'script') renderScript(); }, 'Switch between real page proportions and bigger text'],
+    [DB.settings.sceneNums ? 'Scene numbers: on' : 'Scene numbers: off', () => { DB.settings.sceneNums = !DB.settings.sceneNums; save(); if (DB.settings.tab === 'script') renderScript(); }],
+    ['Change format', changeFormat, fmt().name],
+    ['Keyboard and editing help', helpDlg],
+    null,
+    ['Duplicate script', () => { const c = JSON.parse(JSON.stringify(P)); c.id = uid(); c.title += ' (copy)'; c.snaps = []; c.created = c.updated = Date.now(); delete c.sample; DB.projects.unshift(c); save(true); openProject(c.id); toast('Duplicated'); }],
+    ['Delete script', () => confirmDlg(`Delete "${P.title}"? This can't be undone unless you have a backup.`, 'Delete').then(y => { if (y) { DB.projects = DB.projects.filter(p => p.id !== P.id); save(true); closeProject(); toast('Deleted'); } })],
+    ['Back to all scripts', closeProject]
+  ]);
+}
+function versionsDlg() {
+  const s = P.snaps || [];
+  dialog(`<h3>Versions</h3>${s.length ? s.map((v, i) => `<div class="iss"><div class="tx"><b>${esc(v.label)}</b><span class="small mute">${new Date(v.at).toLocaleString()} · ${(v.pages || 0).toFixed(1)} pages</span></div><button class="btn sm" data-rv="${i}">Restore</button></div>`).join('') : '<p class="mute">No saved versions yet. Use "Save this version" before big rewrites.</p>'}`);
+  $('#dlg').onclick = e => {
+    const b = e.target.closest('[data-rv]'); if (!b) return; const v = s[+b.dataset.rv];
+    confirmDlg(`Restore "${v.label}"? Your current draft is saved as a version first.`, 'Restore').then(y => { if (!y) return; snapshot('Before restoring ' + v.label); P.blocks = JSON.parse(JSON.stringify(v.blocks)); save(true); setTab('script'); toast('Restored'); });
+  };
+}
+function changeFormat() {
+  dialog(`<h3>Format</h3><p class="mute small">Changes page targets, structure suggestions and checkup rules. Your script stays the same.</p><div class="fmt">${Object.entries(FORMATS).map(([k, f]) => `<button data-f="${k}" class="${P.format === k ? 'on' : ''}"><b>${esc(f.name)}</b><span class="small mute">${f.pages[0]}–${f.pages[1]} pages</span></button>`).join('')}</div>`);
+  $('#dlg').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; P.format = b.dataset.f; P.target = FORMATS[P.format].target; if (!FORMATS[P.format].structures.includes(P.structure)) P.structure = FORMATS[P.format].structures[0]; save(true); closeDlg(); setHeader(); setTab(DB.settings.tab); };
+}
+function helpDlg() {
+  dialog(`<h3>Writing in the script</h3><ul>
+  <li><b>Enter</b> makes the next element: Scene Heading → Action, Character → Dialogue, Dialogue → Character.</li>
+  <li><b>Enter on an empty line</b> steps out: an empty Character or Dialogue becomes Action; an empty Action becomes a Scene Heading.</li>
+  <li><b>Tab</b> changes the current line: Action → Character → Transition → Scene Heading. In dialogue, Tab toggles a Parenthetical.</li>
+  <li><b>Ctrl + 1–9</b> sets an element directly (1 Scene, 2 Action, 3 Character, 4 Parenthetical, 5 Dialogue, 6 Transition, 7 Shot, 8 Act, 9 Note).</li>
+  <li>Type <b>int.</b> or <b>ext.</b> at the start of a line and it becomes a Scene Heading. Type <b>(</b> under a character for a Parenthetical.</li>
+  <li>On a phone, the bar above the keyboard switches elements and suggests characters, locations and times. In a dialogue exchange, the first suggestion is whoever spoke before.</li>
+  <li>Paste a whole script and it's formatted automatically.</li>
+  <li><b>Notes</b> are yellow and never printed.</li></ul>`);
+}
+function aboutDlg() { dialog('<h3>Writers Room</h3><p>A screenwriting app for features, shorts and TV episodes, from logline to final draft. Your work stays on this device: save a backup now and then from the menu.</p>'); }
+
+/* ---------- sample project ---------- */
+function addSample() {
+  const p = newProject('The Picketts', 'anim', 'anim'); p.sample = true;
+  p.titlePage.episode = 'Yard Sale of the Century'; p.titlePage.writtenBy = 'You';
+  const S = [['b', 'COLD OPEN'], ['h', 'EXT. PICKETT HOUSE - DAY'], ['a', 'A split-level house with one shutter hanging on by faith. A sign on the lawn: "YARD SALE. EVERYTHING MUST GO. ESPECIALLY THE CANOE."'],
+  ['a', 'DALE PICKETT (40s), a big man in a small polo, stands beside a canoe with a price tag that reads "$4,000 (FIRM)."'], ['c', 'Dale'], ['d', 'Ten years I\'ve been waiting for the right buyer, Rosa.'],
+  ['a', 'ROSA PICKETT (40s), sharp, tired, holding a coffee mug that says "WORLD\'S OKAYEST MOM," doesn\'t look up from her phone.'], ['c', 'Rosa'], ['d', 'You bought it at a gas station.'], ['c', 'Dale'], ['p', 'wounded'], ['d', 'A gas station with a LAKE behind it.'],
+  ['t', 'SMASH CUT TO:'], ['b', 'ACT ONE'], ['h', 'INT. PICKETT KITCHEN - MORNING'], ['a', 'MAYA PICKETT (14), deadpan, eats cereal with a fork. Her brother GUS (9) wears swim goggles for no reason anyone will ever learn.'],
+  ['c', 'Maya'], ['d', 'Dad says if the canoe sells, we\'re going to Hawaii.'], ['c', 'Gus'], ['d', 'Is Hawaii the one with the volcanos or the one with the Applebee\'s?'], ['c', 'Maya'], ['d', 'Both, Gus. It\'s America.'],
+  ['n', 'Plant the hamster here so the tag pays off.'], ['h', 'EXT. PICKETT LAWN - CONTINUOUS'], ['a', 'Dale greets the first customer: MR. FENWICK (70s), who has clearly come for the free lemonade.']];
+  p.blocks = S.map(([t, x]) => ({ id: uid(), t, x }));
+  p.bible = { logline: 'When Dale prices his beloved gas-station canoe at $4,000, the whole neighborhood gets dragged into a bidding war he started by lying, while Maya secretly sells the family\'s stuff to fund her own escape.', genre: 'Animated family comedy. Absurd, quick, sweet underneath.', theme: 'What we hold on to says who we are.', astory: 'Dale tries to sell the canoe and lies about its history to drive the price up.', bstory: 'Maya runs a secret side sale of everyone else\'s things.', cstory: 'Gus will not explain the goggles.' };
+  p.beats = { cold: { s0: 'Dale and the $4,000 canoe. Rosa\'s "you bought it at a gas station."' }, asetup: { s0: 'Dale announces the canoe money is going to Hawaii.' }, bsetup: { s1: 'Maya starts pricing Rosa\'s things behind her back.' } };
+  p.chars = { DALE: { role: 'Protagonist', want: 'Sell the canoe for a fortune.', need: 'Admit the canoe was never about money.', voice: 'Grand speeches about small things.' }, ROSA: { role: 'Family member' }, MAYA: { role: 'Deuteragonist' } };
+  p.blocks.forEach(b => { if (b.t === 'h' && b.x.startsWith('INT. PICKETT KITCHEN')) p.sceneMeta[b.id] = { beat: 'asetup', syn: 'Maya and Gus on Hawaii. Plant the hamster.', color: '#7fb2ff' }; if (b.t === 'h' && b.x.startsWith('EXT. PICKETT HOUSE')) p.sceneMeta[b.id] = { beat: 'cold', syn: 'Dale\'s canoe pitch.', color: '#ffcf5c' }; });
+  save(true);
+}
+
+/* ---------- start ---------- */
+function init() {
+  load();
+  if (!DB.projects.length && !DB.settings.seeded) { addSample(); DB.settings.seeded = true; save(true); }
+  bindEditor();
+  $('#tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); };
+  $('#back').onclick = closeProject;
+  $('#menuBtn').onclick = projectMenu;
+  $('#findBtn').onclick = findDialog;
+  $('#scrim').onclick = () => closeDlg(null);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlg').hidden) closeDlg(null); if ((e.ctrlKey || e.metaKey) && e.key === 'f' && P) { e.preventDefault(); findDialog(); } if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); flush(); toast('Saved'); } });
+  // keep the element bar above the on-screen keyboard
+  if (window.visualViewport) { const fit = () => { const kb = $('#kb'); const off = innerHeight - visualViewport.height - visualViewport.offsetTop; kb.style.bottom = Math.max(0, off) + 'px'; }; visualViewport.addEventListener('resize', fit); visualViewport.addEventListener('scroll', fit); }
+  // phone back button (Android): close dialogs, leave the editor, then go to the library
+  history.pushState({ wr: 1 }, '');
+  addEventListener('popstate', () => { if (!$('#dlg').hidden) closeDlg(null); else if (document.body.classList.contains('typing')) { document.activeElement && document.activeElement.blur(); document.body.classList.remove('typing'); } else if (P) closeProject(); else { history.back(); return; } history.pushState({ wr: 1 }, ''); });
+  if (DB.settings.open && DB.projects.some(p => p.id === DB.settings.open)) openProject(DB.settings.open); else renderLib();
+}
+init();
+
+</script>
+</body>
+</html>

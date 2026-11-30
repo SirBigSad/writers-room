@@ -1,0 +1,199 @@
+/* Writers Room — planning tools: Outline (beat board), Scenes (index cards), Cast, Bible. */
+
+/* ---------- Outline ---------- */
+function renderOutline() {
+  const S = struct(), F = fmt(), L = layout(), sc = scenes();
+  const target = P.target || F.target, pages = L.pages;
+  const nStories = S.stories.length;
+  const filled = S.beats.filter(([id]) => { const n = P.beats[id] || {}; return S.stories.some((_, k) => (n['s' + k] || '').trim()); }).length;
+  const sceneBeat = {}; sc.forEach(s => { if (s.meta.beat) (sceneBeat[s.meta.beat] = sceneBeat[s.meta.beat] || []).push(s); });
+  $('#vOutline').innerHTML = `<div class="wrap">
+  <div class="row"><h1 class="grow" style="margin:0">Outline</h1><button class="btn sm" id="chStruct">${esc(S.name)} ▾</button></div>
+  <p class="mute">Plan every beat before (or while) you write. Tap a beat's question if you're stuck. Link scenes to beats on the Scenes tab.</p>
+  <div class="card">
+    <div class="row"><b class="grow">${filled} of ${S.beats.length} beats planned</b><span class="mute small">${pages.toFixed(1)} of ~${target} pages</span></div>
+    <div class="meter" style="margin-top:8px"><i style="width:${Math.round(filled / S.beats.length * 100)}%"></i></div>
+    <div class="timeline" aria-label="Where beats land">${S.beats.map(([id, n, at]) => `<div class="tk ${(P.beats[id] || {}).done ? 'done' : ''}" style="left:${at * 100}%" title="${esc(n)}"></div>`).join('')}
+      ${sc.map(s => `<div class="sc" style="left:${clamp((s.page - 1) / target * 100, 0, 100)}%;width:${Math.max(.6, s.len / target * 100)}%"></div>`).join('')}
+      <div class="now" style="left:${clamp(pages / target * 100, 0, 100)}%"></div></div>
+    <p class="small mute" style="margin:0">Blue ticks: where each beat should land. Red: your written scenes. Red line: where your draft ends now.</p>
+  </div>
+  ${S.beats.map(([id, name, at, desc, q]) => {
+    const n = P.beats[id] || {}; const pg = Math.max(1, Math.round(at * target));
+    const linked = sceneBeat[id] || [];
+    return `<div class="card beat ${n.done ? 'done' : ''}" data-beat="${id}">
+      <div class="hd"><b>${esc(name)}</b><span class="pgt">~p.${pg}</span></div>
+      <p class="small mute" style="margin:4px 0">${esc(desc)}</p>
+      <div class="q">${esc(q)}</div>
+      <div class="stories">${S.stories.map((st, k) => `<div><label>${esc(st)}</label><textarea class="in" data-bk="${id}" data-s="${k}" placeholder="${k ? 'Optional' : 'What happens here?'}">${esc(n['s' + k] || '')}</textarea></div>`).join('')}</div>
+      <div class="row" style="margin-top:8px">${linked.length ? `<div class="linked grow">${linked.map(s => `<button class="chip" data-goto="${s.id}">${s.n}. ${esc(s.heading.slice(0, 32))} · p.${s.page}</button>`).join('')}</div>` : '<span class="grow small mute">No scenes linked yet</span>'}
+      <label class="chip"><input type="checkbox" data-done="${id}" ${n.done ? 'checked' : ''}> Done</label></div>
+    </div>`;
+  }).join('')}
+  </div>`;
+  const v = $('#vOutline');
+  v.oninput = e => { const t = e.target; if (t.dataset.bk) { const n = P.beats[t.dataset.bk] = P.beats[t.dataset.bk] || {}; n['s' + t.dataset.s] = t.value; save(); } };
+  v.onchange = e => { const t = e.target; if (t.dataset.done) { const n = P.beats[t.dataset.done] = P.beats[t.dataset.done] || {}; n.done = t.checked; save(); renderOutline(); } };
+  v.onclick = e => { const g = e.target.closest('[data-goto]'); if (g) gotoBlock(g.dataset.goto); };
+  $('#chStruct').onclick = chooseStructure;
+}
+function chooseStructure() {
+  const opts = fmt().structures.concat(Object.keys(STRUCTURES).filter(k => !fmt().structures.includes(k)));
+  dialog(`<h3>Story structure</h3><p class="mute small">Switching keeps your notes for any beat the structures share.</p><div class="fmt">${opts.map(k => `<button data-st="${k}" class="${P.structure === k ? 'on' : ''}"><b>${esc(STRUCTURES[k].name)}</b><span class="small mute">${STRUCTURES[k].beats.length} beats${fmt().structures.includes(k) ? ' · suits this format' : ''}</span></button>`).join('')}</div>`, [['Close', null]]);
+  $('#dlg').onclick = e => { const b = e.target.closest('[data-st]'); if (!b) return; P.structure = b.dataset.st; save(); closeDlg(); $('#dlg').onclick = null; renderOutline(); };
+}
+
+/* ---------- Scenes ---------- */
+const CARD_COLORS = ['#7fb2ff', '#ff5d4d', '#6fd3a0', '#ffcf5c', '#c49bff', '#ff9ad5'];
+function renderScenes() {
+  const sc = scenes(), S = struct();
+  const q = (renderScenes.q || '').toUpperCase();
+  let lastAct = null;
+  const list = sc.filter(s => !q || s.heading.includes(q) || [...s.chars].some(c => c.includes(q)) || (s.meta.syn || '').toUpperCase().includes(q));
+  $('#vScenes').innerHTML = `<div class="wrap">
+    <div class="row"><h1 class="grow" style="margin:0">Scenes</h1><button class="btn sm pri" id="addScene">+ Scene</button></div>
+    <p class="mute">Your script as index cards. Write a one-line summary, colour-code, link to a beat, and reorder whole scenes.</p>
+    <input class="in" id="scq" placeholder="Search scenes, characters, summaries" value="${esc(renderScenes.q || '')}" style="margin-bottom:12px">
+    ${sc.length ? '' : '<div class="empty">No scenes yet. Add a scene heading in the Script tab, or tap + Scene.</div>'}
+    <div class="cards">${list.map(s => {
+      const hd = s.act && s.act !== lastAct ? `<div class="secthd">${esc(s.act)}</div>` : ''; lastAct = s.act;
+      const who = [...new Set([...s.chars, ...s.mentions])];
+      return hd + `<div class="scard" style="--c:${s.meta.color || '#cfc9bc'}" data-sid="${s.id}">
+        <span class="num">${s.n}</span><div class="sh">${esc(s.heading)}</div>
+        <div class="meta">p.${s.page} · ${fmtPages(s.len)} pg${s.meta.beat && S.beats.find(b => b[0] === s.meta.beat) ? ' · ' + esc(S.beats.find(b => b[0] === s.meta.beat)[1]) : ''}</div>
+        ${who.length ? `<div class="chips">${who.slice(0, 6).map(n => `<span>${esc(n)}</span>`).join('')}</div>` : ''}
+        <textarea data-syn="${s.id}" placeholder="What happens? What changes?">${esc(s.meta.syn || '')}</textarea>
+        <div class="acts"><button data-go="${s.id}">Open</button><button data-mv="${s.id}" data-d="-1" aria-label="Move earlier">↑</button><button data-mv="${s.id}" data-d="1" aria-label="Move later">↓</button>
+        <select data-beat="${s.id}" aria-label="Beat"><option value="">Beat…</option>${S.beats.map(([id, n]) => `<option value="${id}" ${s.meta.beat === id ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+        <button data-col="${s.id}" aria-label="Colour">●</button></div>
+      </div>`;
+    }).join('')}</div></div>`;
+  const v = $('#vScenes');
+  $('#scq').oninput = e => { renderScenes.q = e.target.value; const pos = e.target.selectionStart; renderScenes(); const n = $('#scq'); n.focus(); n.setSelectionRange(pos, pos); };
+  v.oninput = e => { const t = e.target; if (t.dataset.syn) { meta(t.dataset.syn).syn = t.value; save(); } };
+  v.onchange = e => { const t = e.target; if (t.dataset.beat) { meta(t.dataset.beat).beat = t.value; save(); renderScenes(); } };
+  v.onclick = e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.go) gotoBlock(t.dataset.go);
+    else if (t.dataset.mv) moveScene(t.dataset.mv, +t.dataset.d);
+    else if (t.dataset.col) pickColor(t.dataset.col);
+  };
+  $('#addScene').onclick = () => { const b = { id: uid(), t: 'h', x: '' }; P.blocks.push(b, { id: uid(), t: 'a', x: '' }); save(); pendingFocus = [b.id, 0]; setTab('script'); };
+}
+const meta = id => P.sceneMeta[id] = P.sceneMeta[id] || {};
+function pickColor(id) {
+  dialog(`<h3>Card colour</h3><div class="dots" style="margin-top:10px">${CARD_COLORS.map(c => `<button style="--c:${c}" data-c="${c}" class="${meta(id).color === c ? 'on' : ''}" aria-label="colour"></button>`).join('')}<button style="--c:#cfc9bc" data-c="" aria-label="none"></button></div>`, [['Close', null]]);
+  $('#dlg').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; meta(id).color = b.dataset.c; save(); closeDlg(); $('#dlg').onclick = null; renderScenes(); };
+}
+/* moves a scene (heading through the line before the next heading or act label) */
+function moveScene(id, d) {
+  const sc = scenes(), k = sc.findIndex(s => s.id === id), other = sc[k + d]; if (!other) return;
+  const range = s => { const i = s.i; let j = i + 1; while (j < P.blocks.length && P.blocks[j].t !== 'h' && P.blocks[j].t !== 'b') j++; return [i, j]; };
+  const [a1, a2] = range(sc[k]); const chunk = P.blocks.splice(a1, a2 - a1);
+  let [b1, b2] = range(other.i > a1 ? { i: other.i - chunk.length } : other);
+  const at = d > 0 ? b2 : b1;
+  P.blocks.splice(at, 0, ...chunk); save(); renderScenes();
+}
+
+/* ---------- Cast ---------- */
+function renderCast() {
+  const C = cast(), list = Object.values(C).sort((a, z) => z.words - a.words || a.name.localeCompare(z.name));
+  const max = Math.max(1, ...list.map(c => c.words)), sc = scenes();
+  $('#vCast').innerHTML = `<div class="wrap">
+    <div class="row"><h1 class="grow" style="margin:0">Cast</h1><button class="btn sm pri" id="addChar">+ Character</button></div>
+    <p class="mute">Everyone who speaks shows up here automatically. Give the main ones a profile: what they want, what they need, and how they talk.</p>
+    ${list.length ? '' : '<div class="empty">No characters yet. Type a character name in the script, or add one here.</div>'}
+    <div class="cast">${list.map(c => { const pr = P.chars[c.name] || {}; return `<button class="who" data-ch="${esc(c.name)}">
+      <span class="av" style="background:${colorFor(c.name)}">${esc(c.name[0] || '?')}</span>
+      <span class="grow"><b>${esc(c.name)}</b><span class="small mute">${esc(pr.role || 'No role yet')} · ${c.speeches} speeches · ${c.scenes.size}/${sc.length} scenes</span><span class="bar"><i style="width:${c.words / max * 100}%"></i></span></span></button>`; }).join('')}</div></div>`;
+  $('#vCast').onclick = e => { const b = e.target.closest('[data-ch]'); if (b) editChar(b.dataset.ch); };
+  $('#addChar').onclick = () => dialog(`<h3>New character</h3><label class="f">Name</label><input class="in" id="nc" autocapitalize="characters">`, [['Cancel', null, 'ghost'], ['Add', d => cleanName($('#nc', d).value)]]).then(n => { if (!n) return; P.chars[n] = P.chars[n] || {}; save(); editChar(n); });
+}
+const CHAR_FIELDS = [
+  ['role', 'Role', 'select'],
+  ['age', 'Age', 'Use it in their introduction: JUNE (40s)'],
+  ['desc', 'Introduction', 'How they\'re described the first time we meet them. Show who they are in one image.'],
+  ['want', 'Want', 'The goal they consciously chase in this story.'],
+  ['need', 'Need', 'What they actually lack. Usually the opposite of the want.'],
+  ['flaw', 'Flaw / wound', 'The thing that makes this story hard for them in particular.'],
+  ['arc', 'Arc', 'Who they are at the start → who they are at the end. (Sitcom leads may reset.)'],
+  ['voice', 'Voice', 'How they talk: vocabulary, rhythm, what they never say.'],
+  ['catch', 'Catchphrases and running bits', 'Repeating jokes or habits that belong to them.'],
+  ['rel', 'Relationships', 'How they feel about the other characters.'],
+  ['secret', 'Secret', 'What they hide, and from whom.']
+];
+function editChar(name) {
+  const pr = P.chars[name] || {}, c = cast()[name] || { speeches: 0, words: 0, lines: 0, scenes: new Set() };
+  const intro = c.firstId ? introOK(name, c.firstId) : null;
+  dialog(`<div class="row"><span class="av" style="background:${colorFor(name)}">${esc(name[0])}</span><h2 class="grow" style="margin:0">${esc(name)}</h2></div>
+    <div class="stats"><div><b>${c.speeches}</b><small>speeches</small></div><div><b>${c.words}</b><small>words</small></div><div><b>${c.scenes.size}</b><small>scenes</small></div><div><b>${c.first ? 'p.' + c.first : '–'}</b><small>first line</small></div></div>
+    ${intro === false ? `<p class="small" style="color:var(--gold)">${esc(name)} speaks before being introduced in action. Add a line like "${esc(name)} (30s), ..." where we first see them.</p>` : ''}
+    ${CHAR_FIELDS.map(([k, l, h]) => h === 'select' ? `<label class="f">${l}</label><select class="in" data-cf="${k}"><option value="">Choose…</option>${ROLES.map(r => `<option ${pr[k] === r ? 'selected' : ''}>${r}</option>`).join('')}</select>`
+      : `<label class="f">${l}<span>${esc(h)}</span></label>${k === 'age' ? `<input class="in" data-cf="${k}" value="${esc(pr[k] || '')}">` : `<textarea class="in" data-cf="${k}">${esc(pr[k] || '')}</textarea>`}`).join('')}
+    ${c.firstId ? `<p style="margin-top:14px"><button class="btn sm" data-gofirst="${c.firstId}">Go to first line</button></p>` : ''}`,
+    [['Delete profile', 'del', 'ghost'], ['Done', 'ok']]).then(r => {
+      if (r === 'del') { confirmDlg(`Delete ${name}'s profile? Their lines in the script stay.`, 'Delete').then(y => { if (y) { delete P.chars[name]; save(); renderCast(); } }); return; }
+      renderCast();
+    });
+  const d = $('#dlg');
+  d.oninput = d.onchange = e => { const t = e.target; if (t.dataset.cf) { P.chars[name] = P.chars[name] || {}; P.chars[name][t.dataset.cf] = t.value; save(); } };
+  d.onclick = e => { const g = e.target.closest('[data-gofirst]'); if (g) { closeDlg(); d.onclick = d.oninput = d.onchange = null; gotoBlock(g.dataset.gofirst); } };
+}
+/* Has the character been introduced in caps in an action line before their first cue? */
+function introOK(name, firstId) {
+  const i = blockIndex(firstId), re = new RegExp('\\b' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b');
+  for (let k = 0; k < i; k++) if (P.blocks[k].t === 'a' && re.test(P.blocks[k].x)) return true;
+  return false;
+}
+
+/* ---------- Bible ---------- */
+function bibleFields() {
+  const tv = fmt().kind === 'tv';
+  return [
+    ['Pitch', [
+      ['logline', 'Logline', 'When [inciting incident], a [flawed hero] must [goal] before [stakes].'],
+      ['genre', 'Genre and tone', tv ? 'Animated family comedy, edgy, absurd, heartfelt underneath' : 'Dark comedy thriller, grounded, fast'],
+      ['comps', 'Comparisons', tv ? '"Bob\'s Burgers meets The Office"' : '"Get Out meets Knives Out"'],
+      ['theme', 'Theme', 'The question or truth the story explores. Family is who shows up.']
+    ]],
+    tv ? ['Show', [
+      ['series', 'Series premise', 'What the show is every week. The engine that makes episodes.'],
+      ['episode', 'This episode', 'Episode title and one-line summary.'],
+      ['astory', 'A story', 'The lead\'s main problem this week.'],
+      ['bstory', 'B story', 'A second character\'s smaller problem.'],
+      ['cstory', 'C story / runner', 'A small recurring bit.'],
+      ['gags', 'Running gags and callbacks', 'Jokes that repeat and pay off. Note where each appears.'],
+      ['sets', 'Recurring locations', 'The kitchen, the bar, the school, the shop.']
+    ]] : ['Story', [
+      ['premise', 'Premise', 'The setup and the central conflict in a short paragraph.'],
+      ['synopsis', 'Synopsis', 'Beginning, middle and end, including the ending.'],
+      ['stakes', 'Stakes', 'What happens if the hero fails? Make it personal.'],
+      ['opposition', 'Antagonist / opposition', 'Who or what stands in the way, and why they think they\'re right.']
+    ]],
+    ['World', [
+      ['world', 'World and rules', 'Where and when. Any rules the audience must understand.'],
+      ['research', 'Research', 'Facts, references, links.'],
+      ['ideas', 'Ideas parking lot', 'Jokes, images, lines and scenes you haven\'t placed yet.']
+    ]]
+  ];
+}
+function renderBible() {
+  const B = P.bible, tp = P.titlePage;
+  $('#vBible').innerHTML = `<div class="wrap"><h1>Story bible</h1><p class="mute">Everything about the story that isn't the script. Saved as you type.</p>
+  <div class="card"><h3>Title page</h3>
+    <label class="f">Title</label><input class="in" data-tp="title" value="${esc(P.title)}">
+    ${fmt().kind === 'tv' ? `<label class="f">Episode title</label><input class="in" data-tp="episode" value="${esc(tp.episode || '')}">` : ''}
+    <label class="f">Written by</label><input class="in" data-tp="writtenBy" value="${esc(tp.writtenBy)}">
+    <label class="f">Based on <span>Optional</span></label><input class="in" data-tp="basedOn" value="${esc(tp.basedOn)}">
+    <label class="f">Draft</label><input class="in" data-tp="draft" value="${esc(tp.draft)}">
+    <label class="f">Contact <span>Shown bottom-left of the title page</span></label><textarea class="in" data-tp="contact">${esc(tp.contact)}</textarea>
+    <label class="f">Target length in pages</label><input class="in" type="number" min="1" max="300" data-tp="target" value="${esc(P.target || fmt().target)}">
+  </div>
+  ${bibleFields().map(([h, fs]) => `<div class="card"><h3>${h}</h3>${fs.map(([k, l, ph]) => `<label class="f">${l}</label><textarea class="in" data-bb="${k}" placeholder="${esc(ph)}">${esc(B[k] || '')}</textarea>`).join('')}</div>`).join('')}
+  </div>`;
+  $('#vBible').oninput = e => {
+    const t = e.target;
+    if (t.dataset.bb) { P.bible[t.dataset.bb] = t.value; save(); }
+    else if (t.dataset.tp) { const k = t.dataset.tp; if (k === 'title') { P.title = t.value; setHeader(); } else if (k === 'target') P.target = clamp(+t.value || fmt().target, 1, 300); else P.titlePage[k] = t.value; save(); }
+  };
+}
