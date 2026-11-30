@@ -24,9 +24,9 @@ function closeShow() { SH = null; DB.settings.show = null; save(); closeProject(
 
 function renderShow() {
   const seg = renderShow.seg || 'eps', v = $('#vShow');
-  const head = `<div class="wrap"><div class="segs">${[['eps', 'Episodes'], ['arcs', 'Arcs'], ['gags', 'Gags'], ['bible', 'Show bible']].map(([k, l]) => `<button data-sseg="${k}" class="${seg === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-  v.innerHTML = head + ({ eps: showEpisodes, arcs: showArcs, gags: showGags, bible: showBible }[seg])() + '</div>';
-  growAll(v);
+  const head = `<div class="wrap"><div class="segs">${[['eps', 'Episodes'], ['cast', 'Cast'], ['arcs', 'Arcs'], ['gags', 'Gags'], ['bible', 'Show bible']].map(([k, l]) => `<button data-sseg="${k}" class="${seg === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  v.innerHTML = head + ({ eps: showEpisodes, cast: showCastHTML, arcs: showArcs, gags: showGags, bible: showBible }[seg])() + '</div>';
+  growAll(v); hydrateImgs(v);
   if ($('#moodS')) bindMood($('#moodS'), SH, renderShow, saveShow);
   v.onclick = e => {
     const s = e.target.closest('[data-sseg]'); if (s) { renderShow.seg = s.dataset.sseg; renderShow(); v.scrollTop = 0; return; }
@@ -62,12 +62,12 @@ function showEpisodes() {
     </div>`; }).join('')}
   <div class="row"><button class="btn grow" data-sa="addEp">+ Episode</button><button class="btn grow" data-sa="ideas">Episode ideas</button></div>`;
 }
-function showChars() { return SH.cast.map(c => c.name).filter(Boolean); }
+function showChars() { return SH.cast.map(c => cleanName(c.name || '')).filter(Boolean); }
 function showArcs() {
   const names = showChars();
-  if (!names.length) return `<div class="empty">Add your main cast in the Show bible first. Then track where each character is in every episode.</div><button class="btn pri" data-sa="goBible" style="width:100%">Open show bible</button>`;
+  if (!names.length) return emptyState('cast', 'Add your cast first', 'Save your regulars in the Cast tab. Then track where each one is in every episode.', ['Open the Cast tab', 'data-sa="goCast"']);
   return `<p class="mute">Where is each character in every episode? Tap a box to write it. Use the season arc for where they start and end.</p>
-  ${names.map(n => `<div class="card"><div class="row"><span class="av" style="background:${colorFor(n)};width:36px;height:36px;font-size:15px">${esc(n[0])}</span><b class="grow">${esc(n)}</b></div>
+  ${names.map(n => `<div class="card"><div class="row">${avatar(n, (SH.cast.find(c => cleanName(c.name || '') === n) || {}).img, 36)}<b class="grow">${esc(n)}</b></div>
     <label class="f">Season arc <span>Start → end of the season</span></label><textarea class="in" data-f="sarc|${esc(n)}|">${esc(SH.seasonArcs[n] || '')}</textarea>
     <div class="arcrow">${SH.eps.map((ep, i) => { const t = ((SH.arcs[n] || {})[ep.id] || ''); return `<button class="arccell ${t ? 'on' : ''}" data-sa="arcCell" data-id="${esc(n)}|${ep.id}"><b>Ep ${i + 1}</b><span>${t ? esc(t) : '+'}</span></button>`; }).join('')}</div></div>`).join('')}`;
 }
@@ -87,9 +87,7 @@ function showBible() {
     <label class="f">Title</label><input class="in" data-f="show||title" value="${esc(SH.title)}">
     <label class="f">Format</label><select class="in" data-f="show||format">${Object.entries(FORMATS).filter(([k, f]) => f.kind === 'tv').map(([k, f]) => `<option value="${k}" ${SH.format === k ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select>
     ${[['premise', 'Series premise', 'What the show is every week. The engine that makes episodes.'], ['tone', 'Tone and comparisons', 'Absurd, warm underneath. "Bob\'s Burgers meets Malcolm in the Middle".'], ['world', 'World and rules', 'Where it\'s set. Rules: does anyone age? Can the dog talk? Does the town have a mayor who\'s a horse?'], ['sets', 'Recurring locations', 'The house, the restaurant, the school, the bar.'], ['dynamic', 'Family / group dynamic', 'Who clashes with whom, and why that makes stories.'], ['story', 'Story engine', 'Where do episodes come from? Schemes, jobs, cases, family events.'], ['season', 'Season arc', 'Anything that builds across the season.']].map(([k, l, ph]) => `<label class="f">${l}</label><textarea class="in" data-f="bible||${k}" placeholder="${esc(ph)}">${esc(B[k] || '')}</textarea>`).join('')}</div>
-  <div class="card"><h3>Main cast</h3><p class="small mute">These carry into every episode's Cast tab when you write it.</p>
-    ${SH.cast.map((c, i) => `<div class="castrow"><input class="in" data-sa-in="castName" data-i="${i}" value="${esc(c.name)}" placeholder="NAME" autocapitalize="characters"><textarea class="in" data-sa-in="castDesc" data-i="${i}" placeholder="Who they are, what they want, how they talk">${esc(c.desc || '')}</textarea><button class="btn sm ghost" data-sa="castDel" data-id="${i}">Remove</button></div>`).join('')}
-    <button class="btn sm" data-sa="addCast">+ Cast member</button></div>
+  <div class="card"><h3>Main cast</h3><p class="small mute">${SH.cast.length} regular${SH.cast.length === 1 ? '' : 's'}. Photos and full profiles live in the Cast tab.</p><button class="btn sm" data-sa="goCast">Open the Cast tab</button></div>
   <div id="moodS">${moodHTML(SH)}</div>
   <div class="row"><button class="btn ghost" data-sa="showDel">Delete show</button></div>`;
 }
@@ -111,7 +109,7 @@ const SHOW_ACT = {
     p.titlePage.episode = ep.title || 'Episode ' + (i + 1);
     p.bible = { series: B.premise || '', genre: B.tone || '', world: B.world || '', sets: B.sets || '', episode: (ep.title ? ep.title + ': ' : '') + (ep.logline || ''), logline: ep.logline || '', astory: ep.a || '', bstory: ep.b || '', cstory: ep.c || '',
       gags: SH.gags.filter(g => (g.eps || {})[ep.id]).map(g => g.name + (g.desc ? ': ' + g.desc : '')).join('\n') };
-    SH.cast.forEach(c => { if (c.name) p.chars[c.name] = { desc: c.desc || '', arc: (SH.arcs[c.name] || {})[ep.id] || '' }; });
+    p.epCast = SH.cast.filter(c => c.name).map(c => cleanName(c.name));
     p.beats.asetup = { s0: ep.a || '' }; p.beats.bsetup = { s1: ep.b || '' };
     saveShow(); save(true); SH = null; DB.settings.tab = 'outline'; openProject(p.id); toast('Episode script created with your A/B/C stories, cast and gags');
   },
@@ -127,6 +125,9 @@ const SHOW_ACT = {
   addCast() { SH.cast.push({ name: '', desc: '' }); saveShow(); renderShow(); },
   castDel(i) { const c = SH.cast.splice(+i, 1)[0]; saveShow(); renderShow(); toastUndo('Removed ' + (c.name || 'cast member'), () => { SH.cast.splice(+i, 0, c); saveShow(); renderShow(); }); },
   goBible() { renderShow.seg = 'bible'; renderShow(); },
+  goCast() { renderShow.seg = 'cast'; renderShow(); },
+  castEdit(i) { editSeriesMember(+i); },
+  castAdd() { addSeriesMember(); },
   showDel() { deleteShowNow(SH); }
 };
 function newShowDialog() {

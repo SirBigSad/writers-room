@@ -150,6 +150,7 @@ function cast(p = P, quick) {
     else if (b.t !== 'p') speaker = null;
   });
   Object.keys(p.chars || {}).forEach(n => get(n));
+  (p.epCast || []).forEach(n => get(n));
   return out;
 }
 const COLORS = ['#7fb2ff', '#ff5d4d', '#6fd3a0', '#ffcf5c', '#c49bff', '#ff9ad5', '#66d9e8', '#ffa94d'];

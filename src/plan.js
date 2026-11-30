@@ -140,10 +140,12 @@ function renderCast() {
     ${castSegs('list')}
     <p class="mute">Everyone who speaks shows up here automatically. Give the main ones a profile: what they want, what they need, and how they talk.</p>
     ${list.length ? '' : emptyState('cast', 'No characters yet', 'Anyone who speaks in the script shows up here by themselves. You can also add someone now and plan them first.')}
-    <div class="cast">${list.map(c => { const pr = P.chars[c.name] || {}; return `<button class="who" data-ch="${esc(c.name)}">
-      <span class="av" style="background:${colorFor(c.name)}">${esc(c.name[0] || '?')}</span>
-      <span class="grow"><b>${esc(c.name)}</b><span class="small mute">${esc(pr.role || 'No role yet')} · ${c.speeches} speeches · ${c.scenes.size}/${sc.length} scenes</span><span class="bar"><i style="width:${c.words / max * 100}%"></i></span></span></button>`; }).join('')}</div></div>`;
-  $('#vCast').onclick = e => { const s = e.target.closest('[data-cseg]'); if (s) { renderCast.seg = s.dataset.cseg; renderCast(); return; } const b = e.target.closest('[data-ch]'); if (b) editChar(b.dataset.ch); };
+    ${episodeCastCard()}
+    <div class="cast">${list.map(c => { const pr = profileOf(c.name), reg = !!seriesMember(c.name); return `<button class="who" data-ch="${esc(c.name)}">
+      ${avatar(c.name, pr.img, 46)}
+      <span class="grow"><b>${esc(c.name)}${reg ? '<span class="tagx">SERIES</span>' : seriesOf() ? '<span class="tagx" style="color:var(--mute)">GUEST</span>' : ''}</b><span class="small mute">${esc(pr.role || 'No role yet')} · ${c.speeches} speeches · ${c.scenes.size}/${sc.length} scenes</span><span class="bar"><i style="width:${c.words / max * 100}%"></i></span></span></button>`; }).join('')}</div></div>`;
+  $('#vCast').onclick = e => { const s = e.target.closest('[data-cseg]'); if (s) { renderCast.seg = s.dataset.cseg; renderCast(); return; } if (e.target.closest('#pickCast')) return chooseCastDlg(); if (e.target.closest('#seriesCast')) return openSeriesCast(); const b = e.target.closest('[data-ch]'); if (b) editChar(b.dataset.ch); };
+  hydrateImgs($('#vCast'));
   $('#addChar').onclick = () => dialog(`<h3>New character</h3><label class="f">Name</label><input class="in" id="nc" autocapitalize="characters">
     <label class="f">Start from a type <span>Fills in a starting want, need, flaw and voice. Make it your own.</span></label><select class="in" id="nct"><option value="">Blank</option>${CHAR_TEMPLATES.filter(t => t[1] === 'all' || t[1] === fmt().kind).concat(CHAR_TEMPLATES.filter(t => t[1] !== 'all' && t[1] !== fmt().kind)).map(t => `<option value="${CHAR_TEMPLATES.indexOf(t)}">${esc(t[0])}</option>`).join('')}</select>`,
     [['Cancel', null, 'ghost'], ['Add', d => ({ n: cleanName($('#nc', d).value), t: $('#nct', d).value })]]).then(r => { if (!r || !r.n) return; P.chars[r.n] = Object.assign({}, r.t !== '' ? CHAR_TEMPLATES[+r.t][2] : {}, P.chars[r.n] || {}); save(); editChar(r.n); });
@@ -161,23 +163,6 @@ const CHAR_FIELDS = [
   ['rel', 'Relationships', 'How they feel about the other characters.'],
   ['secret', 'Secret', 'What they hide, and from whom.']
 ];
-function editChar(name) {
-  const pr = P.chars[name] || {}, c = cast()[name] || { speeches: 0, words: 0, lines: 0, scenes: new Set() };
-  const intro = c.firstId ? introOK(name, c.firstId) : null;
-  dialog(`<div class="row"><span class="av" style="background:${colorFor(name)}">${esc(name[0])}</span><h2 class="grow" style="margin:0">${esc(name)}</h2></div>
-    <div class="stats"><div><b>${c.speeches}</b><small>speeches</small></div><div><b>${c.words}</b><small>words</small></div><div><b>${c.scenes.size}</b><small>scenes</small></div><div><b>${c.first ? 'p.' + c.first : '–'}</b><small>first line</small></div></div>
-    ${intro === false ? `<p class="small" style="color:var(--gold)">${esc(name)} speaks before being introduced in action. Add a line like "${esc(name)} (30s), ..." where we first see them.</p>` : ''}
-    ${CHAR_FIELDS.map(([k, l, h]) => h === 'select' ? `<label class="f">${l}</label><select class="in" data-cf="${k}"><option value="">Choose…</option>${ROLES.map(r => `<option ${pr[k] === r ? 'selected' : ''}>${r}</option>`).join('')}</select>`
-      : `<label class="f">${l}<span>${esc(h)}</span></label>${k === 'age' ? `<input class="in" data-cf="${k}" value="${esc(pr[k] || '')}">` : `<textarea class="in" data-cf="${k}">${esc(pr[k] || '')}</textarea>`}`).join('')}
-    ${c.firstId ? `<p style="margin-top:14px"><button class="btn sm" data-gofirst="${c.firstId}">Go to first line</button></p>` : ''}`,
-    [['Delete profile', 'del', 'ghost'], ['Done', 'ok']]).then(r => {
-      if (r === 'del') { const old = P.chars[name]; delete P.chars[name]; save(); renderCast(); toastUndo(`${name}'s profile deleted`, () => { P.chars[name] = old; save(); renderCast(); }); return; }
-      renderCast();
-    });
-  const d = $('#dlg');
-  d.oninput = d.onchange = e => { const t = e.target; if (t.dataset.cf) { P.chars[name] = P.chars[name] || {}; P.chars[name][t.dataset.cf] = t.value; save(); } };
-  d.onclick = e => { const g = e.target.closest('[data-gofirst]'); if (g) { closeDlg(); d.onclick = d.oninput = d.onchange = null; gotoBlock(g.dataset.gofirst); } };
-}
 /* Has the character been introduced in caps in an action line before their first cue? */
 function introOK(name, firstId) {
   const i = blockIndex(firstId), re = new RegExp('\\b' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b');

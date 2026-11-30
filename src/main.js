@@ -23,6 +23,7 @@ function setTab(tab) {
 function openProject(id) {
   flush(); P = DB.projects.find(p => p.id === id); if (!P) return renderLib();
   SH = null; DB.settings.show = null; UNDO.length = 0; REDO.length = 0;
+  migrateEpisodeCast(P);
   DB.settings.open = id; save();
   document.body.classList.remove('lib'); $('#back').hidden = false; setHeader();
   setTab(DB.settings.tab || 'script');

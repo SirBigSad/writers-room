@@ -364,6 +364,17 @@ body.nomotion *,body.nomotion *::before,body.nomotion *::after{animation:none!im
 .scard .acts button,.scard .acts select{min-height:44px}
 #kb button{min-height:44px}
 .chip{min-height:34px}
+/* ---------- series cast ---------- */
+.avimg{object-fit:cover;border-radius:50%;display:block;flex:none;background:var(--panel2)}
+.chead{align-items:center;gap:14px}
+.avrow{display:flex;gap:12px;overflow-x:auto;padding:10px 0 2px}
+.avbtn{display:grid;justify-items:center;gap:4px;background:none;border:0;padding:0;min-width:58px}.avbtn small{font-size:11.5px;color:var(--mute);max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pickrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;min-height:60px}.pickrow b{display:block}.pickrow small{color:var(--mute);font-size:13px}
+.ccards{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}
+.ccard{display:grid;justify-items:center;text-align:center;gap:4px;align-content:start;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 10px 12px;min-height:200px}
+.ccard b{font:600 16px var(--serif);margin-top:6px}.ccard small{color:var(--red);font-size:12.5px;font-weight:600}.ccard span{font-size:13px;color:var(--mute);line-height:1.3}.ccard em{font-style:normal;font-size:12px;color:var(--mute);margin-top:auto;padding-top:6px}
+.ccard.add{border-style:dashed;color:var(--mute);align-content:center}.ccard.add .ic{color:var(--red)}
+.who .tagx{font-size:11px;font-weight:700;color:var(--red);margin-left:6px}
 @keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){#dlg{animation:none}.beat .hd .chev{transition:none}}
 </style>
@@ -782,6 +793,7 @@ function cast(p = P, quick) {
     else if (b.t !== 'p') speaker = null;
   });
   Object.keys(p.chars || {}).forEach(n => get(n));
+  (p.epCast || []).forEach(n => get(n));
   return out;
 }
 const COLORS = ['#7fb2ff', '#ff5d4d', '#6fd3a0', '#ffcf5c', '#c49bff', '#ff9ad5', '#66d9e8', '#ffa94d'];
@@ -1253,10 +1265,12 @@ function renderCast() {
     ${castSegs('list')}
     <p class="mute">Everyone who speaks shows up here automatically. Give the main ones a profile: what they want, what they need, and how they talk.</p>
     ${list.length ? '' : emptyState('cast', 'No characters yet', 'Anyone who speaks in the script shows up here by themselves. You can also add someone now and plan them first.')}
-    <div class="cast">${list.map(c => { const pr = P.chars[c.name] || {}; return `<button class="who" data-ch="${esc(c.name)}">
-      <span class="av" style="background:${colorFor(c.name)}">${esc(c.name[0] || '?')}</span>
-      <span class="grow"><b>${esc(c.name)}</b><span class="small mute">${esc(pr.role || 'No role yet')} · ${c.speeches} speeches · ${c.scenes.size}/${sc.length} scenes</span><span class="bar"><i style="width:${c.words / max * 100}%"></i></span></span></button>`; }).join('')}</div></div>`;
-  $('#vCast').onclick = e => { const s = e.target.closest('[data-cseg]'); if (s) { renderCast.seg = s.dataset.cseg; renderCast(); return; } const b = e.target.closest('[data-ch]'); if (b) editChar(b.dataset.ch); };
+    ${episodeCastCard()}
+    <div class="cast">${list.map(c => { const pr = profileOf(c.name), reg = !!seriesMember(c.name); return `<button class="who" data-ch="${esc(c.name)}">
+      ${avatar(c.name, pr.img, 46)}
+      <span class="grow"><b>${esc(c.name)}${reg ? '<span class="tagx">SERIES</span>' : seriesOf() ? '<span class="tagx" style="color:var(--mute)">GUEST</span>' : ''}</b><span class="small mute">${esc(pr.role || 'No role yet')} · ${c.speeches} speeches · ${c.scenes.size}/${sc.length} scenes</span><span class="bar"><i style="width:${c.words / max * 100}%"></i></span></span></button>`; }).join('')}</div></div>`;
+  $('#vCast').onclick = e => { const s = e.target.closest('[data-cseg]'); if (s) { renderCast.seg = s.dataset.cseg; renderCast(); return; } if (e.target.closest('#pickCast')) return chooseCastDlg(); if (e.target.closest('#seriesCast')) return openSeriesCast(); const b = e.target.closest('[data-ch]'); if (b) editChar(b.dataset.ch); };
+  hydrateImgs($('#vCast'));
   $('#addChar').onclick = () => dialog(`<h3>New character</h3><label class="f">Name</label><input class="in" id="nc" autocapitalize="characters">
     <label class="f">Start from a type <span>Fills in a starting want, need, flaw and voice. Make it your own.</span></label><select class="in" id="nct"><option value="">Blank</option>${CHAR_TEMPLATES.filter(t => t[1] === 'all' || t[1] === fmt().kind).concat(CHAR_TEMPLATES.filter(t => t[1] !== 'all' && t[1] !== fmt().kind)).map(t => `<option value="${CHAR_TEMPLATES.indexOf(t)}">${esc(t[0])}</option>`).join('')}</select>`,
     [['Cancel', null, 'ghost'], ['Add', d => ({ n: cleanName($('#nc', d).value), t: $('#nct', d).value })]]).then(r => { if (!r || !r.n) return; P.chars[r.n] = Object.assign({}, r.t !== '' ? CHAR_TEMPLATES[+r.t][2] : {}, P.chars[r.n] || {}); save(); editChar(r.n); });
@@ -1274,23 +1288,6 @@ const CHAR_FIELDS = [
   ['rel', 'Relationships', 'How they feel about the other characters.'],
   ['secret', 'Secret', 'What they hide, and from whom.']
 ];
-function editChar(name) {
-  const pr = P.chars[name] || {}, c = cast()[name] || { speeches: 0, words: 0, lines: 0, scenes: new Set() };
-  const intro = c.firstId ? introOK(name, c.firstId) : null;
-  dialog(`<div class="row"><span class="av" style="background:${colorFor(name)}">${esc(name[0])}</span><h2 class="grow" style="margin:0">${esc(name)}</h2></div>
-    <div class="stats"><div><b>${c.speeches}</b><small>speeches</small></div><div><b>${c.words}</b><small>words</small></div><div><b>${c.scenes.size}</b><small>scenes</small></div><div><b>${c.first ? 'p.' + c.first : '–'}</b><small>first line</small></div></div>
-    ${intro === false ? `<p class="small" style="color:var(--gold)">${esc(name)} speaks before being introduced in action. Add a line like "${esc(name)} (30s), ..." where we first see them.</p>` : ''}
-    ${CHAR_FIELDS.map(([k, l, h]) => h === 'select' ? `<label class="f">${l}</label><select class="in" data-cf="${k}"><option value="">Choose…</option>${ROLES.map(r => `<option ${pr[k] === r ? 'selected' : ''}>${r}</option>`).join('')}</select>`
-      : `<label class="f">${l}<span>${esc(h)}</span></label>${k === 'age' ? `<input class="in" data-cf="${k}" value="${esc(pr[k] || '')}">` : `<textarea class="in" data-cf="${k}">${esc(pr[k] || '')}</textarea>`}`).join('')}
-    ${c.firstId ? `<p style="margin-top:14px"><button class="btn sm" data-gofirst="${c.firstId}">Go to first line</button></p>` : ''}`,
-    [['Delete profile', 'del', 'ghost'], ['Done', 'ok']]).then(r => {
-      if (r === 'del') { const old = P.chars[name]; delete P.chars[name]; save(); renderCast(); toastUndo(`${name}'s profile deleted`, () => { P.chars[name] = old; save(); renderCast(); }); return; }
-      renderCast();
-    });
-  const d = $('#dlg');
-  d.oninput = d.onchange = e => { const t = e.target; if (t.dataset.cf) { P.chars[name] = P.chars[name] || {}; P.chars[name][t.dataset.cf] = t.value; save(); } };
-  d.onclick = e => { const g = e.target.closest('[data-gofirst]'); if (g) { closeDlg(); d.onclick = d.oninput = d.onchange = null; gotoBlock(g.dataset.gofirst); } };
-}
 /* Has the character been introduced in caps in an action line before their first cue? */
 function introOK(name, firstId) {
   const i = blockIndex(firstId), re = new RegExp('\\b' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b');
@@ -2263,9 +2260,9 @@ function closeShow() { SH = null; DB.settings.show = null; save(); closeProject(
 
 function renderShow() {
   const seg = renderShow.seg || 'eps', v = $('#vShow');
-  const head = `<div class="wrap"><div class="segs">${[['eps', 'Episodes'], ['arcs', 'Arcs'], ['gags', 'Gags'], ['bible', 'Show bible']].map(([k, l]) => `<button data-sseg="${k}" class="${seg === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-  v.innerHTML = head + ({ eps: showEpisodes, arcs: showArcs, gags: showGags, bible: showBible }[seg])() + '</div>';
-  growAll(v);
+  const head = `<div class="wrap"><div class="segs">${[['eps', 'Episodes'], ['cast', 'Cast'], ['arcs', 'Arcs'], ['gags', 'Gags'], ['bible', 'Show bible']].map(([k, l]) => `<button data-sseg="${k}" class="${seg === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  v.innerHTML = head + ({ eps: showEpisodes, cast: showCastHTML, arcs: showArcs, gags: showGags, bible: showBible }[seg])() + '</div>';
+  growAll(v); hydrateImgs(v);
   if ($('#moodS')) bindMood($('#moodS'), SH, renderShow, saveShow);
   v.onclick = e => {
     const s = e.target.closest('[data-sseg]'); if (s) { renderShow.seg = s.dataset.sseg; renderShow(); v.scrollTop = 0; return; }
@@ -2301,12 +2298,12 @@ function showEpisodes() {
     </div>`; }).join('')}
   <div class="row"><button class="btn grow" data-sa="addEp">+ Episode</button><button class="btn grow" data-sa="ideas">Episode ideas</button></div>`;
 }
-function showChars() { return SH.cast.map(c => c.name).filter(Boolean); }
+function showChars() { return SH.cast.map(c => cleanName(c.name || '')).filter(Boolean); }
 function showArcs() {
   const names = showChars();
-  if (!names.length) return `<div class="empty">Add your main cast in the Show bible first. Then track where each character is in every episode.</div><button class="btn pri" data-sa="goBible" style="width:100%">Open show bible</button>`;
+  if (!names.length) return emptyState('cast', 'Add your cast first', 'Save your regulars in the Cast tab. Then track where each one is in every episode.', ['Open the Cast tab', 'data-sa="goCast"']);
   return `<p class="mute">Where is each character in every episode? Tap a box to write it. Use the season arc for where they start and end.</p>
-  ${names.map(n => `<div class="card"><div class="row"><span class="av" style="background:${colorFor(n)};width:36px;height:36px;font-size:15px">${esc(n[0])}</span><b class="grow">${esc(n)}</b></div>
+  ${names.map(n => `<div class="card"><div class="row">${avatar(n, (SH.cast.find(c => cleanName(c.name || '') === n) || {}).img, 36)}<b class="grow">${esc(n)}</b></div>
     <label class="f">Season arc <span>Start → end of the season</span></label><textarea class="in" data-f="sarc|${esc(n)}|">${esc(SH.seasonArcs[n] || '')}</textarea>
     <div class="arcrow">${SH.eps.map((ep, i) => { const t = ((SH.arcs[n] || {})[ep.id] || ''); return `<button class="arccell ${t ? 'on' : ''}" data-sa="arcCell" data-id="${esc(n)}|${ep.id}"><b>Ep ${i + 1}</b><span>${t ? esc(t) : '+'}</span></button>`; }).join('')}</div></div>`).join('')}`;
 }
@@ -2326,9 +2323,7 @@ function showBible() {
     <label class="f">Title</label><input class="in" data-f="show||title" value="${esc(SH.title)}">
     <label class="f">Format</label><select class="in" data-f="show||format">${Object.entries(FORMATS).filter(([k, f]) => f.kind === 'tv').map(([k, f]) => `<option value="${k}" ${SH.format === k ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select>
     ${[['premise', 'Series premise', 'What the show is every week. The engine that makes episodes.'], ['tone', 'Tone and comparisons', 'Absurd, warm underneath. "Bob\'s Burgers meets Malcolm in the Middle".'], ['world', 'World and rules', 'Where it\'s set. Rules: does anyone age? Can the dog talk? Does the town have a mayor who\'s a horse?'], ['sets', 'Recurring locations', 'The house, the restaurant, the school, the bar.'], ['dynamic', 'Family / group dynamic', 'Who clashes with whom, and why that makes stories.'], ['story', 'Story engine', 'Where do episodes come from? Schemes, jobs, cases, family events.'], ['season', 'Season arc', 'Anything that builds across the season.']].map(([k, l, ph]) => `<label class="f">${l}</label><textarea class="in" data-f="bible||${k}" placeholder="${esc(ph)}">${esc(B[k] || '')}</textarea>`).join('')}</div>
-  <div class="card"><h3>Main cast</h3><p class="small mute">These carry into every episode's Cast tab when you write it.</p>
-    ${SH.cast.map((c, i) => `<div class="castrow"><input class="in" data-sa-in="castName" data-i="${i}" value="${esc(c.name)}" placeholder="NAME" autocapitalize="characters"><textarea class="in" data-sa-in="castDesc" data-i="${i}" placeholder="Who they are, what they want, how they talk">${esc(c.desc || '')}</textarea><button class="btn sm ghost" data-sa="castDel" data-id="${i}">Remove</button></div>`).join('')}
-    <button class="btn sm" data-sa="addCast">+ Cast member</button></div>
+  <div class="card"><h3>Main cast</h3><p class="small mute">${SH.cast.length} regular${SH.cast.length === 1 ? '' : 's'}. Photos and full profiles live in the Cast tab.</p><button class="btn sm" data-sa="goCast">Open the Cast tab</button></div>
   <div id="moodS">${moodHTML(SH)}</div>
   <div class="row"><button class="btn ghost" data-sa="showDel">Delete show</button></div>`;
 }
@@ -2350,7 +2345,7 @@ const SHOW_ACT = {
     p.titlePage.episode = ep.title || 'Episode ' + (i + 1);
     p.bible = { series: B.premise || '', genre: B.tone || '', world: B.world || '', sets: B.sets || '', episode: (ep.title ? ep.title + ': ' : '') + (ep.logline || ''), logline: ep.logline || '', astory: ep.a || '', bstory: ep.b || '', cstory: ep.c || '',
       gags: SH.gags.filter(g => (g.eps || {})[ep.id]).map(g => g.name + (g.desc ? ': ' + g.desc : '')).join('\n') };
-    SH.cast.forEach(c => { if (c.name) p.chars[c.name] = { desc: c.desc || '', arc: (SH.arcs[c.name] || {})[ep.id] || '' }; });
+    p.epCast = SH.cast.filter(c => c.name).map(c => cleanName(c.name));
     p.beats.asetup = { s0: ep.a || '' }; p.beats.bsetup = { s1: ep.b || '' };
     saveShow(); save(true); SH = null; DB.settings.tab = 'outline'; openProject(p.id); toast('Episode script created with your A/B/C stories, cast and gags');
   },
@@ -2366,6 +2361,9 @@ const SHOW_ACT = {
   addCast() { SH.cast.push({ name: '', desc: '' }); saveShow(); renderShow(); },
   castDel(i) { const c = SH.cast.splice(+i, 1)[0]; saveShow(); renderShow(); toastUndo('Removed ' + (c.name || 'cast member'), () => { SH.cast.splice(+i, 0, c); saveShow(); renderShow(); }); },
   goBible() { renderShow.seg = 'bible'; renderShow(); },
+  goCast() { renderShow.seg = 'cast'; renderShow(); },
+  castEdit(i) { editSeriesMember(+i); },
+  castAdd() { addSeriesMember(); },
   showDel() { deleteShowNow(SH); }
 };
 function newShowDialog() {
@@ -2522,9 +2520,14 @@ function drawMap() {
   if (DB.settings.mapScenes) for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const sh = [...C[i].scenes].filter(s => C[j].scenes.has(s)).length; if (sh) { const [x1, y1] = pos[C[i].name], [x2, y2] = pos[C[j].name]; lines += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-opacity=".18" stroke-width="${Math.min(8, 1 + sh)}"/>`; } }
   (P.rels || []).forEach(r => { const A = pos[r.a], B = pos[r.b]; if (!A || !B) return; lines += `<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${relType(r.type)[2]}" stroke-width="3" stroke-linecap="round"/>`; });
   const small = W < 420;
-  const nodes = C.map(c => { const [x, y, r] = pos[c.name]; const lbl = small && c.name.length > 9 ? c.name.slice(0, 8) + '…' : c.name; const below = y >= cy;
-    return `<g data-node="${esc(c.name)}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${r}" fill="${colorFor(c.name)}" stroke="var(--bg)" stroke-width="3"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="#111">${esc(c.name[0])}</text><text x="${x}" y="${below ? y + r + 15 : y - r - 7}" text-anchor="middle" font-size="12" fill="currentColor">${esc(lbl)}</text></g>`; }).join('');
+  let missing = false;
+  const nodes = C.map((c, i) => { const [x, y, r] = pos[c.name]; const lbl = small && c.name.length > 9 ? c.name.slice(0, 8) + '…' : c.name; const below = y >= cy;
+    const img = profileOf(c.name).img, src = img && IMG.cache[img]; if (img && !src) missing = true;
+    const face = src && src.startsWith('data:image/') ? `<clipPath id="cp${i}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath><image href="${src}" x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#cp${i})"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="var(--bg)" stroke-width="3"/>`
+      : `<circle cx="${x}" cy="${y}" r="${r}" fill="${colorFor(c.name)}" stroke="var(--bg)" stroke-width="3"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="#111">${esc(c.name[0])}</text>`;
+    return `<g data-node="${esc(c.name)}" style="cursor:pointer">${face}<text x="${x}" y="${below ? y + r + 15 : y - r - 7}" text-anchor="middle" font-size="12" fill="currentColor">${esc(lbl)}</text></g>`; }).join('');
   svg.innerHTML = lines + nodes;
+  if (missing && !drawMap.loading) { drawMap.loading = true; Promise.all(C.map(c => profileOf(c.name).img).filter(Boolean).map(id => IMG.get(id))).then(() => { drawMap.loading = false; drawMap(); }); }
 }
 let mapObs = null;
 function bindMap() {
@@ -3425,6 +3428,149 @@ function sidePanel() {
 
 </script>
 <script>
+/* Writers Room — series cast. A show keeps one cast list (with photos and full profiles); each episode
+   picks which regulars appear. Editing a regular from any episode updates them everywhere.
+   Guest characters live in their episode, and can be promoted to the series cast. */
+
+const seriesOf = (p = P) => p && p.showId && (DB.shows || []).find(s => s.id === p.showId);
+function seriesMember(name, p = P) { const s = seriesOf(p); return s ? s.cast.find(c => c.name && cleanName(c.name) === name) : null; }
+function profileOf(name, p = P) { return seriesMember(name, p) || (p.chars || {})[name] || {}; }
+
+/* a round avatar: the photo if there is one, otherwise the initial on the character's colour */
+function avatar(name, img, size = 46) {
+  const st = `width:${size}px;height:${size}px;font-size:${Math.round(size * .4)}px`;
+  return img ? `<img class="av avimg" data-img="${esc(img)}" alt="" style="${st}">` : `<span class="av" style="${st};background:${colorFor(name || '?')}">${esc((name || '?')[0])}</span>`;
+}
+async function pickPhoto(target) {
+  const v = await pickImage(700); if (!v) return false;
+  if (target.img) IMG.del(target.img); target.img = await IMG.put(v); return true;
+}
+
+/* ---------- the character sheet (any script) ---------- */
+function editChar(name) {
+  const s = seriesOf(), m = seriesMember(name), pr = m || P.chars[name] || {}, c = cast()[name] || { speeches: 0, words: 0, lines: 0, scenes: new Set() };
+  const intro = c.firstId ? introOK(name, c.firstId) : null, inEp = (P.epCast || []).includes(name);
+  const target = () => m || (P.chars[name] = P.chars[name] || {});
+  dialog(`<div class="row chead">${avatar(name, pr.img, 64)}<div class="grow"><h2 style="margin:0">${esc(name)}</h2>${m ? `<span class="chip on" style="margin-top:4px">Series regular</span>` : s ? '<span class="chip" style="margin-top:4px">Guest in this episode</span>' : ''}</div></div>
+    <div class="row" style="margin:10px 0 4px"><button class="btn sm" data-ph="1">${pr.img ? 'Change photo' : '+ Add photo'}</button>${pr.img ? '<button class="btn sm ghost" data-ph="del">Remove photo</button>' : ''}</div>
+    ${m ? `<p class="small mute">Changes here update ${esc(name)} in every episode of ${esc(s.title)}.</p>` : ''}
+    <div class="stats"><div><b>${c.speeches}</b><small>speeches</small></div><div><b>${c.words}</b><small>words</small></div><div><b>${c.scenes.size}</b><small>scenes</small></div><div><b>${c.first ? 'p.' + c.first : '–'}</b><small>first line</small></div></div>
+    ${intro === false ? `<p class="small" style="color:var(--gold)">${esc(name)} speaks before being introduced in action. Add a line like "${esc(name)} (30s), ..." where we first see them.</p>` : ''}
+    ${m && P.epId ? `<label class="f">This episode <span>Where ${esc(name)} is in this episode: what they want or learn. Also shows in the season Arcs.</span></label><textarea class="in" data-ea="1">${esc(((s.arcs || {})[name] || {})[P.epId] || '')}</textarea>` : ''}
+    ${CHAR_FIELDS.map(([k, l, h]) => h === 'select' ? `<label class="f">${l}</label><select class="in" data-cf="${k}"><option value="">Choose…</option>${ROLES.map(r => `<option ${pr[k] === r ? 'selected' : ''}>${r}</option>`).join('')}</select>`
+      : `<label class="f">${l}<span>${esc(h)}</span></label>${k === 'age' ? `<input class="in" data-cf="${k}" value="${esc(pr[k] || '')}">` : `<textarea class="in" data-cf="${k}">${esc(pr[k] || '')}</textarea>`}`).join('')}
+    ${c.firstId ? `<p style="margin-top:14px"><button class="btn sm" data-gofirst="${c.firstId}">Go to first line</button></p>` : ''}`,
+    m ? [...(inEp ? [['Remove from episode', 'rmep', 'ghost']] : []), ['Done', 'ok']]
+      : [['Delete profile', 'del', 'ghost'], ...(s ? [['Make series regular', 'reg', '']] : []), ['Done', 'ok']]).then(r => {
+        if (r === 'del') { const old = P.chars[name]; delete P.chars[name]; save(); renderCast(); toastUndo(`${name}'s profile deleted`, () => { P.chars[name] = old; save(); renderCast(); }); return; }
+        if (r === 'reg') { makeRegular(name); return; }
+        if (r === 'rmep') { P.epCast = (P.epCast || []).filter(n => n !== name); save(); renderCast(); toastUndo(`${name} removed from this episode`, () => { P.epCast.push(name); save(); renderCast(); }); return; }
+        renderCast();
+      });
+  const d = $('#dlg'); hydrateImgs(d);
+  d.oninput = d.onchange = e => {
+    const t = e.target;
+    if (t.dataset.cf) { target()[t.dataset.cf] = t.value; if (m) s.updated = Date.now(); save(); }
+    else if (t.dataset.ea) { s.arcs = s.arcs || {}; (s.arcs[name] = s.arcs[name] || {})[P.epId] = t.value; s.updated = Date.now(); save(); }
+  };
+  d.onclick = async e => {
+    const g = e.target.closest('[data-gofirst]'); if (g) { closeDlg(); gotoBlock(g.dataset.gofirst); return; }
+    const ph = e.target.closest('[data-ph]'); if (!ph) return;
+    const t = target();
+    if (ph.dataset.ph === 'del') { IMG.del(t.img); delete t.img; } else if (!(await pickPhoto(t))) return;
+    if (m) s.updated = Date.now(); save(); editChar(name);
+  };
+}
+/* move an episode's guest into the show's cast list */
+function makeRegular(name) {
+  const s = seriesOf(); if (!s) return;
+  const pr = Object.assign({}, P.chars[name] || {}, { name }); delete P.chars[name];
+  s.cast.push(pr); s.updated = Date.now(); P.epCast = [...new Set([...(P.epCast || []), name])]; save(); renderCast();
+  toast(`${name} is now a series regular in ${s.title}`);
+}
+
+/* ---------- episode: choose who's in it ---------- */
+function episodeCastCard() {
+  const s = seriesOf(); if (!s) return '';
+  const regs = s.cast.filter(c => c.name), inEp = new Set(P.epCast || []);
+  return `<div class="card epcast"><div class="row"><b class="grow">${esc(s.title)} cast</b><span class="small mute">${regs.filter(c => inEp.has(cleanName(c.name))).length} of ${regs.length} in this episode</span></div>
+    <div class="avrow">${regs.filter(c => inEp.has(cleanName(c.name))).map(c => `<button class="avbtn" data-ch="${esc(cleanName(c.name))}">${avatar(c.name, c.img, 44)}<small>${esc(cleanName(c.name))}</small></button>`).join('') || '<span class="small mute">Nobody picked yet.</span>'}</div>
+    <div class="row" style="margin-top:10px"><button class="btn sm pri" id="pickCast">Choose cast</button><button class="btn sm" id="seriesCast">Edit series cast</button></div></div>`;
+}
+function chooseCastDlg() {
+  const s = seriesOf(), sel = new Set(P.epCast || []);
+  if (!s.cast.filter(c => c.name).length) return dialog(`<h3>No series cast yet</h3><p class="mute">Add your regulars once in the show's Cast tab. Then every episode can pick from them.</p>`, [['Cancel', null, 'ghost'], ['Open series cast', 'go']]).then(r => { if (r === 'go') openSeriesCast(); });
+  dialog(`<h3>Who's in this episode?</h3><p class="small mute">Pick from ${esc(s.title)}'s cast. They show up in this episode's Cast tab and in the name suggestions while you write.</p>
+    <div class="pickl">${s.cast.filter(c => c.name).map(c => { const n = cleanName(c.name); return `<label class="pickrow">${avatar(n, c.img, 42)}<span class="grow"><b>${esc(n)}</b><small>${esc(c.role || '')}</small></span><input type="checkbox" class="sw2" data-pk="${esc(n)}" ${sel.has(n) ? 'checked' : ''}></label>`; }).join('')}</div>
+    <div class="row" style="margin-top:10px"><button class="btn sm ghost" id="pkAll">Everyone</button><button class="btn sm ghost" id="pkNone">Nobody</button></div>`,
+    [['Cancel', null, 'ghost'], ['Save', d => $$('[data-pk]', d).filter(x => x.checked).map(x => x.dataset.pk)]]).then(r => { if (!r) return; P.epCast = r; save(); renderCast(); toast(`${r.length} regular${r.length === 1 ? '' : 's'} in this episode`); });
+  const d = $('#dlg'); hydrateImgs(d);
+  $('#pkAll').onclick = () => $$('[data-pk]', d).forEach(x => x.checked = true);
+  $('#pkNone').onclick = () => $$('[data-pk]', d).forEach(x => x.checked = false);
+}
+function openSeriesCast() { const s = seriesOf(); if (!s) return; renderShow.seg = 'cast'; openShow(s.id); }
+
+/* ---------- the show's Cast tab ---------- */
+function showCastHTML() {
+  const regs = SH.cast;
+  const epsFor = n => SH.eps.filter(e => { const p = epProject(e); return p && (p.epCast || []).includes(n); }).length;
+  return `<p class="mute">Your regulars, saved once for the whole series. Each episode picks who's in it, and edits here show up in every episode.</p>
+    <div class="ccards">${regs.map((c, i) => { const n = cleanName(c.name || ''); return `<button class="ccard" data-sa="castEdit" data-id="${i}">${avatar(n || '?', c.img, 72)}<b>${esc(n || 'Unnamed')}</b><small>${esc(c.role || 'No role yet')}</small><span>${esc((c.desc || '').slice(0, 90))}</span><em>${epsFor(n)} episode${epsFor(n) === 1 ? '' : 's'}</em></button>`; }).join('')}
+    <button class="ccard add" data-sa="castAdd" data-id="">${ic('plus', 30)}<b>Add cast member</b></button></div>`;
+}
+function addSeriesMember() {
+  dialog(`<h3>New cast member</h3><label class="f">Name</label><input class="in" id="scN" autocapitalize="characters">
+    <label class="f">Start from a type <span>Optional</span></label><select class="in" id="scT"><option value="">Blank</option>${CHAR_TEMPLATES.map((t, i) => `<option value="${i}">${esc(t[0])}</option>`).join('')}</select>`,
+    [['Cancel', null, 'ghost'], ['Add', d => ({ n: cleanName($('#scN', d).value), t: $('#scT', d).value })]]).then(r => {
+      if (!r || !r.n) return; if (SH.cast.some(c => cleanName(c.name) === r.n)) return toast(`${r.n} is already in the cast`);
+      SH.cast.push(Object.assign({}, r.t !== '' ? CHAR_TEMPLATES[+r.t][2] : {}, { name: r.n, desc: '' })); saveShow(); renderShow(); editSeriesMember(SH.cast.length - 1);
+    });
+}
+function editSeriesMember(i) {
+  const c = SH.cast[i]; if (!c) return; const n0 = cleanName(c.name || '');
+  dialog(`<div class="row chead">${avatar(n0 || '?', c.img, 72)}<div class="grow"><label class="f" style="margin-top:0">Name</label><input class="in" id="smN" value="${esc(n0)}" autocapitalize="characters"></div></div>
+    <div class="row" style="margin:10px 0 4px"><button class="btn sm" data-ph="1">${c.img ? 'Change photo' : '+ Add photo'}</button>${c.img ? '<button class="btn sm ghost" data-ph="del">Remove photo</button>' : ''}</div>
+    ${CHAR_FIELDS.map(([k, l, h]) => h === 'select' ? `<label class="f">${l}</label><select class="in" data-cf="${k}"><option value="">Choose…</option>${ROLES.map(r => `<option ${c[k] === r ? 'selected' : ''}>${r}</option>`).join('')}</select>`
+      : `<label class="f">${l}<span>${esc(h)}</span></label>${k === 'age' ? `<input class="in" data-cf="${k}" value="${esc(c[k] || '')}">` : `<textarea class="in" data-cf="${k}">${esc(c[k] || '')}</textarea>`}`).join('')}`,
+    [['Remove from series', 'del', 'ghost'], ['Done', 'ok']]).then(r => {
+      const nn = cleanName($('#smN') ? c.name : c.name);
+      if (r === 'del') { const k = SH.cast.indexOf(c); SH.cast.splice(k, 1); saveShow(); renderShow(); toastUndo(`${nn || 'Cast member'} removed from the series`, () => { SH.cast.splice(k, 0, c); saveShow(); renderShow(); }); return; }
+      renderShow();
+    });
+  const d = $('#dlg'); hydrateImgs(d);
+  d.oninput = d.onchange = e => { const t = e.target; if (t.dataset.cf) { c[t.dataset.cf] = t.value; saveShow(); } };
+  $('#smN').onchange = e => { const nn = cleanName(e.target.value); if (!nn || nn === cleanName(c.name || '')) return; renameSeriesMember(c, nn); };
+  d.onclick = async e => {
+    const ph = e.target.closest('[data-ph]'); if (!ph) return;
+    if (ph.dataset.ph === 'del') { IMG.del(c.img); delete c.img; } else if (!(await pickPhoto(c))) return;
+    saveShow(); editSeriesMember(SH.cast.indexOf(c));
+  };
+}
+/* a rename follows the character into every episode's cast list and the season arcs */
+function renameSeriesMember(c, nn) {
+  const old = cleanName(c.name || ''); c.name = nn;
+  if (old) {
+    if (SH.arcs && SH.arcs[old]) { SH.arcs[nn] = SH.arcs[old]; delete SH.arcs[old]; }
+    if (SH.seasonArcs && SH.seasonArcs[old] != null) { SH.seasonArcs[nn] = SH.seasonArcs[old]; delete SH.seasonArcs[old]; }
+    SH.eps.forEach(e => { const p = epProject(e); if (p && p.epCast) { p.epCast = p.epCast.map(x => x === old ? nn : x); p.updated = Date.now(); } });
+    toast(`Renamed to ${nn}. Character names already typed in scripts stay as written.`);
+  }
+  saveShow();
+}
+
+/* older episodes kept their own copies of the series cast: fold those into the series and pick them for the episode */
+function migrateEpisodeCast(p) {
+  const s = seriesOf(p); if (!s || p.epCast) return;
+  const names = s.cast.filter(c => c.name).map(c => cleanName(c.name));
+  p.epCast = names.slice();
+  names.forEach(n => { const local = (p.chars || {})[n]; if (!local) return; const m = s.cast.find(c => cleanName(c.name) === n);
+    Object.entries(local).forEach(([k, v]) => { if (k === 'arc' && v && p.epId) { s.arcs = s.arcs || {}; (s.arcs[n] = s.arcs[n] || {}); if (!s.arcs[n][p.epId]) s.arcs[n][p.epId] = v; } else if (v && !m[k]) m[k] = v; });
+    delete p.chars[n]; });
+  s.updated = p.updated = Date.now(); save();
+}
+
+</script>
+<script>
 /* Writers Room — library, navigation, menus, start-up. */
 const TABS = { script: renderScript, outline: renderOutline, scenes: renderScenes, cast: renderCast, coach: renderCoach, more: renderMore, bible: renderBible, prod: renderProd };
 const VIEW_ID = { script: 'vScript', outline: 'vOutline', scenes: 'vScenes', cast: 'vCast', bible: 'vBible', coach: 'vCoach', prod: 'vProd', more: 'vMore' };
@@ -3450,6 +3596,7 @@ function setTab(tab) {
 function openProject(id) {
   flush(); P = DB.projects.find(p => p.id === id); if (!P) return renderLib();
   SH = null; DB.settings.show = null; UNDO.length = 0; REDO.length = 0;
+  migrateEpisodeCast(P);
   DB.settings.open = id; save();
   document.body.classList.remove('lib'); $('#back').hidden = false; setHeader();
   setTab(DB.settings.tab || 'script');

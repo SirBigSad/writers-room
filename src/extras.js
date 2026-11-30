@@ -60,9 +60,14 @@ function drawMap() {
   if (DB.settings.mapScenes) for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const sh = [...C[i].scenes].filter(s => C[j].scenes.has(s)).length; if (sh) { const [x1, y1] = pos[C[i].name], [x2, y2] = pos[C[j].name]; lines += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-opacity=".18" stroke-width="${Math.min(8, 1 + sh)}"/>`; } }
   (P.rels || []).forEach(r => { const A = pos[r.a], B = pos[r.b]; if (!A || !B) return; lines += `<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${relType(r.type)[2]}" stroke-width="3" stroke-linecap="round"/>`; });
   const small = W < 420;
-  const nodes = C.map(c => { const [x, y, r] = pos[c.name]; const lbl = small && c.name.length > 9 ? c.name.slice(0, 8) + '…' : c.name; const below = y >= cy;
-    return `<g data-node="${esc(c.name)}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${r}" fill="${colorFor(c.name)}" stroke="var(--bg)" stroke-width="3"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="#111">${esc(c.name[0])}</text><text x="${x}" y="${below ? y + r + 15 : y - r - 7}" text-anchor="middle" font-size="12" fill="currentColor">${esc(lbl)}</text></g>`; }).join('');
+  let missing = false;
+  const nodes = C.map((c, i) => { const [x, y, r] = pos[c.name]; const lbl = small && c.name.length > 9 ? c.name.slice(0, 8) + '…' : c.name; const below = y >= cy;
+    const img = profileOf(c.name).img, src = img && IMG.cache[img]; if (img && !src) missing = true;
+    const face = src && src.startsWith('data:image/') ? `<clipPath id="cp${i}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath><image href="${src}" x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#cp${i})"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="var(--bg)" stroke-width="3"/>`
+      : `<circle cx="${x}" cy="${y}" r="${r}" fill="${colorFor(c.name)}" stroke="var(--bg)" stroke-width="3"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="#111">${esc(c.name[0])}</text>`;
+    return `<g data-node="${esc(c.name)}" style="cursor:pointer">${face}<text x="${x}" y="${below ? y + r + 15 : y - r - 7}" text-anchor="middle" font-size="12" fill="currentColor">${esc(lbl)}</text></g>`; }).join('');
   svg.innerHTML = lines + nodes;
+  if (missing && !drawMap.loading) { drawMap.loading = true; Promise.all(C.map(c => profileOf(c.name).img).filter(Boolean).map(id => IMG.get(id))).then(() => { drawMap.loading = false; drawMap(); }); }
 }
 let mapObs = null;
 function bindMap() {
