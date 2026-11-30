@@ -12,7 +12,7 @@ function renderScript() {
   document.body.classList.toggle('multi', !!fmt().multi);
   document.body.style.setProperty('--fs', (DB.settings.fs || 17) + 'px');
   v.innerHTML = `<div class="sbar" id="sbar"></div><div class="page" id="page">${P.blocks.map(blockHTML).join('')}</div>
-  <div class="wrap" style="padding:0 14px"><p class="mute small">Enter = next element · Tab = change element · Backspace on an empty line removes it. On a phone, use the bar above the keyboard.</p></div>`;
+  <div class="wrap scrhelp" style="padding:0 14px"><p class="mute small">Enter = next element · Tab = change element · Backspace on an empty line removes it. On a phone, use the bar above the keyboard.</p></div>`;
   marks();
   if (pendingFocus) { const [id, pos] = pendingFocus; pendingFocus = null; focusBlock(id, pos); }
 }
