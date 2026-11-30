@@ -28,13 +28,16 @@ let marksT = null;
 function marksSoon() { clearTimeout(marksT); marksT = setTimeout(marks, 700); }
 function marks() {
   const page = $('#page'); if (!page) return;
-  const L = layout(); let sn = 0;
+  const L = layout(), nums = sceneNums(); let dual = false;
   for (const el of page.children) {
     const b = P.blocks.find(x => x.id === el.dataset.id); if (!b) continue;
+    if (b.rev) { el.dataset.rev = REV[(b.rev - 1) % REV.length][0]; el.style.setProperty('--rc', REV[(b.rev - 1) % REV.length][1]); } else if (el.dataset.rev) { delete el.dataset.rev; el.style.removeProperty('--rc'); }
+    if (b.t === 'c') dual = !!b.dual; else if (!/[pd]/.test(b.t)) dual = false;
+    el.classList.toggle('dualc', dual && /[cpd]/.test(b.t));
     const m = L.per[b.id] || {};
     el.classList.toggle('pbreak', !!m.brk);
     if (m.brk) el.dataset.pg = m.page + '.'; else delete el.dataset.pg;
-    if (b.t === 'h') { sn++; if (DB.settings.sceneNums) el.dataset.sn = sn; else delete el.dataset.sn; }
+    if (b.t === 'h') { if (DB.settings.sceneNums) el.dataset.sn = nums[b.id]; else delete el.dataset.sn; }
   }
   updateBar();
 }
@@ -94,7 +97,7 @@ const textOf = el => el.textContent.replace(/ /g, ' ');
 
 /* ---------- editing ---------- */
 function setType(b, t, el) {
-  if (b.t !== t) pushUndo(true);
+  if (b.t !== t) { pushUndo(true); markRev(b); }
   b.t = t; el = el || elOf(b.id);
   if (el) { el.className = `el t-${t}`; el.dataset.ph = PH[t]; el.setAttribute('autocapitalize', EL[t].caps ? 'characters' : 'sentences'); }
   if (t === 'p') { b.x = b.x.replace(/^\(|\)$/g, ''); if (el) { el.textContent = b.x; setCaret(el, b.x.length); } }
@@ -105,6 +108,7 @@ function syncBlock(el) {
   pushUndo();
   let x = textOf(el);
   if (x.includes('\n') && el.innerText !== undefined) x = x.replace(/\n+$/, '');
+  if (x !== b.x) { logWords(b.x, x); markRev(b); }
   b.x = x;
   // smart conversions while typing
   if (b.t === 'a' && isHeading(x) && /[\. ]$|\.\w/.test(x)) setType(b, 'h', el);
@@ -112,7 +116,7 @@ function syncBlock(el) {
   else if (b.t === 'a' && /^(CUT|SMASH CUT|MATCH CUT|DISSOLVE|FADE) TO:$/.test(x)) setType(b, 't', el);
   save(); marksSoon(); refreshSug();
 }
-function insertAfter(i, t, x = '') { const nb = { id: uid(), t, x }; P.blocks.splice(i + 1, 0, nb); return nb; }
+function insertAfter(i, t, x = '') { const nb = { id: uid(), t, x }; markRev(nb); P.blocks.splice(i + 1, 0, nb); return nb; }
 
 function doEnter(el) {
   pushUndo(true);
@@ -195,6 +199,7 @@ function bindEditor() {
     const btn = e.target.closest('button'); if (!btn) return;
     const el = curId && elOf(curId); if (!el) return;
     if (btn.dataset.el) { setType(blockOf(el), btn.dataset.el, el); el.focus(); }
+    else if (btn.dataset.dual) toggleDual(blockOf(el));
     else if (btn.dataset.sug != null) applySug(el, btn.dataset.sug, btn.dataset.mode);
     else if (btn.dataset.k === 'done') { el.blur(); document.body.classList.remove('typing'); }
     else if (btn.dataset.k === 'enter') doEnter(el);
@@ -232,7 +237,7 @@ function refreshSug() {
   } else if (b.t === 't') TRANSITIONS.forEach(t => out.push([t, t, 'replace']));
   else if (b.t === 'b') SECTION_LABELS.forEach(t => out.push([t, t, 'replace']));
   else if (b.t === 'p') ['beat', 'whispering', 'sarcastic', 'to himself', 'to herself', 'off his look', 'off her look', 're: the note'].forEach(t => out.push([t, t, 'replace']));
-  $('#kbSug').innerHTML = out.map(([l, v, m]) => `<button data-sug="${esc(v)}" data-mode="${m}">${esc(l)}</button>`).join('');
+  $('#kbSug').innerHTML = (b.t === 'c' ? `<button data-dual="1" style="color:${b.dual ? '#fff' : 'var(--ink)'};${b.dual ? 'background:var(--blue);' : ''}font-family:var(--sans)">⇄ Dual</button>` : '') + out.map(([l, v, m]) => `<button data-sug="${esc(v)}" data-mode="${m}">${esc(l)}</button>`).join('');
 }
 function applySug(el, v, mode) {
   pushUndo(true);

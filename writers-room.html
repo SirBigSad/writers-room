@@ -240,6 +240,44 @@ body.typing .fab,body.lib .fab{display:none}
   .stats{grid-template-columns:repeat(2,1fr)}
   .cards{grid-template-columns:minmax(0,1fr)}
 }
+/* ---------- build 4: shows, table read, production, extras ---------- */
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.syncdot{width:10px;height:10px;border-radius:50%;background:var(--green);flex:none}.syncdot.busy{background:var(--gold)}.syncdot.err{background:var(--red)}
+.libsec{display:flex;align-items:center;gap:8px;margin:22px 0 10px}.libsec h2{margin:0;flex:1}
+.proj.show .pg{background:#2a3b5c}.proj.show .pg::before{background:repeating-linear-gradient(90deg,#7fb2ff 0 8px,#0000 8px 11px);inset:22px 8px 30px}.proj.show .pg i{background:var(--blue)}
+.arcrow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:4px;scroll-snap-type:x mandatory}
+.arccell{scroll-snap-align:start;text-align:left;background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:10px;min-height:84px;display:flex;flex-direction:column;gap:4px}
+.arccell b{font-size:12px;color:var(--mute)}.arccell span{font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.arccell.on{border-style:solid;border-color:var(--blue)}
+.castrow{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}.castrow .btn{justify-self:start}
+.bdrow,.strip{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--c,#f4f1e8);color:#1d1d1f;border:0;border-radius:10px;padding:10px 12px;margin-bottom:6px;min-height:52px}
+.bdrow b,.strip b{display:block;font:700 13.5px/1.25 var(--mono);text-transform:uppercase}
+.bdrow small,.strip small{display:block;font-size:12.5px;color:#55534d}
+.bdrow .sn,.strip .sn{font:700 15px var(--mono);min-width:30px}
+.strip .grip{font-size:22px;color:#55534d;padding:6px 4px;touch-action:none;cursor:grab;user-select:none}
+.strip.dbreak b{display:inline}.strip.dbreak{background:#0d0e11;color:var(--ink);border:1px solid var(--line)}.strip.dbreak .grip{color:var(--mute)}
+.dfields{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.dfields .in{min-height:36px;padding:4px 8px;font-size:14px;width:auto;flex:1;min-width:120px}
+.dragging{opacity:.35}.drop-before{box-shadow:0 -3px 0 var(--red)}.drop-after{box-shadow:0 3px 0 var(--red)}
+.scard .grip{position:absolute;left:50%;top:-4px;transform:translateX(-50%);font-size:20px;color:#6a675f;padding:0 14px;touch-action:none;cursor:grab;user-select:none;line-height:1}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th,.tbl td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}.tbl th{color:var(--mute);font-weight:600;font-size:12.5px}.tbl .num{text-align:right;white-space:nowrap}
+.mapfig{min-height:360px;background:var(--panel);border:1px solid var(--line);border-radius:16px;position:relative}.mapfig svg{position:absolute;inset:0;width:100%;height:100%;color:var(--ink)}
+.goal{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:16px}
+.goal b{display:block}.goal small{display:block;color:var(--mute);font-size:13px}
+.ring.sm{width:60px;height:60px}.ring.sm b{width:46px;height:46px;font:600 15px var(--sans)}
+.week{display:flex;gap:4px;margin-top:6px}.wd{width:22px;height:22px;border-radius:6px;background:var(--panel2);display:grid;place-items:center;font-size:11px;color:var(--mute)}.wd.some{background:#5a3530;color:var(--ink)}.wd.hit{background:var(--green);color:#111}
+.nav.sprint{background:var(--red);border-color:var(--red);color:#fff;font-variant-numeric:tabular-nums}
+.el[data-rev]{background-image:linear-gradient(to left,var(--rc) 4px,#0000 4px)}
+.el.dualc{border-left:3px solid var(--blue);padding-left:8px}
+.el.dualc.t-c::after{content:" ⇄ dual";font:600 11px var(--sans);color:#3f6fb5;text-transform:none}
+.el.reading{background:#7fb2ff33;box-shadow:-6px 0 0 #7fb2ff33,6px 0 0 #7fb2ff33}
+#player{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--panel);border-top:1px solid var(--line);padding:10px 12px calc(10px + var(--safe-b));display:grid;gap:8px;box-shadow:0 -10px 30px #0008}
+body.reading nav.tabs,body.reading .fab{display:none}
+.plwho{display:flex;gap:10px;align-items:center}.plwho .av{width:38px;height:38px;font-size:16px}.plwho b{display:block}.plwho small{color:var(--mute);font-size:13px}
+.plbtns{display:flex;gap:8px;align-items:center}.plbtns button{background:var(--panel2);border:1px solid var(--line);border-radius:12px;min-height:46px;min-width:46px;padding:0 12px;display:grid;place-items:center}
+.plbtns .big{background:var(--red);border-color:var(--red);color:#fff;min-width:60px}
+.plbtns button:nth-child(4){margin-left:auto}
+.vrow{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ep .in{font-size:16px}
 @keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){#dlg{animation:none}.beat .hd .chev{transition:none}}
 </style>
@@ -249,6 +287,7 @@ body.typing .fab,body.lib .fab{display:none}
   <header class="top">
     <button class="ib" id="back" aria-label="All scripts" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="ttl" id="ttl"><b>Writers Room</b><small>Movies and shows, start to finish</small></div>
+    <span class="syncdot" id="syncDot" hidden title="Sync"></span>
     <button class="ib" id="findBtn" aria-label="Find" hidden><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
     <button class="ib" id="menuBtn" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
   </header>
@@ -268,10 +307,13 @@ body.typing .fab,body.lib .fab{display:none}
     <section class="view" id="vCast" hidden></section>
     <section class="view" id="vBible" hidden></section>
     <section class="view" id="vCoach" hidden></section>
+    <section class="view" id="vShow" hidden></section>
+    <section class="view" id="vProd" hidden></section>
   </main>
 </div>
 <div id="kb"><div class="rowx sug" id="kbSug"></div><div class="bot"><div class="rowx els" id="kbEls"></div><div class="fixed"><button data-k="undo" aria-label="Undo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button><button data-k="enter" class="go" aria-label="New line"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5v7a3 3 0 01-3 3H5"/><path d="M9 11l-4 4 4 4"/></svg></button><button data-k="done" aria-label="Done"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div></div></div>
 <button class="fab" id="fab" aria-label="Write" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
+<div id="player" hidden></div>
 <div id="scrim" hidden></div>
 <div id="dlg" role="dialog" aria-modal="true" hidden></div>
 <div id="toast" role="status"></div>
@@ -506,7 +548,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const U = s => String(s || '').toUpperCase();
 const KEY = 'writersroom_v1';
 
-let DB = { projects: [], settings: { view: 'comfort', sceneNums: true, open: null, tab: 'script' } };
+let DB = { projects: [], shows: [], tomb: {}, log: {}, settings: { view: 'comfort', sceneNums: true, open: null, tab: 'script' } };
 let P = null; // the open project
 
 function load() {
@@ -523,6 +565,7 @@ function flush() {
   if (P) P.updated = Date.now();
   try { localStorage.setItem(KEY, JSON.stringify(DB)); }
   catch (e) { toast('Could not save: storage is full. Save a backup and delete old drafts.'); }
+  if (typeof Sync !== 'undefined') Sync.schedule();
 }
 window.appSave = flush;
 window.addEventListener('pagehide', flush);
@@ -691,13 +734,16 @@ let marksT = null;
 function marksSoon() { clearTimeout(marksT); marksT = setTimeout(marks, 700); }
 function marks() {
   const page = $('#page'); if (!page) return;
-  const L = layout(); let sn = 0;
+  const L = layout(), nums = sceneNums(); let dual = false;
   for (const el of page.children) {
     const b = P.blocks.find(x => x.id === el.dataset.id); if (!b) continue;
+    if (b.rev) { el.dataset.rev = REV[(b.rev - 1) % REV.length][0]; el.style.setProperty('--rc', REV[(b.rev - 1) % REV.length][1]); } else if (el.dataset.rev) { delete el.dataset.rev; el.style.removeProperty('--rc'); }
+    if (b.t === 'c') dual = !!b.dual; else if (!/[pd]/.test(b.t)) dual = false;
+    el.classList.toggle('dualc', dual && /[cpd]/.test(b.t));
     const m = L.per[b.id] || {};
     el.classList.toggle('pbreak', !!m.brk);
     if (m.brk) el.dataset.pg = m.page + '.'; else delete el.dataset.pg;
-    if (b.t === 'h') { sn++; if (DB.settings.sceneNums) el.dataset.sn = sn; else delete el.dataset.sn; }
+    if (b.t === 'h') { if (DB.settings.sceneNums) el.dataset.sn = nums[b.id]; else delete el.dataset.sn; }
   }
   updateBar();
 }
@@ -757,7 +803,7 @@ const textOf = el => el.textContent.replace(/ /g, ' ');
 
 /* ---------- editing ---------- */
 function setType(b, t, el) {
-  if (b.t !== t) pushUndo(true);
+  if (b.t !== t) { pushUndo(true); markRev(b); }
   b.t = t; el = el || elOf(b.id);
   if (el) { el.className = `el t-${t}`; el.dataset.ph = PH[t]; el.setAttribute('autocapitalize', EL[t].caps ? 'characters' : 'sentences'); }
   if (t === 'p') { b.x = b.x.replace(/^\(|\)$/g, ''); if (el) { el.textContent = b.x; setCaret(el, b.x.length); } }
@@ -768,6 +814,7 @@ function syncBlock(el) {
   pushUndo();
   let x = textOf(el);
   if (x.includes('\n') && el.innerText !== undefined) x = x.replace(/\n+$/, '');
+  if (x !== b.x) { logWords(b.x, x); markRev(b); }
   b.x = x;
   // smart conversions while typing
   if (b.t === 'a' && isHeading(x) && /[\. ]$|\.\w/.test(x)) setType(b, 'h', el);
@@ -775,7 +822,7 @@ function syncBlock(el) {
   else if (b.t === 'a' && /^(CUT|SMASH CUT|MATCH CUT|DISSOLVE|FADE) TO:$/.test(x)) setType(b, 't', el);
   save(); marksSoon(); refreshSug();
 }
-function insertAfter(i, t, x = '') { const nb = { id: uid(), t, x }; P.blocks.splice(i + 1, 0, nb); return nb; }
+function insertAfter(i, t, x = '') { const nb = { id: uid(), t, x }; markRev(nb); P.blocks.splice(i + 1, 0, nb); return nb; }
 
 function doEnter(el) {
   pushUndo(true);
@@ -858,6 +905,7 @@ function bindEditor() {
     const btn = e.target.closest('button'); if (!btn) return;
     const el = curId && elOf(curId); if (!el) return;
     if (btn.dataset.el) { setType(blockOf(el), btn.dataset.el, el); el.focus(); }
+    else if (btn.dataset.dual) toggleDual(blockOf(el));
     else if (btn.dataset.sug != null) applySug(el, btn.dataset.sug, btn.dataset.mode);
     else if (btn.dataset.k === 'done') { el.blur(); document.body.classList.remove('typing'); }
     else if (btn.dataset.k === 'enter') doEnter(el);
@@ -895,7 +943,7 @@ function refreshSug() {
   } else if (b.t === 't') TRANSITIONS.forEach(t => out.push([t, t, 'replace']));
   else if (b.t === 'b') SECTION_LABELS.forEach(t => out.push([t, t, 'replace']));
   else if (b.t === 'p') ['beat', 'whispering', 'sarcastic', 'to himself', 'to herself', 'off his look', 'off her look', 're: the note'].forEach(t => out.push([t, t, 'replace']));
-  $('#kbSug').innerHTML = out.map(([l, v, m]) => `<button data-sug="${esc(v)}" data-mode="${m}">${esc(l)}</button>`).join('');
+  $('#kbSug').innerHTML = (b.t === 'c' ? `<button data-dual="1" style="color:${b.dual ? '#fff' : 'var(--ink)'};${b.dual ? 'background:var(--blue);' : ''}font-family:var(--sans)">⇄ Dual</button>` : '') + out.map(([l, v, m]) => `<button data-sug="${esc(v)}" data-mode="${m}">${esc(l)}</button>`).join('');
 }
 function applySug(el, v, mode) {
   pushUndo(true);
@@ -1019,20 +1067,20 @@ function chooseStructure() {
 /* ---------- Scenes ---------- */
 const CARD_COLORS = ['#7fb2ff', '#ff5d4d', '#6fd3a0', '#ffcf5c', '#c49bff', '#ff9ad5'];
 function renderScenes() {
-  const sc = scenes(), S = struct();
+  const sc = scenes(), S = struct(), nums = sceneNums();
   const q = (renderScenes.q || '').toUpperCase();
   let lastAct = null;
   const list = sc.filter(s => !q || s.heading.includes(q) || [...s.chars].some(c => c.includes(q)) || (s.meta.syn || '').toUpperCase().includes(q));
   $('#vScenes').innerHTML = `<div class="wrap">
-    <div class="row"><h1 class="grow" style="margin:0">Scenes</h1><button class="btn sm pri" id="addScene">+ Scene</button></div>
-    <p class="mute">Your script as index cards. Write a one-line summary, colour-code, link to a beat, and reorder whole scenes.</p>
+    <div class="row"><h1 class="grow" style="margin:0">Scenes</h1><button class="btn sm" id="goProd">Production</button><button class="btn sm pri" id="addScene">+ Scene</button></div>
+    <p class="mute">Your script as index cards. Drag a card by its ⠿ handle to move the whole scene. Write a summary, colour-code it, link it to a beat.</p>
     <input class="in" id="scq" placeholder="Search scenes, characters, summaries" value="${esc(renderScenes.q || '')}" style="margin-bottom:12px">
     ${sc.length ? '' : '<div class="empty">No scenes yet. Add a scene heading in the Script tab, or tap + Scene.</div>'}
     <div class="cards">${list.map(s => {
       const hd = s.act && s.act !== lastAct ? `<div class="secthd">${esc(s.act)}</div>` : ''; lastAct = s.act;
       const who = [...new Set([...s.chars, ...s.mentions])];
-      return hd + `<div class="scard" style="--c:${s.meta.color || '#cfc9bc'}" data-sid="${s.id}">
-        <span class="num">${s.n}</span><div class="sh">${esc(s.heading)}</div>
+      return hd + `<div class="scard" style="--c:${s.meta.color || '#cfc9bc'}" data-sid="${s.id}" data-n="${s.n - 1}">
+        ${q ? '' : '<span class="grip" aria-label="Drag to move">⠿</span>'}<span class="num">${esc(nums[s.id])}</span><div class="sh">${esc(s.heading)}</div>
         <div class="meta">p.${s.page} · ${fmtPages(s.len)} pg${s.meta.beat && S.beats.find(b => b[0] === s.meta.beat) ? ' · ' + esc(S.beats.find(b => b[0] === s.meta.beat)[1]) : ''}</div>
         ${who.length ? `<div class="chips">${who.slice(0, 6).map(n => `<span>${esc(n)}</span>`).join('')}</div>` : ''}
         <textarea data-syn="${s.id}" placeholder="What happens? What changes?">${esc(s.meta.syn || '')}</textarea>
@@ -1051,6 +1099,8 @@ function renderScenes() {
     else if (t.dataset.mv) moveScene(t.dataset.mv, +t.dataset.d);
     else if (t.dataset.col) pickColor(t.dataset.col);
   };
+  $('#goProd').onclick = () => setTab('prod');
+  if (!q) makeSortable($('#vScenes .cards'), '.scard', '.grip', (from, to) => { moveSceneTo(from, to); renderScenes(); toast('Scene moved'); });
   $('#addScene').onclick = () => { const b = { id: uid(), t: 'h', x: '' }; P.blocks.push(b, { id: uid(), t: 'a', x: '' }); save(); pendingFocus = [b.id, 0]; setTab('script'); };
 }
 const meta = id => P.sceneMeta[id] = P.sceneMeta[id] || {};
@@ -1070,16 +1120,22 @@ function moveScene(id, d) {
 
 /* ---------- Cast ---------- */
 function renderCast() {
+  if (renderCast.seg === 'map') {
+    $('#vCast').innerHTML = `<div class="wrap"><h1>Cast</h1><div class="segs"><button data-cseg="list">List</button><button data-cseg="map" class="on">Relationship map</button></div>${castMapHTML()}</div>`;
+    $('#vCast').onclick = e => { const s = e.target.closest('[data-cseg]'); if (s) { renderCast.seg = s.dataset.cseg; renderCast(); } };
+    bindMap(); return;
+  }
   const C = cast(), list = Object.values(C).sort((a, z) => z.words - a.words || a.name.localeCompare(z.name));
   const max = Math.max(1, ...list.map(c => c.words)), sc = scenes();
   $('#vCast').innerHTML = `<div class="wrap">
     <div class="row"><h1 class="grow" style="margin:0">Cast</h1><button class="btn sm pri" id="addChar">+ Character</button></div>
+    <div class="segs" style="margin-top:12px"><button data-cseg="list" class="on">List</button><button data-cseg="map">Relationship map</button></div>
     <p class="mute">Everyone who speaks shows up here automatically. Give the main ones a profile: what they want, what they need, and how they talk.</p>
     ${list.length ? '' : '<div class="empty">No characters yet. Type a character name in the script, or add one here.</div>'}
     <div class="cast">${list.map(c => { const pr = P.chars[c.name] || {}; return `<button class="who" data-ch="${esc(c.name)}">
       <span class="av" style="background:${colorFor(c.name)}">${esc(c.name[0] || '?')}</span>
       <span class="grow"><b>${esc(c.name)}</b><span class="small mute">${esc(pr.role || 'No role yet')} · ${c.speeches} speeches · ${c.scenes.size}/${sc.length} scenes</span><span class="bar"><i style="width:${c.words / max * 100}%"></i></span></span></button>`; }).join('')}</div></div>`;
-  $('#vCast').onclick = e => { const b = e.target.closest('[data-ch]'); if (b) editChar(b.dataset.ch); };
+  $('#vCast').onclick = e => { const s = e.target.closest('[data-cseg]'); if (s) { renderCast.seg = s.dataset.cseg; renderCast(); return; } const b = e.target.closest('[data-ch]'); if (b) editChar(b.dataset.ch); };
   $('#addChar').onclick = () => dialog(`<h3>New character</h3><label class="f">Name</label><input class="in" id="nc" autocapitalize="characters">`, [['Cancel', null, 'ghost'], ['Add', d => cleanName($('#nc', d).value)]]).then(n => { if (!n) return; P.chars[n] = P.chars[n] || {}; save(); editChar(n); });
 }
 const CHAR_FIELDS = [
@@ -1152,7 +1208,9 @@ function bibleFields() {
 }
 function renderBible() {
   const B = P.bible, tp = P.titlePage;
+  const show = P.showId && (DB.shows || []).find(s => s.id === P.showId);
   $('#vBible').innerHTML = `<div class="wrap"><h1>Story bible</h1><p class="mute">Everything about the story that isn't the script. Saved as you type.</p>
+  ${show ? `<button class="cont" id="toShow"><small>PART OF A SHOW</small><b>${esc(show.title)}</b><span class="small mute">Episode ${show.eps.findIndex(e => e.id === P.epId) + 1} · open the season planner</span></button>` : ''}
   <div class="card"><h3>Title page</h3>
     <label class="f">Title</label><input class="in" data-tp="title" value="${esc(P.title)}">
     ${fmt().kind === 'tv' ? `<label class="f">Episode title</label><input class="in" data-tp="episode" value="${esc(tp.episode || '')}">` : ''}
@@ -1164,6 +1222,7 @@ function renderBible() {
   </div>
   ${bibleFields().map(([h, fs]) => `<div class="card"><h3>${h}</h3>${fs.map(([k, l, ph]) => `<label class="f">${l}</label><textarea class="in" data-bb="${k}" placeholder="${esc(ph)}">${esc(B[k] || '')}</textarea>`).join('')}</div>`).join('')}
   </div>`;
+  if ($('#toShow')) $('#toShow').onclick = () => openShow(P.showId);
   $('#vBible').oninput = e => {
     const t = e.target;
     if (t.dataset.bb) { P.bible[t.dataset.bb] = t.value; save(); }
@@ -1347,6 +1406,7 @@ function parseFountain(text) {
     if (prevBlank && isHeading(line)) { push('h', line.replace(/\s+#[^#]+#$/, '')); continue; }
     if (prevBlank && /^[A-Z0-9 .\-']+TO:$/.test(line) && !nextLine) { push('t', line); continue; }
     if (/^!/.test(line)) { push('a', line.slice(1)); continue; }
+    if (/^@/.test(line) && /\^$/.test(line) || (prevBlank && /\^$/.test(line) && line.replace(/\s*\^$/, '') === line.replace(/\s*\^$/, '').toUpperCase())) { push('c', line.replace(/^@/, '').replace(/\s*\^$/, '')); out[out.length - 1].dual = true; inDialog = true; continue; }
     if (/^@/.test(line) || (prevBlank && nextLine && line === line.toUpperCase() && /[A-Z]/.test(line) && !/^[^A-Z]*$/.test(line) && line.length < 45 && !/[.!?:]$/.test(line.replace(/\(.*\)/, '').trim()))) {
       push('c', line.replace(/^@/, '').replace(/\s*\^$/, '')); inDialog = true; continue;
     }
@@ -1371,7 +1431,7 @@ function toFountain(p = P) {
     if (!tight) o.push('');
     if (b.t === 'h') o.push(isHeading(x) ? U(x) : '.' + U(x));
     else if (b.t === 'a') o.push(x && x === U(x) && /[A-Z]/.test(x) ? '!' + x : x);
-    else if (b.t === 'c') o.push(/[a-z]/.test(x) || !/[A-Z]/.test(x) ? '@' + U(x) : U(x));
+    else if (b.t === 'c') o.push((/[a-z]/.test(x) || !/[A-Z]/.test(x) ? '@' + U(x) : U(x)) + (b.dual ? ' ^' : ''));
     else if (b.t === 'p') o.push('(' + x.replace(/^\(|\)$/g, '') + ')');
     else if (b.t === 'd') o.push(x);
     else if (b.t === 't') o.push(/TO:$/.test(U(x)) ? U(x) : '> ' + U(x));
@@ -1385,14 +1445,14 @@ function toFountain(p = P) {
 
 /* ---------- print-ready pages ---------- */
 function toPrintHTML(p = P) {
-  const L = layout(p), tp = p.titlePage || {}, multi = !!FORMATS[p.format].multi; let sn = 0;
+  const L = layout(p), tp = p.titlePage || {}, multi = !!FORMATS[p.format].multi, nums = sceneNums(p);
   const pages = [[]];
   p.blocks.forEach(b => { if (b.t === 'n') return; const m = L.per[b.id]; if (m && m.brk) pages.push([]); pages[pages.length - 1].push(b); });
   const cls = { h: 'h', a: 'a', c: 'c', p: 'p', d: 'd', t: 't', s: 's', b: 'b' };
   const body = pages.map((pg, k) => `<section class="pg">${k ? `<div class="num">${k + 1}.</div>` : ''}${pg.map((b, j) => {
     let x = esc(EL[b.t].caps ? U(b.x) : b.x).replace(/\n/g, '<br>');
     if (b.t === 'p') x = '(' + x.replace(/^\(|\)$/g, '') + ')';
-    if (b.t === 'h' && DB.settings.sceneNums) { sn++; return `<p class="h${j ? '' : ' first'}"><span class="sn l">${sn}</span>${x}<span class="sn r">${sn}</span></p>`; }
+    if (b.t === 'h' && DB.settings.sceneNums) { const sn = esc(nums[b.id]); return `<p class="h${j ? '' : ' first'}"><span class="sn l">${sn}</span>${x}<span class="sn r">${sn}</span></p>`; }
     return `<p class="${cls[b.t]}${j ? '' : ' first'}">${x || '&nbsp;'}</p>`;
   }).join('')}</section>`).join('');
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(p.title)}</title><style>
@@ -1439,6 +1499,8 @@ const safeName = s => (s || 'script').replace(/[^\w\- ]+/g, '').trim().replace(/
 
 function exportMenu() {
   openMenu([
+    ['PDF', exportPDF, 'Industry-format pages, ready to send or print'],
+    ['Final Draft (.fdx)', () => saveFile(safeName(P.title) + '.fdx', 'application/xml', toFDX()), 'Opens directly in Final Draft'],
     ['Print-ready pages (.html)', () => saveFile(safeName(P.title) + '.html', 'text/html', toPrintHTML()), 'Open it in Chrome and choose Print → Save as PDF for an industry-format PDF'],
     ['Fountain (.fountain)', () => saveFile(safeName(P.title) + '.fountain', 'text/plain', toFountain()), 'Opens in Final Draft, Highland, WriterDuet, Fade In and more'],
     ['Plain text (.txt)', () => saveFile(safeName(P.title) + '.txt', 'text/plain', toPlain())],
@@ -1497,9 +1559,888 @@ async function restoreBackup() {
 
 </script>
 <script>
+/* Writers Room — real PDF export in industry format (Courier 12, 1.5" left margin, 54 lines a page,
+   (MORE) / (CONT'D) when dialogue breaks across pages, scene numbers both sides, revision stars, dual dialogue),
+   and Final Draft .fdx export. No libraries: the PDF uses the built-in Courier fonts every PDF reader has. */
+const PDFK = { W: 612, H: 792, LH: 12, CW: 7.2, LINES: 54, IN: 72 };
+const ELX = { h: [1.5, 57], a: [1.5, 60], c: [3.7, 33], p: [3.1, 24], d: [2.5, 35], t: [5.5, 20], s: [1.5, 60], b: [1.5, 60] };
+function wrapText(text, w) {
+  const out = [];
+  for (const para of String(text || '').split('\n')) {
+    if (!para.trim()) { out.push(''); continue; }
+    let line = '';
+    for (const word of para.split(/\s+/).filter(Boolean)) {
+      let wd = word;
+      while (wd.length > w) { if (line) { out.push(line); line = ''; } out.push(wd.slice(0, w)); wd = wd.slice(w); }
+      if (!line) line = wd; else if (line.length + 1 + wd.length <= w) line += ' ' + wd; else { out.push(line); line = wd; }
+    }
+    if (line) out.push(line);
+  }
+  return out.length ? out : [''];
+}
+/* Turn blocks into units: speeches (cue + parentheticals + dialogue), dual pairs, or single blocks */
+function scriptUnits(p = P) {
+  const units = []; let cur = null;
+  p.blocks.forEach(b => {
+    if (b.t === 'n') return;
+    if (b.t === 'c') { cur = { kind: 'speech', cue: b, parts: [] }; units.push(cur); return; }
+    if ((b.t === 'p' || b.t === 'd') && cur) { cur.parts.push(b); return; }
+    cur = null; units.push({ kind: 'block', b });
+  });
+  const out = [];
+  units.forEach(u => {
+    const prev = out[out.length - 1];
+    if (u.kind === 'speech' && u.cue.dual && prev && prev.kind === 'speech') { out[out.length - 1] = { kind: 'dual', L: prev, R: u }; return; }
+    out.push(u);
+  });
+  return out;
+}
+const isRev = b => !!(b && b.rev);
+/* rows: each row is a list of segments {x (inches), s, bold, ul}; plus a star flag for revised lines */
+function speechRows(u, x0, widths) {
+  const rows = [], [cx, cw, px, pw, dx, dw] = widths;
+  rows.push({ segs: [{ x: x0 + cx, s: U(u.cue.x) }], star: isRev(u.cue), cue: true });
+  u.parts.forEach(b => {
+    if (b.t === 'p') { const ls = wrapText('(' + b.x.replace(/^\(|\)$/g, '') + ')', pw); ls.forEach((l, i) => rows.push({ segs: [{ x: x0 + px + (i ? .1 : 0), s: l }], star: isRev(b) })); }
+    else wrapText(b.x, dw).forEach(l => rows.push({ segs: [{ x: x0 + dx, s: l }], star: isRev(b), dlg: true }));
+  });
+  return rows;
+}
+function buildPDF(p = P) {
+  const tv = FORMATS[p.format].kind === 'tv', multi = !!FORMATS[p.format].multi, nums = sceneNums(p);
+  const pages = [[]]; let line = 0;
+  const page = () => pages[pages.length - 1];
+  const newPage = () => { if (line === 0 && page().length === 0) return; pages.push([]); line = 0; };
+  const put = (row, gap = 0) => { if (line > 0) line += gap; page().push(Object.assign({ line }, row)); line++; };
+  const left = () => PDFK.LINES - line;
+  const gapFor = t => line === 0 ? 0 : ({ h: 2, a: 1, c: 1, t: 1, s: 1, b: 2, dual: 1 })[t] || 1;
+  const units = scriptUnits(p);
+  units.forEach((u, ui) => {
+    if (u.kind === 'block') {
+      const b = u.b, t = b.t;
+      if (t === 'b' && tv && !/^END OF/i.test(b.x) && line > 0) newPage();
+      let rows;
+      if (t === 't') rows = wrapText(U(b.x), 20).map(l => ({ segs: [{ x: 7.5 - l.length * .1, s: l }], star: isRev(b) }));
+      else if (t === 'b') rows = wrapText(U(b.x), 60).map(l => ({ segs: [{ x: 1.5 + (60 - l.length) * .05, s: l, bold: true, ul: true }], star: isRev(b) }));
+      else if (t === 'h') rows = wrapText(U(b.x), 57).map((l, i) => ({ segs: [{ x: 1.5, s: l, bold: true }], star: isRev(b), sn: i ? null : nums[b.id] }));
+      else rows = wrapText(EL[t].caps || (multi && t === 'a') ? U(b.x) : b.x, ELX[t][1]).map(l => ({ segs: [{ x: ELX[t][0], s: l }], star: isRev(b) }));
+      const gap = gapFor(t);
+      const need = t === 'h' ? rows.length + 3 : t === 'a' ? Math.min(rows.length, 2) : rows.length;
+      if (gap + need > left()) newPage();
+      rows.forEach((r, i) => { if (left() <= 0) newPage(); put(r, i ? 0 : gapFor(t)); });
+      return;
+    }
+    if (u.kind === 'dual') {
+      const w = [.9, 20, .5, 22, 0, 28];
+      const L = speechRows(u.L, 1.5, w), R = speechRows(u.R, 4.6, w), n = Math.max(L.length, R.length);
+      if (gapFor('dual') + n > left()) newPage();
+      for (let i = 0; i < n; i++) put({ segs: [...(L[i] ? L[i].segs : []), ...(R[i] ? R[i].segs : [])], star: (L[i] || {}).star || (R[i] || {}).star }, i ? 0 : gapFor('dual'));
+      return;
+    }
+    // a speech, which may break across pages with (MORE) and (CONT'D)
+    const rows = speechRows(u, 0, [3.7, 33, 3.1, 24, 2.5, 35]);
+    if (multi) { const dbl = []; rows.forEach(r => { dbl.push(r); if (r.dlg) dbl.push({ segs: [], blank: true }); }); if (dbl.length && dbl[dbl.length - 1].blank) dbl.pop(); rows.splice(0, rows.length, ...dbl); }
+    let gap = gapFor('c');
+    if (gap + Math.min(rows.length, 3) > left()) { newPage(); gap = 0; }
+    let i = 0;
+    while (i < rows.length) {
+      const room = left() - (i === 0 ? gap : 0), rest = rows.length - i;
+      if (rest <= room) { rows.slice(i).forEach((r, k) => put(r, i === 0 && k === 0 ? gap : 0)); break; }
+      // break: keep at least 2 lines here and 2 on the next page, leave room for (MORE)
+      let take = Math.min(room - 1, rest - 2);
+      if (take < 2 + (i === 0 ? 1 : 0)) { newPage(); gap = 0; if (i > 0) put({ segs: [{ x: 3.7, s: U(cleanName(u.cue.x)) + " (CONT'D)" }] }); continue; }
+      rows.slice(i, i + take).forEach((r, k) => put(r, i === 0 && k === 0 ? gap : 0));
+      put({ segs: [{ x: 3.7, s: '(MORE)' }] });
+      i += take; newPage(); gap = 0;
+      put({ segs: [{ x: 3.7, s: U(cleanName(u.cue.x)) + " (CONT'D)" }] });
+    }
+  });
+  if (!pages[pages.length - 1].length) pages.pop();
+  return pdfDocument(p, pages);
+}
+function pdfStr(s) {
+  const map = { '‘': '\\221', '’': '\\222', '“': '\\223', '”': '\\224', '–': '\\226', '—': '\\227', '…': '\\205', '•': '\\225', '€': '\\200', '™': '\\231' };
+  let o = '';
+  for (const ch of String(s)) {
+    const c = ch.codePointAt(0);
+    if (ch === '\\' || ch === '(' || ch === ')') o += '\\' + ch;
+    else if (c >= 32 && c < 127) o += ch;
+    else if (map[ch]) o += map[ch];
+    else if (c >= 160 && c <= 255) o += '\\' + c.toString(8);
+    else o += '?';
+  }
+  return o;
+}
+function pdfDocument(p, pages) {
+  const { W, H, LH, IN } = PDFK, tp = p.titlePage || {}, R = p.rev;
+  const txt = (x, y, s, bold) => `BT /${bold ? 'F2' : 'F1'} 12 Tf 1 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)} Tm (${pdfStr(s)}) Tj ET\n`;
+  const center = (y, s, bold) => txt((W - s.length * PDFK.CW) / 2, y, s, bold);
+  const streams = [];
+  // title page
+  let t = '';
+  const title = U(p.title || 'Untitled');
+  t += center(H - 3.6 * IN, title, true);
+  t += `0.6 w ${((W - title.length * PDFK.CW) / 2).toFixed(2)} ${(H - 3.6 * IN - 2).toFixed(2)} m ${((W + title.length * PDFK.CW) / 2).toFixed(2)} ${(H - 3.6 * IN - 2).toFixed(2)} l S\n`;
+  let y = H - 3.6 * IN - 2 * LH;
+  if (tp.episode) { t += center(y, '"' + tp.episode + '"'); y -= 2 * LH; }
+  y -= LH; t += center(y, 'Written by'); y -= 2 * LH; t += center(y, tp.writtenBy || '');
+  if (tp.basedOn) { y -= 3 * LH; t += center(y, 'Based on ' + tp.basedOn); }
+  const contact = (tp.contact || '').split('\n').filter(Boolean);
+  contact.forEach((l, i) => { t += txt(1.5 * IN, 1 * IN + (contact.length - 1 - i) * LH, l); });
+  if (tp.draft) t += txt(W - 1 * IN - tp.draft.length * PDFK.CW, 1 * IN, tp.draft);
+  streams.push(t);
+  const revLabel = R && pages.some(pg => pg.some(r => r.star)) ? `${REV[R.level][0]} Rev. ${R.date || ''}`.trim() : '';
+  pages.forEach((pg, k) => {
+    let s = '';
+    if (k > 0) { const n = (k + 1) + '.'; s += txt(7.5 * IN - n.length * PDFK.CW, H - 0.5 * IN - 9, n); }
+    if (revLabel && pg.some(r => r.star)) s += txt(4.2 * IN, H - 0.5 * IN - 9, revLabel);
+    pg.forEach(r => {
+      const yy = H - IN - r.line * LH - 9;
+      r.segs.forEach(g => { s += txt(g.x * IN, yy, g.s, g.bold); if (g.ul) s += `0.6 w ${(g.x * IN).toFixed(2)} ${(yy - 2).toFixed(2)} m ${(g.x * IN + g.s.length * PDFK.CW).toFixed(2)} ${(yy - 2).toFixed(2)} l S\n`; });
+      if (r.sn && DB.settings.sceneNums) { s += txt(1.5 * IN - (r.sn.length + 3) * PDFK.CW, yy, r.sn, true); s += txt(7.55 * IN, yy, r.sn, true); }
+      if (r.star) s += txt(7.9 * IN, yy, '*');
+    });
+    streams.push(s);
+  });
+  // assemble
+  const objs = [];
+  const add = s => { objs.push(s); return objs.length; };
+  const catalog = add(''), pagesObj = add(''), f1 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>'), f2 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>');
+  const kids = streams.map(st => { const c = add(`<< /Length ${st.length} >>\nstream\n${st}endstream`); return add(`<< /Type /Page /Parent ${pagesObj} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${c} 0 R >>`); });
+  objs[catalog - 1] = `<< /Type /Catalog /Pages ${pagesObj} 0 R >>`;
+  objs[pagesObj - 1] = `<< /Type /Pages /Kids [${kids.map(k => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`;
+  const info = add(`<< /Title (${pdfStr(p.title || 'Untitled')}) /Author (${pdfStr(tp.writtenBy || '')}) /Creator (Writers Room) >>`);
+  let out = '%PDF-1.4\n%\xe2\xe3\xcf\xd3\n'; const offs = [];
+  objs.forEach((o, i) => { offs.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+  const xref = out.length;
+  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offs.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('');
+  out += `trailer\n<< /Size ${objs.length + 1} /Root ${catalog} 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return { data: out, pages: pages.length };
+}
+async function saveBinary(name, mime, bin) {
+  if (window.Android && Android.saveBase64) { Android.saveBase64(name, mime, btoa(bin)); return; }
+  const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i) & 255;
+  const blob = new Blob([bytes], { type: mime });
+  try { if (window.claude && claude.use) { const dl = await claude.use('downloads'); if (dl) { await dl.save({ filename: name, data: blob }); toast('Saved ' + name); return; } } } catch (e) { }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast('Saved ' + name);
+}
+function exportPDF() { flush(); const r = buildPDF(); saveBinary(safeName(P.title) + '.pdf', 'application/pdf', r.data); }
+
+/* ---------- Final Draft (.fdx) ---------- */
+function toFDX(p = P) {
+  const x = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const type = { h: 'Scene Heading', a: 'Action', c: 'Character', p: 'Parenthetical', d: 'Dialogue', t: 'Transition', s: 'Shot' };
+  const nums = sceneNums(p);
+  const para = b => {
+    if (b.t === 'b') return `<Paragraph Type="${/^END OF/i.test(b.x) ? 'End of Act' : 'New Act'}"><Text>${x(U(b.x))}</Text></Paragraph>`;
+    const txt = b.t === 'p' ? '(' + b.x.replace(/^\(|\)$/g, '') + ')' : EL[b.t].caps ? U(b.x) : b.x;
+    return `<Paragraph Type="${type[b.t]}"${b.t === 'h' ? ` Number="${x(nums[b.id])}"` : ''}><Text>${x(txt)}</Text></Paragraph>`;
+  };
+  const body = scriptUnits(p).map(u => u.kind === 'block' ? para(u.b) : u.kind === 'speech' ? [u.cue, ...u.parts].map(para).join('\n') :
+    `<Paragraph><DualDialogue>${[u.L.cue, ...u.L.parts, u.R.cue, ...u.R.parts].map(para).join('')}</DualDialogue></Paragraph>`).join('\n');
+  const tp = p.titlePage || {}, c = l => `<Paragraph Alignment="Center" Type="Action"><Text>${x(l)}</Text></Paragraph>`;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<FinalDraft DocumentType="Script" Template="No" Version="5">
+<Content>
+${body}
+</Content>
+<TitlePage><Content>
+${['', '', '', '', '', '', '', ''].map(c).join('')}${c(U(p.title))}${tp.episode ? c('"' + tp.episode + '"') : ''}${c('')}${c('Written by')}${c('')}${c(tp.writtenBy || '')}
+${(tp.contact || '').split('\n').map(l => `<Paragraph Type="Action"><Text>${x(l)}</Text></Paragraph>`).join('')}
+</Content></TitlePage>
+</FinalDraft>
+`;
+}
+
+</script>
+<script>
+/* Writers Room — revisions and production: revision colours with starred changes, locked scene numbers,
+   scene breakdowns, a stripboard shooting schedule, call sheets and reports. */
+const REV = [['Blue', '#7fb2ff'], ['Pink', '#ff9ad5'], ['Yellow', '#ffcf5c'], ['Green', '#6fd3a0'], ['Goldenrod', '#e0a526'], ['Buff', '#e8d3a8'], ['Salmon', '#ff9e80'], ['Cherry', '#e0465a']];
+const revInfo = () => P.rev || (P.rev = { on: false, level: 0, date: '', locked: false });
+function markRev(b) { const R = P.rev; if (R && R.on) b.rev = R.level + 1; }
+
+/* scene numbers: plain 1, 2, 3, or once locked, new scenes become 12A, 12B... */
+function sceneNums(p = P) {
+  const out = {}; let n = 0, prev = null;
+  const locked = p.rev && p.rev.locked;
+  p.blocks.forEach(b => {
+    if (b.t !== 'h') return;
+    if (!locked) { out[b.id] = String(++n); return; }
+    let lab = b.sn;
+    if (!lab) { if (!prev) lab = 'A1'; else { const m = prev.match(/^(.*?)([A-Z]?)$/); lab = m[2] ? m[1] + String.fromCharCode(m[2].charCodeAt(0) + 1) : prev + 'A'; } }
+    out[b.id] = lab; prev = lab;
+  });
+  return out;
+}
+function revisionDlg() {
+  const R = revInfo(), changed = P.blocks.filter(b => b.rev).length;
+  dialog(`<h3>Revisions</h3><p class="mute small">Production drafts mark every changed line with a * and use a new page colour for each round of changes: Blue, Pink, Yellow, Green...</p>
+    <label class="chip"><input type="checkbox" id="rvOn" ${R.on ? 'checked' : ''}> Revision mode: mark my changes</label>
+    <label class="f">Current revision colour</label><div class="row" id="rvCol">${REV.map(([n, c], i) => `<button class="chip ${R.level === i ? 'on' : ''}" data-rl="${i}" style="border-color:${c}"><span style="color:${c}">●</span> ${n}</button>`).join('')}</div>
+    <label class="f">Revision date</label><input class="in" id="rvDate" value="${esc(R.date || new Date().toLocaleDateString())}">
+    <label class="chip" style="margin-top:12px"><input type="checkbox" id="rvLock" ${R.locked ? 'checked' : ''}> Lock scene numbers (new scenes become 12A, 12B)</label>
+    <p class="small mute" style="margin-top:12px">${changed} line${changed === 1 ? '' : 's'} marked as changed.</p>`,
+    [['Clear all marks', 'clear', 'ghost'], ['Done', 'ok']]).then(r => {
+      if (r === 'clear') confirmDlg('Remove every revision mark? Do this when you start a fresh draft.', 'Clear').then(y => { if (y) { P.blocks.forEach(b => delete b.rev); save(); if (DB.settings.tab === 'script') renderScript(); } });
+      else if (DB.settings.tab === 'script') renderScript();
+    });
+  const d = $('#dlg');
+  d.onchange = d.oninput = e => {
+    const t = e.target;
+    if (t.id === 'rvOn') { R.on = t.checked; toast(R.on ? `Marking changes in ${REV[R.level][0]}` : 'Revision mode off'); }
+    else if (t.id === 'rvDate') R.date = t.value;
+    else if (t.id === 'rvLock') { R.locked = t.checked; if (R.locked) { const nums = sceneNums(Object.assign({}, P, { rev: { locked: false } })); P.blocks.forEach(b => { if (b.t === 'h') b.sn = nums[b.id]; }); } else P.blocks.forEach(b => delete b.sn); }
+    save();
+  };
+  d.onclick = e => { const b = e.target.closest('[data-rl]'); if (!b) return; R.level = +b.dataset.rl; save(); $$('#rvCol .chip').forEach(x => x.classList.toggle('on', x === b)); };
+}
+
+/* ---------- production view ---------- */
+const BD_LIVE = [['extras', 'Extras / background'], ['props', 'Props'], ['wardrobe', 'Wardrobe'], ['makeup', 'Makeup & hair'], ['vehicles', 'Vehicles'], ['animals', 'Animals'], ['stunts', 'Stunts'], ['sfx', 'Special effects'], ['vfx', 'Visual effects'], ['sound', 'Sound & music'], ['dressing', 'Set dressing'], ['notes', 'Notes']];
+const BD_ANIM = [['models', 'Character designs needed'], ['bg', 'Backgrounds'], ['props', 'Props'], ['fx', 'Effects (FX)'], ['sound', 'Music & sound'], ['voice', 'Voice notes'], ['notes', 'Notes']];
+const bdCats = () => P.format === 'anim' ? BD_ANIM : BD_LIVE;
+function parseHeading(h) {
+  const ie = /^INT\.?\/EXT|^I\/E/.test(h) ? 'I/E' : /^EXT/.test(h) ? 'EXT' : 'INT';
+  const set = h.replace(/^(INT\.\/EXT\.|INT\.|EXT\.|EST\.|I\/E\.?)\s*/, '').replace(/ - .*$/, '').trim() || '(no location)';
+  const tm = (h.match(/ - (.*)$/) || [, ''])[1];
+  const dn = /NIGHT|EVENING|DUSK/.test(tm) ? 'NIGHT' : /DAWN|MORNING/.test(tm) ? 'MORNING' : 'DAY';
+  return { ie, set, dn, tm };
+}
+const stripColor = (ie, dn) => dn === 'NIGHT' ? (ie === 'EXT' ? '#9fe0b8' : '#9cc3ff') : (ie === 'EXT' ? '#ffe28a' : '#f4f1e8');
+function castIds() { const ids = {}; Object.values(cast()).sort((a, z) => z.words - a.words).forEach((c, i) => ids[c.name] = i + 1); return ids; }
+/* strips: scenes in shooting order with "end of day" breaks; anything after the last break is unscheduled */
+function strips() {
+  const sc = scenes(), have = new Set(sc.map(s => s.id));
+  let st = (P.strips || []).filter(x => x.k === 'd' || have.has(x.id));
+  const inList = new Set(st.filter(x => x.k === 's').map(x => x.id));
+  sc.forEach(s => { if (!inList.has(s.id)) st.push({ k: 's', id: s.id }); });
+  P.strips = st; return st;
+}
+function renderProd() {
+  const seg = renderProd.seg || 'bd';
+  const v = $('#vProd');
+  v.innerHTML = `<div class="wrap"><div class="row"><h1 class="grow" style="margin:0">Production</h1><button class="btn sm" id="prRev">Revisions${P.rev && P.rev.on ? ' · ' + REV[P.rev.level][0] : ''}</button></div>
+    <p class="mute">Break the script down, schedule it, and print the paperwork.</p>
+    <div class="segs">${[['bd', 'Breakdown'], ['sched', 'Schedule'], ['rep', 'Reports']].map(([k, l]) => `<button data-pseg="${k}" class="${seg === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    ${({ bd: prodBreakdown, sched: prodSchedule, rep: prodReports })[seg]()}</div>`;
+  $('#prRev').onclick = revisionDlg;
+  v.onclick = e => {
+    const s = e.target.closest('[data-pseg]'); if (s) { renderProd.seg = s.dataset.pseg; renderProd(); return; }
+    const b = e.target.closest('[data-pa]'); if (b) PROD_ACT[b.dataset.pa](b.dataset.id, b);
+  };
+  v.onchange = e => { const t = e.target; if (t.dataset.day) { const d = P.strips.find(x => x.id === t.dataset.day); if (d) { d[t.dataset.k] = t.value; save(); } } if (t.id === 'ppd') { P.ppd = +t.value || 5; save(); } };
+  if (seg === 'sched') makeSortable($('#strips'), '.strip', '.grip', (from, to) => { const st = strips(); const [x] = st.splice(from, 1); st.splice(to, 0, x); save(); renderProd(); });
+}
+function prodBreakdown() {
+  const sc = scenes(), nums = sceneNums(), cats = bdCats(), bd = P.bd || {};
+  if (!sc.length) return '<div class="empty">No scenes yet.</div>';
+  return sc.map(s => { const h = parseHeading(s.heading), d = bd[s.id] || {}, n = cats.filter(([k]) => (d[k] || '').trim()).length, who = [...new Set([...s.chars, ...s.mentions])];
+    return `<button class="bdrow" data-pa="bd" data-id="${s.id}" style="--c:${stripColor(h.ie, h.dn)}"><span class="sn">${esc(nums[s.id])}</span><span class="grow"><b>${esc(s.heading)}</b><small>${fmtPages(s.len)} pg · ${who.length} cast · ${n ? n + ' of ' + cats.length + ' filled' : 'not broken down'}</small></span><span class="mute">›</span></button>`; }).join('');
+}
+function prodSchedule() {
+  const st = strips(), sc = scenes(), byId = Object.fromEntries(sc.map(s => [s.id, s])), nums = sceneNums(), ids = castIds();
+  let day = 1, pages = 0;
+  const rows = st.map(x => {
+    if (x.k === 'd') { const r = `<div class="strip dbreak" data-id="${x.id}"><span class="grip" aria-label="Drag">⠿</span><span class="grow"><b>END OF DAY ${day}</b> · ${fmtPages(pages)} pages<span class="dfields"><input class="in" type="date" data-day="${x.id}" data-k="date" value="${esc(x.date || '')}"><input class="in" data-day="${x.id}" data-k="call" value="${esc(x.call || '')}" placeholder="Call 7:00 AM"></span></span><button class="ib" data-pa="delDay" data-id="${x.id}" aria-label="Remove day break">✕</button></div>`; day++; pages = 0; return r; }
+    const s = byId[x.id]; if (!s) return ''; const h = parseHeading(s.heading); pages += s.len;
+    const who = [...new Set([...s.chars, ...s.mentions])].map(n => ids[n]).filter(Boolean).sort((a, z) => a - z);
+    return `<div class="strip" data-id="${x.id}" style="--c:${stripColor(h.ie, h.dn)}"><span class="grip" aria-label="Drag">⠿</span><span class="sn">${esc(nums[s.id])}</span><span class="grow"><b>${h.ie}. ${esc(h.set)}</b><small>${h.dn} · ${fmtPages(s.len)} pg${who.length ? ' · cast ' + who.join(', ') : ''}</small></span></div>`;
+  }).join('');
+  const unsched = pages > 0 && st.length ? `<p class="small mute">Strips below the last day break are not scheduled yet (${fmtPages(pages)} pages).</p>` : '';
+  return `<p class="mute small">Drag strips by ⠿ into shooting order. Colours: white INT day, yellow EXT day, blue INT night, green EXT night.</p>
+    <div class="row" style="margin-bottom:10px"><button class="btn sm" data-pa="addDay">+ Day break</button><button class="btn sm" data-pa="auto">Auto-schedule</button><label class="small mute row" style="gap:6px">Pages a day <input class="in" id="ppd" type="number" min="1" max="15" value="${P.ppd || 5}" style="width:70px;min-height:36px"></label></div>
+    <div id="strips">${rows}</div>${unsched}`;
+}
+function prodReports() {
+  const sc = scenes(), st = strips(), ids = castIds(), C = cast();
+  const dayOf = {}; let d = 1; st.forEach(x => { if (x.k === 'd') d++; else dayOf[x.id] = d; });
+  const scheduled = id => { const i = st.findIndex(x => x.id === id), lastBreak = st.map(x => x.k).lastIndexOf('d'); return i >= 0 && i < lastBreak; };
+  const castRows = Object.values(C).filter(c => ids[c.name]).sort((a, z) => ids[a.name] - ids[z.name]).map(c => {
+    const inSc = sc.filter(s => s.chars.has(c.name) || s.mentions.has(c.name)), pg = inSc.reduce((n, s) => n + s.len, 0);
+    const days = new Set(inSc.filter(s => scheduled(s.id)).map(s => dayOf[s.id]));
+    return `<tr><td>${ids[c.name]}</td><td>${esc(c.name)}</td><td class="num">${inSc.length}</td><td class="num">${fmtPages(pg)}</td><td class="num">${days.size ? [...days].sort((a, z) => a - z).join(', ') : '–'}</td></tr>`; }).join('');
+  const locs = {}; sc.forEach(s => { const h = parseHeading(s.heading); const k = h.ie + '. ' + h.set; (locs[k] = locs[k] || { n: 0, pg: 0, days: new Set() }); locs[k].n++; locs[k].pg += s.len; if (scheduled(s.id)) locs[k].days.add(dayOf[s.id]); });
+  const days = st.filter(x => x.k === 'd');
+  return `<div class="card"><h3>Print and share</h3><p class="small mute">Each saves a page you can open in Chrome and print or save as PDF.</p>
+    <div class="row"><button class="btn sm" data-pa="repBd">Breakdown sheets</button><button class="btn sm" data-pa="repSched">Shooting schedule</button>
+    <button class="btn sm" data-pa="repCall" ${days.length ? '' : 'disabled'}>Call sheet…</button><button class="btn sm" data-pa="repSides">Character sides…</button><button class="btn sm" data-pa="repLines">Lines by character</button></div></div>
+    <div class="card"><h3>Cast</h3><div class="scroll"><table class="tbl"><thead><tr><th>#</th><th>Character</th><th class="num">Scenes</th><th class="num">Pages</th><th class="num">Days</th></tr></thead><tbody>${castRows || '<tr><td colspan="5" class="mute">No cast yet</td></tr>'}</tbody></table></div></div>
+    <div class="card"><h3>Locations</h3><div class="scroll"><table class="tbl"><thead><tr><th>Set</th><th class="num">Scenes</th><th class="num">Pages</th><th class="num">Days</th></tr></thead><tbody>${Object.entries(locs).sort((a, z) => z[1].pg - a[1].pg).map(([k, l]) => `<tr><td>${esc(k)}</td><td class="num">${l.n}</td><td class="num">${fmtPages(l.pg)}</td><td class="num">${l.days.size ? [...l.days].join(', ') : '–'}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+const PROD_ACT = {
+  bd(id) {
+    const s = scenes().find(x => x.id === id), d = (P.bd = P.bd || {})[id] = (P.bd[id] || {}), h = parseHeading(s.heading), who = [...new Set([...s.chars, ...s.mentions])];
+    dialog(`<h3 style="font-family:var(--mono)">${esc(s.heading)}</h3><p class="small mute">${h.ie} · ${esc(h.set)} · ${h.dn} · ${fmtPages(s.len)} pages · p.${s.page}</p>
+      <label class="f">Cast in this scene</label><div class="row">${who.map(n => `<span class="chip">${esc(n)}</span>`).join('') || '<span class="mute small">Nobody found. Put names in CAPS in action lines.</span>'}</div>
+      ${bdCats().map(([k, l]) => `<label class="f">${l}</label><textarea class="in" data-bd="${k}" placeholder="Separate items with commas">${esc(d[k] || '')}</textarea>`).join('')}
+      <p style="margin-top:12px"><button class="btn sm" id="bdGo">Open scene in script</button></p>`, [['Done', null]]).then(() => { if (DB.settings.tab === 'prod') renderProd(); });
+    const dl = $('#dlg'); dl.oninput = e => { const t = e.target; if (t.dataset.bd) { d[t.dataset.bd] = t.value; save(); } };
+    dl.onclick = e => { if (e.target.id === 'bdGo') { closeDlg(); gotoBlock(id); } };
+  },
+  addDay() { strips().push({ k: 'd', id: uid() }); save(); renderProd(); },
+  delDay(id) { P.strips = strips().filter(x => x.id !== id); save(); renderProd(); },
+  auto() {
+    confirmDlg('Re-order every strip by location and time of day, and add day breaks? Your current order will be replaced.', 'Auto-schedule').then(y => {
+      if (!y) return; const sc = scenes(), ppd = P.ppd || 5;
+      const order = sc.slice().sort((a, z) => { const A = parseHeading(a.heading), Z = parseHeading(z.heading); return A.set.localeCompare(Z.set) || A.ie.localeCompare(Z.ie) || A.dn.localeCompare(Z.dn) || a.n - z.n; });
+      const st = []; let pg = 0;
+      order.forEach(s => { if (pg > 0 && pg + s.len > ppd + .25) { st.push({ k: 'd', id: uid() }); pg = 0; } st.push({ k: 's', id: s.id }); pg += s.len; });
+      st.push({ k: 'd', id: uid() }); P.strips = st; save(); renderProd(); const nd = st.filter(x => x.k === 'd').length; toast(nd + (nd === 1 ? ' shoot day' : ' shoot days'));
+    });
+  },
+  repBd() { saveFile(safeName(P.title) + '_breakdowns.html', 'text/html', reportBreakdowns()); },
+  repSched() { saveFile(safeName(P.title) + '_schedule.html', 'text/html', reportSchedule()); },
+  repCall() {
+    const days = strips().filter(x => x.k === 'd');
+    dialog(`<h3>Call sheet</h3><label class="f">Shoot day</label><select class="in" id="cDay">${days.map((d, i) => `<option value="${d.id}">Day ${i + 1}${d.date ? ' · ' + esc(d.date) : ''}</option>`).join('')}</select>
+      <label class="f">Location address</label><input class="in" id="cLoc"><label class="f">Nearest hospital</label><input class="in" id="cHosp"><label class="f">Notes</label><textarea class="in" id="cNotes" placeholder="Parking, weather, safety"></textarea>`,
+      [['Cancel', null, 'ghost'], ['Save call sheet', d => ({ day: $('#cDay', d).value, loc: $('#cLoc', d).value, hosp: $('#cHosp', d).value, notes: $('#cNotes', d).value })]]).then(r => { if (r) saveFile(safeName(P.title) + '_callsheet.html', 'text/html', reportCall(r)); });
+  },
+  repSides() {
+    const names = Object.values(cast()).sort((a, z) => z.words - a.words).map(c => c.name);
+    dialog(`<h3>Character sides</h3><p class="small mute">Every scene a character is in, for auditions or rehearsal.</p><select class="in" id="sdN">${names.map(n => `<option>${esc(n)}</option>`).join('')}</select>`, [['Cancel', null, 'ghost'], ['Save', d => $('#sdN', d).value]]).then(n => { if (n) saveFile(safeName(P.title) + '_' + safeName(n) + '_sides.html', 'text/html', reportSides(n)); });
+  },
+  repLines() { saveFile(safeName(P.title) + '_lines.html', 'text/html', reportLines()); }
+};
+/* ---------- printable reports ---------- */
+const repDoc = (title, body) => `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:14px/1.4 system-ui,sans-serif;margin:24px;color:#111}h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:24px 0 6px;page-break-after:avoid}table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid #bbb;padding:5px 7px;text-align:left;vertical-align:top}th{background:#eee}.strip td{border-color:#888}.mono{font-family:"Courier New",monospace}.day{background:#222;color:#fff;font-weight:700}.box{page-break-inside:avoid;border:2px solid #333;padding:10px;margin:12px 0}.muted{color:#666}@media print{body{margin:0}}</style></head><body><h1>${esc(P.title)}${P.titlePage.episode ? ' · ' + esc(P.titlePage.episode) : ''}</h1><div class="muted">${esc(title)} · ${new Date().toLocaleDateString()}</div>${body}</body></html>`;
+function reportBreakdowns() {
+  const nums = sceneNums(), bd = P.bd || {};
+  return repDoc('Breakdown sheets', scenes().map(s => { const h = parseHeading(s.heading), d = bd[s.id] || {}, who = [...new Set([...s.chars, ...s.mentions])];
+    return `<div class="box"><b class="mono">${esc(nums[s.id])}. ${esc(s.heading)}</b><div class="muted">${h.ie} · ${h.dn} · ${fmtPages(s.len)} pages · script page ${s.page}</div>${s.meta.syn ? `<p>${esc(s.meta.syn)}</p>` : ''}
+    <table><tr><th style="width:28%">Cast</th><td>${esc(who.join(', '))}</td></tr>${bdCats().filter(([k]) => (d[k] || '').trim()).map(([k, l]) => `<tr><th>${l}</th><td>${esc(d[k])}</td></tr>`).join('')}</table></div>`; }).join(''));
+}
+function reportSchedule() {
+  const sc = scenes(), byId = Object.fromEntries(sc.map(s => [s.id, s])), nums = sceneNums(), ids = castIds();
+  let day = 1, pg = 0, rows = '';
+  strips().forEach(x => {
+    if (x.k === 'd') { rows += `<tr class="day"><td colspan="6">END OF DAY ${day}${x.date ? ' · ' + esc(x.date) : ''} · ${fmtPages(pg)} pages</td></tr>`; day++; pg = 0; return; }
+    const s = byId[x.id]; if (!s) return; const h = parseHeading(s.heading); pg += s.len;
+    rows += `<tr class="strip" style="background:${stripColor(h.ie, h.dn)}"><td>${esc(nums[s.id])}</td><td>${h.ie}</td><td><b>${esc(h.set)}</b>${s.meta.syn ? '<br><span class="muted">' + esc(s.meta.syn) + '</span>' : ''}</td><td>${h.dn}</td><td>${fmtPages(s.len)}</td><td>${[...new Set([...s.chars, ...s.mentions])].map(n => ids[n]).filter(Boolean).sort((a, z) => a - z).join(', ')}</td></tr>`;
+  });
+  const key = Object.entries(ids).map(([n, i]) => `${i}. ${esc(n)}`).join(' &nbsp; ');
+  return repDoc('Shooting schedule', `<table><thead><tr><th>Sc</th><th>I/E</th><th>Set</th><th>D/N</th><th>Pages</th><th>Cast</th></tr></thead><tbody>${rows}</tbody></table><p class="muted">Cast: ${key}</p>`);
+}
+function reportCall(o) {
+  const st = strips(), sc = scenes(), byId = Object.fromEntries(sc.map(s => [s.id, s])), nums = sceneNums(), ids = castIds();
+  const di = st.findIndex(x => x.id === o.day), prev = st.slice(0, di).map(x => x.k).lastIndexOf('d');
+  const list = st.slice(prev + 1, di).filter(x => x.k === 's').map(x => byId[x.id]).filter(Boolean), d = st[di];
+  const dayN = st.slice(0, di + 1).filter(x => x.k === 'd').length;
+  const who = [...new Set(list.flatMap(s => [...s.chars, ...s.mentions]))].sort((a, z) => (ids[a] || 99) - (ids[z] || 99));
+  return repDoc('Call sheet · Day ' + dayN, `<div class="box"><b>Day ${dayN}${d.date ? ' · ' + esc(d.date) : ''}</b><br>General call: ${esc(d.call || 'TBD')}<br>Location: ${esc(o.loc || '')}<br>Nearest hospital: ${esc(o.hosp || '')}${o.notes ? '<br>Notes: ' + esc(o.notes) : ''}</div>
+    <h2>Scenes</h2><table><tr><th>Sc</th><th>Set</th><th>D/N</th><th>Pages</th><th>Cast</th></tr>${list.map(s => { const h = parseHeading(s.heading); return `<tr><td>${esc(nums[s.id])}</td><td>${h.ie}. ${esc(h.set)}${s.meta.syn ? '<br><span class="muted">' + esc(s.meta.syn) + '</span>' : ''}</td><td>${h.dn}</td><td>${fmtPages(s.len)}</td><td>${[...new Set([...s.chars, ...s.mentions])].map(n => ids[n]).filter(Boolean).join(', ')}</td></tr>`; }).join('')}<tr><th colspan="3">Total</th><th>${fmtPages(list.reduce((n, s) => n + s.len, 0))}</th><th></th></tr></table>
+    <h2>Cast</h2><table><tr><th>#</th><th>Character</th><th>Actor</th><th>Pickup</th><th>Makeup</th><th>On set</th></tr>${who.map(n => `<tr><td>${ids[n] || ''}</td><td>${esc(n)}</td><td></td><td></td><td></td><td></td></tr>`).join('')}</table>`);
+}
+function reportSides(name) {
+  const nums = sceneNums(), list = scenes().filter(s => s.chars.has(name) || s.mentions.has(name));
+  const fmtB = b => { const x = esc(EL[b.t].caps ? U(b.x) : b.x).replace(/\n/g, '<br>'); const st = { h: 'font-weight:bold;margin-top:18px', a: 'margin-top:10px', c: 'margin:10px 0 0 37%', p: 'margin-left:27%', d: 'margin:0 20% 0 17%', t: 'text-align:right;margin-top:10px', s: 'margin-top:10px', b: 'text-align:center', n: 'display:none' }[b.t]; const hi = b.t === 'd' || b.t === 'c' ? '' : ''; return `<div class="mono" style="${st}">${b.t === 'p' ? '(' + x + ')' : x}</div>`; };
+  return repDoc('Sides · ' + name, list.map(s => `<div style="page-break-after:always"><p class="muted">Scene ${esc(nums[s.id])} · page ${s.page}</p>${s.blocks.map(b => { let html = fmtB(b); if (b.t === 'c' && cleanName(b.x) === name) html = html.replace('class="mono"', 'class="mono" style="background:#fff59d"'); return html; }).join('')}</div>`).join('') || '<p>No scenes found.</p>');
+}
+function reportLines() {
+  const C = Object.values(cast()).sort((a, z) => z.words - a.words), out = {}; let who = null, sn = null; const nums = sceneNums();
+  P.blocks.forEach(b => { if (b.t === 'h') sn = nums[b.id]; if (b.t === 'c') who = cleanName(b.x); else if (b.t === 'd' && who) (out[who] = out[who] || []).push([sn, b.x]); else if (b.t === 'p' && who) (out[who] = out[who] || []).push([sn, '(' + b.x + ')']); else if (b.t !== 'p') who = null; });
+  return repDoc('Lines by character (for voice records and table reads)', C.filter(c => out[c.name]).map(c => `<h2>${esc(c.name)} · ${out[c.name].filter(l => l[1][0] !== '(').length} lines</h2><table>${out[c.name].map(([s, l], i) => `<tr><td style="width:60px" class="muted">Sc ${esc(s || '–')}</td><td class="mono">${esc(l)}</td></tr>`).join('')}</table>`).join(''));
+}
+
+</script>
+<script>
+/* Writers Room — table read: the script read aloud, a different voice for every character,
+   with a running clock so you can hear pace and time the episode.
+   In the Android app it uses the phone's own text-to-speech; in a browser, the browser's voices. */
+const TTS = {
+  native: () => !!(window.Android && Android.speak),
+  cb: {},
+  voices() {
+    if (this.native()) { try { return JSON.parse(Android.ttsVoices() || '[]'); } catch (e) { return []; } }
+    if (!window.speechSynthesis) return [];
+    return speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)).map(v => v.name);
+  },
+  available() { return this.native() || !!window.speechSynthesis; },
+  speak(text, o) {
+    return new Promise(res => {
+      const id = uid();
+      if (this.native()) { this.cb[id] = res; Android.speak(id, text, o.voice || '', o.pitch || 1, o.rate || 1); return; }
+      const u = new SpeechSynthesisUtterance(text);
+      const v = speechSynthesis.getVoices().find(x => x.name === o.voice); if (v) u.voice = v;
+      u.pitch = o.pitch || 1; u.rate = o.rate || 1;
+      // some browsers never report the end of a line: move on after a generous guess
+      const guard = setTimeout(() => res(), 2500 + text.split(/\s+/).length * 520 / (o.rate || 1));
+      u.onend = u.onerror = () => { clearTimeout(guard); res(); };
+      speechSynthesis.speak(u);
+    });
+  },
+  stop() { if (this.native()) Android.ttsStop(); else if (window.speechSynthesis) speechSynthesis.cancel(); Object.values(this.cb).forEach(f => f()); this.cb = {}; }
+};
+window.ttsDone = id => { const f = TTS.cb[id]; delete TTS.cb[id]; if (f) f(); };
+if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => {};
+
+const READ = { on: false, playing: false, i: 0, started: 0, elapsed: 0, timer: null };
+function readSettings() { P.read = P.read || { rate: 1, action: true, parens: false, voices: {} }; return P.read; }
+/* a stable default voice and pitch for each character, so everyone sounds different */
+function voiceFor(name) {
+  const R = readSettings(), vs = TTS.voices(), set = R.voices[name] || {};
+  let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return { voice: set.voice || (vs.length ? vs[h % vs.length] : ''), pitch: set.pitch || [0.8, 1, 1.2, 0.9, 1.1, 1.3, 0.7][h % 7], rate: R.rate };
+}
+function narrator() { const R = readSettings(); return { voice: (R.voices.__narrator || {}).voice || TTS.voices()[0] || '', pitch: 1, rate: R.rate * 1.05 }; }
+
+function startRead() {
+  if (!TTS.available()) return dialog('<h3>Table read</h3><p>This device has no text-to-speech voices. On Android, install or turn on "Speech Recognition and Synthesis from Google" in Settings › Accessibility › Text-to-speech.</p>');
+  if (DB.settings.tab !== 'script') setTab('script');
+  READ.on = true; READ.elapsed = 0;
+  const from = curId ? blockIndex(curId) : 0; READ.i = Math.max(0, from);
+  document.activeElement && document.activeElement.blur && document.activeElement.blur();
+  document.body.classList.add('reading'); $$('#page .el').forEach(e => e.contentEditable = 'false'); $('#player').hidden = false; drawPlayer(); playRead();
+}
+function stopRead() { READ.on = false; pauseRead(); document.body.classList.remove('reading'); $('#player').hidden = true; if (P && DB.settings.tab === 'script') renderScript(); }
+function pauseRead() { READ.playing = false; TTS.stop(); clearInterval(READ.timer); if (READ.started) READ.elapsed += Date.now() - READ.started; READ.started = 0; drawPlayer(); }
+async function playRead() {
+  if (READ.playing) return; READ.playing = true; READ.started = Date.now();
+  clearInterval(READ.timer); READ.timer = setInterval(drawClock, 500); drawPlayer();
+  const R = readSettings();
+  while (READ.on && READ.playing && READ.i < P.blocks.length) {
+    const b = P.blocks[READ.i], el = elOf(b.id);
+    $$('#page .el.reading').forEach(e => e.classList.remove('reading'));
+    if (el) { el.classList.add('reading'); const r = el.getBoundingClientRect(); if (r.top < 80 || r.bottom > innerHeight - 160) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    const { text, opts } = lineFor(b, R);
+    drawPlayer(b);
+    if (text) await TTS.speak(text, opts); else await new Promise(r => setTimeout(r, 120));
+    if (!READ.playing) return;
+    READ.i++;
+  }
+  if (READ.i >= P.blocks.length) { pauseRead(); toast('End of script. Read time ' + clockText()); }
+}
+function lineFor(b, R) {
+  const x = b.x.trim(); if (!x) return {};
+  if (b.t === 'd') { let k = blockIndex(b.id), who = null; while (k-- > 0) { if (P.blocks[k].t === 'c') { who = cleanName(P.blocks[k].x); break; } if (!/[pd]/.test(P.blocks[k].t)) break; } return { text: x, opts: voiceFor(who || '?') }; }
+  if (b.t === 'p') return R.parens ? { text: x, opts: narrator() } : {};
+  if (b.t === 'c' || b.t === 'n' || b.t === 't' || b.t === 'b') return {};
+  if (!R.action) return {};
+  if (b.t === 'h') return { text: x.replace(/^INT\.?\/EXT\.?/i, 'Inside and outside, ').replace(/^INT\.?\s*/i, 'Inside, ').replace(/^EXT\.?\s*/i, 'Outside, ').replace(/ - /g, ', '), opts: narrator() };
+  return { text: x, opts: narrator() };
+}
+function skipRead(d) {
+  const was = READ.playing; pauseRead();
+  let i = READ.i + d; while (i > 0 && i < P.blocks.length && !lineFor(P.blocks[i], readSettings()).text) i += d;
+  READ.i = clamp(i, 0, P.blocks.length - 1); drawPlayer(P.blocks[READ.i]);
+  const el = elOf(P.blocks[READ.i].id); if (el) { $$('#page .el.reading').forEach(e => e.classList.remove('reading')); el.classList.add('reading'); el.scrollIntoView({ block: 'center' }); }
+  if (was) playRead();
+}
+const clockText = () => { const ms = READ.elapsed + (READ.started ? Date.now() - READ.started : 0), s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function drawClock() { const c = $('#plClock'); if (c) c.textContent = clockText(); }
+function drawPlayer(b) {
+  const pl = $('#player'); if (!pl || pl.hidden) return;
+  b = b || P.blocks[READ.i];
+  let who = 'Narrator';
+  if (b && b.t === 'd') { let k = blockIndex(b.id); while (k-- > 0) if (P.blocks[k].t === 'c') { who = cleanName(P.blocks[k].x); break; } }
+  const words = P.blocks.slice(READ.i).reduce((n, x) => n + (x.x.match(/\S+/g) || []).length, 0);
+  const left = Math.round(words / (165 * readSettings().rate));
+  pl.innerHTML = `<div class="plwho"><span class="av" style="background:${who === 'Narrator' ? '#9a9ca8' : colorFor(who)}">${esc(who[0])}</span><span class="grow"><b>${esc(who)}</b><small><span id="plClock">${clockText()}</span> read · about ${left} min left</small></span></div>
+    <div class="plbtns"><button data-pl="prev" aria-label="Previous line"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+    <button data-pl="play" class="big" aria-label="${READ.playing ? 'Pause' : 'Play'}">${READ.playing ? '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>' : '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>'}</button>
+    <button data-pl="next" aria-label="Next line"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+    <button data-pl="voices" aria-label="Voices">Voices</button><button data-pl="close" aria-label="Stop">Stop</button></div>`;
+}
+function voicesDlg() {
+  const R = readSettings(), vs = TTS.voices(), C = Object.values(cast()).sort((a, z) => z.words - a.words).slice(0, 20);
+  const opt = sel => `<option value="">Automatic</option>` + vs.map(v => `<option ${v === sel ? 'selected' : ''}>${esc(v)}</option>`).join('');
+  dialog(`<h3>Table read voices</h3>
+    <label class="f">Speed</label><div class="row"><input type="range" min="0.6" max="1.8" step="0.1" id="rdRate" value="${R.rate}" class="grow"><b id="rdRateV">${R.rate}×</b></div>
+    <label class="chip" style="margin-top:10px"><input type="checkbox" id="rdAct" ${R.action ? 'checked' : ''}> Read action and scene headings</label>
+    <label class="chip" style="margin-top:6px"><input type="checkbox" id="rdPar" ${R.parens ? 'checked' : ''}> Read parentheticals</label>
+    ${vs.length ? '' : '<p class="small" style="color:var(--gold)">No voices found yet. Characters still sound different using pitch.</p>'}
+    <div class="vrow"><b>Narrator</b><select class="in" data-vv="__narrator">${opt((R.voices.__narrator || {}).voice)}</select></div>
+    ${C.map(c => { const v = R.voices[c.name] || {}, d = voiceFor(c.name); return `<div class="vrow"><b style="color:${colorFor(c.name)}">${esc(c.name)}</b><select class="in" data-vv="${esc(c.name)}">${opt(v.voice)}</select>
+      <div class="row small"><span class="mute">Pitch</span><input type="range" min="0.5" max="1.6" step="0.1" data-vp="${esc(c.name)}" value="${d.pitch}" class="grow"><button class="btn sm ghost" data-vt="${esc(c.name)}">Test</button></div></div>`; }).join('')}`, [['Done', null]]);
+  const d = $('#dlg');
+  d.oninput = d.onchange = e => {
+    const t = e.target;
+    if (t.id === 'rdRate') { R.rate = +t.value; $('#rdRateV').textContent = R.rate + '×'; }
+    else if (t.id === 'rdAct') R.action = t.checked; else if (t.id === 'rdPar') R.parens = t.checked;
+    else if (t.dataset.vv) (R.voices[t.dataset.vv] = R.voices[t.dataset.vv] || {}).voice = t.value;
+    else if (t.dataset.vp) (R.voices[t.dataset.vp] = R.voices[t.dataset.vp] || {}).pitch = +t.value;
+    save();
+  };
+  d.onclick = e => { const t = e.target.closest('[data-vt]'); if (t) { TTS.stop(); const line = P.blocks.find((b, i) => b.t === 'd' && P.blocks.slice(Math.max(0, i - 3), i).some(x => x.t === 'c' && cleanName(x.x) === t.dataset.vt)); TTS.speak(line ? line.x : 'This is how I sound.', voiceFor(t.dataset.vt)); } };
+}
+function bindPlayer() {
+  $('#player').addEventListener('click', e => {
+    const b = e.target.closest('[data-pl]'); if (!b) return;
+    const k = b.dataset.pl;
+    if (k === 'play') READ.playing ? pauseRead() : playRead();
+    else if (k === 'prev') skipRead(-1); else if (k === 'next') skipRead(1);
+    else if (k === 'close') stopRead();
+    else if (k === 'voices') { pauseRead(); voicesDlg(); }
+  });
+  // tap a line while reading to jump there
+  $('#vScript').addEventListener('click', e => { if (!READ.on) return; const el = e.target.closest('.el'); if (!el) return; const was = READ.playing; pauseRead(); READ.i = blockIndex(el.dataset.id); drawPlayer(); if (was) playRead(); }, true);
+}
+
+</script>
+<script>
+/* Writers Room — TV season planner: a show holds a season of episodes, each character's arc across it,
+   running gags, and a show bible. Any episode can become a script with one tap. */
+let SH = null; // the open show
+const EP_STATUS = [['idea', 'Idea', '#9a9ca8'], ['outlined', 'Outlined', '#7fb2ff'], ['writing', 'Writing', '#ffcf5c'], ['draft', 'Draft done', '#ff9ad5'], ['done', 'Final', '#6fd3a0']];
+const statusOf = k => EP_STATUS.find(s => s[0] === k) || EP_STATUS[0];
+
+function newShow(title, format) {
+  const s = { id: uid(), title: title || 'Untitled show', format: format || 'anim', created: Date.now(), updated: Date.now(),
+    bible: {}, cast: [], eps: [], arcs: {}, seasonArcs: {}, gags: [] };
+  for (let i = 1; i <= 3; i++) s.eps.push({ id: uid(), title: '', logline: '', a: '', b: '', c: '', status: 'idea' });
+  (DB.shows = DB.shows || []).unshift(s); saveShow(); return s;
+}
+function saveShow() { if (SH) SH.updated = Date.now(); save(); }
+const epProject = ep => ep.pid && DB.projects.find(p => p.id === ep.pid);
+
+function openShow(id) {
+  flush(); SH = (DB.shows || []).find(s => s.id === id); if (!SH) return renderLib();
+  P = null; DB.settings.open = null; DB.settings.show = id; save();
+  document.body.classList.add('lib'); $('#back').hidden = false; $('#findBtn').hidden = true; $('#fab').hidden = true;
+  $('#ttl').innerHTML = `<b>${esc(SH.title)}</b><small>Season planner · ${esc((FORMATS[SH.format] || FORMATS.anim).name)}</small>`;
+  showView('vShow'); renderShow();
+}
+function closeShow() { SH = null; DB.settings.show = null; save(); closeProject(); }
+
+function renderShow() {
+  const seg = renderShow.seg || 'eps', v = $('#vShow');
+  const head = `<div class="wrap"><div class="segs">${[['eps', 'Episodes'], ['arcs', 'Arcs'], ['gags', 'Gags'], ['bible', 'Show bible']].map(([k, l]) => `<button data-sseg="${k}" class="${seg === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  v.innerHTML = head + ({ eps: showEpisodes, arcs: showArcs, gags: showGags, bible: showBible }[seg])() + '</div>';
+  growAll(v);
+  v.onclick = e => {
+    const s = e.target.closest('[data-sseg]'); if (s) { renderShow.seg = s.dataset.sseg; renderShow(); v.scrollTop = 0; return; }
+    const b = e.target.closest('[data-sa]'); if (b) SHOW_ACT[b.dataset.sa](b.dataset.id, b);
+  };
+  v.oninput = e => {
+    const t = e.target, f = t.dataset.f; if (!f) return;
+    const [kind, id, key] = f.split('|');
+    if (kind === 'ep') { const ep = SH.eps.find(x => x.id === id); if (ep) ep[key] = t.value; }
+    else if (kind === 'bible') SH.bible[key] = t.value;
+    else if (kind === 'show') { SH[key] = t.value; if (key === 'title') $('#ttl b').textContent = t.value; }
+    else if (kind === 'gag') { const g = SH.gags.find(x => x.id === id); if (g) g[key] = t.value; }
+    else if (kind === 'sarc') SH.seasonArcs[id] = t.value;
+    saveShow();
+  };
+  v.onchange = e => { const t = e.target; if (t.dataset.status) { SH.eps.find(x => x.id === t.dataset.status).status = t.value; saveShow(); renderShow(); } if (t.dataset.f === 'show||format') renderShow(); };
+}
+function showEpisodes() {
+  const counts = EP_STATUS.map(([k]) => SH.eps.filter(e => e.status === k).length), n = SH.eps.length || 1;
+  return `<div class="card"><div class="row"><b class="grow">${SH.eps.length} episode${SH.eps.length === 1 ? '' : 's'}</b><span class="small mute">${counts[4]} final</span></div>
+    <div class="meter" style="display:flex;margin:10px 0 6px">${EP_STATUS.map(([k, l, c], i) => `<i style="width:${counts[i] / n * 100}%;background:${c}"></i>`).join('')}</div>
+    <div class="row small mute">${EP_STATUS.map(([k, l, c], i) => `<span><span style="color:${c}">●</span> ${l} ${counts[i]}</span>`).join('')}</div></div>
+  ${SH.eps.map((ep, i) => { const p = epProject(ep), st = statusOf(ep.status);
+    return `<div class="card ep" style="border-left:4px solid ${st[2]}">
+      <div class="row"><b style="font:600 13px var(--sans);color:var(--mute)">EPISODE ${i + 1}</b><span class="grow"></span>
+        <select class="in" style="width:auto;min-height:36px;padding:4px 8px;font-size:14px" data-status="${ep.id}">${EP_STATUS.map(([k, l]) => `<option value="${k}" ${ep.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <input class="in" style="margin-top:8px;font:600 18px var(--serif)" data-f="ep|${ep.id}|title" value="${esc(ep.title)}" placeholder="Episode title">
+      <textarea class="in" style="margin-top:8px" data-f="ep|${ep.id}|logline" placeholder="One line: what happens this week?">${esc(ep.logline)}</textarea>
+      <details style="margin-top:6px"><summary class="small mute" style="cursor:pointer;min-height:36px;display:flex;align-items:center">A / B / C stories${ep.a || ep.b || ep.c ? ' ✓' : ''}</summary>
+        <div class="stories" style="margin-top:6px">${[['a', 'A story'], ['b', 'B story'], ['c', 'C story / runner']].map(([k, l]) => `<div><label>${l}</label><textarea class="in" data-f="ep|${ep.id}|${k}">${esc(ep[k])}</textarea></div>`).join('')}</div></details>
+      <div class="row" style="margin-top:10px">${p ? `<button class="btn sm pri" data-sa="openEp" data-id="${ep.id}">Open script · ${layout(p).pages.toFixed(1)} pg</button>` : `<button class="btn sm pri" data-sa="writeEp" data-id="${ep.id}">Write this episode</button>`}
+        <span class="grow"></span><button class="btn sm ghost" data-sa="epUp" data-id="${ep.id}" aria-label="Move up">↑</button><button class="btn sm ghost" data-sa="epDown" data-id="${ep.id}" aria-label="Move down">↓</button><button class="btn sm ghost" data-sa="epDel" data-id="${ep.id}">Delete</button></div>
+    </div>`; }).join('')}
+  <button class="btn" data-sa="addEp" style="width:100%">+ Episode</button>`;
+}
+function showChars() { return SH.cast.map(c => c.name).filter(Boolean); }
+function showArcs() {
+  const names = showChars();
+  if (!names.length) return `<div class="empty">Add your main cast in the Show bible first. Then track where each character is in every episode.</div><button class="btn pri" data-sa="goBible" style="width:100%">Open show bible</button>`;
+  return `<p class="mute">Where is each character in every episode? Tap a box to write it. Use the season arc for where they start and end.</p>
+  ${names.map(n => `<div class="card"><div class="row"><span class="av" style="background:${colorFor(n)};width:36px;height:36px;font-size:15px">${esc(n[0])}</span><b class="grow">${esc(n)}</b></div>
+    <label class="f">Season arc <span>Start → end of the season</span></label><textarea class="in" data-f="sarc|${esc(n)}|">${esc(SH.seasonArcs[n] || '')}</textarea>
+    <div class="arcrow">${SH.eps.map((ep, i) => { const t = ((SH.arcs[n] || {})[ep.id] || ''); return `<button class="arccell ${t ? 'on' : ''}" data-sa="arcCell" data-id="${esc(n)}|${ep.id}"><b>Ep ${i + 1}</b><span>${t ? esc(t) : '+'}</span></button>`; }).join('')}</div></div>`).join('')}`;
+}
+function showGags() {
+  return `<p class="mute">Running gags and callbacks across the season. Tick the episodes where each one appears so you can build and pay them off.</p>
+  ${SH.gags.map(g => { const n = SH.eps.filter(e => (g.eps || {})[e.id]).length; return `<div class="card">
+    <div class="row"><input class="in grow" style="font-weight:600" data-f="gag|${g.id}|name" value="${esc(g.name)}" placeholder="Name of the gag"><button class="btn sm ghost" data-sa="gagDel" data-id="${g.id}">Delete</button></div>
+    <textarea class="in" style="margin-top:8px" data-f="gag|${g.id}|desc" placeholder="How it works, how it escalates, how it pays off">${esc(g.desc || '')}</textarea>
+    <div class="row" style="margin-top:8px">${SH.eps.map((e, i) => `<button class="chip epchip ${(g.eps || {})[e.id] ? 'on' : ''}" data-sa="gagEp" data-id="${g.id}|${e.id}">Ep ${i + 1}</button>`).join('')}</div>
+    <p class="small mute" style="margin:6px 0 0">In ${n} of ${SH.eps.length} episodes${n >= 3 ? '. Make sure it grows each time.' : ''}</p></div>`; }).join('') || '<div class="empty">No running gags yet.</div>'}
+  <button class="btn" data-sa="addGag" style="width:100%">+ Running gag</button>`;
+}
+function showBible() {
+  const B = SH.bible;
+  return `<div class="card"><h3>The show</h3>
+    <label class="f">Title</label><input class="in" data-f="show||title" value="${esc(SH.title)}">
+    <label class="f">Format</label><select class="in" data-f="show||format">${Object.entries(FORMATS).filter(([k, f]) => f.kind === 'tv').map(([k, f]) => `<option value="${k}" ${SH.format === k ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select>
+    ${[['premise', 'Series premise', 'What the show is every week. The engine that makes episodes.'], ['tone', 'Tone and comparisons', 'Absurd, warm underneath. "Bob\'s Burgers meets Malcolm in the Middle".'], ['world', 'World and rules', 'Where it\'s set. Rules: does anyone age? Can the dog talk? Does the town have a mayor who\'s a horse?'], ['sets', 'Recurring locations', 'The house, the restaurant, the school, the bar.'], ['dynamic', 'Family / group dynamic', 'Who clashes with whom, and why that makes stories.'], ['story', 'Story engine', 'Where do episodes come from? Schemes, jobs, cases, family events.'], ['season', 'Season arc', 'Anything that builds across the season.']].map(([k, l, ph]) => `<label class="f">${l}</label><textarea class="in" data-f="bible||${k}" placeholder="${esc(ph)}">${esc(B[k] || '')}</textarea>`).join('')}</div>
+  <div class="card"><h3>Main cast</h3><p class="small mute">These carry into every episode's Cast tab when you write it.</p>
+    ${SH.cast.map((c, i) => `<div class="castrow"><input class="in" data-sa-in="castName" data-i="${i}" value="${esc(c.name)}" placeholder="NAME" autocapitalize="characters"><textarea class="in" data-sa-in="castDesc" data-i="${i}" placeholder="Who they are, what they want, how they talk">${esc(c.desc || '')}</textarea><button class="btn sm ghost" data-sa="castDel" data-id="${i}">Remove</button></div>`).join('')}
+    <button class="btn sm" data-sa="addCast">+ Cast member</button></div>
+  <div class="row"><button class="btn ghost" data-sa="showDel">Delete show</button></div>`;
+}
+document.addEventListener('input', e => {
+  const t = e.target; if (!SH || !t.dataset.saIn) return; const c = SH.cast[+t.dataset.i]; if (!c) return;
+  if (t.dataset.saIn === 'castName') c.name = cleanName(t.value); else c.desc = t.value; saveShow();
+});
+
+const SHOW_ACT = {
+  addEp() { SH.eps.push({ id: uid(), title: '', logline: '', a: '', b: '', c: '', status: 'idea' }); saveShow(); renderShow(); const v = $('#vShow'); v.scrollTop = v.scrollHeight; },
+  epUp(id) { const i = SH.eps.findIndex(e => e.id === id); if (i > 0) { SH.eps.splice(i - 1, 0, SH.eps.splice(i, 1)[0]); saveShow(); renderShow(); } },
+  epDown(id) { const i = SH.eps.findIndex(e => e.id === id); if (i < SH.eps.length - 1) { SH.eps.splice(i + 1, 0, SH.eps.splice(i, 1)[0]); saveShow(); renderShow(); } },
+  epDel(id) { confirmDlg('Delete this episode from the season? A script you already wrote stays in your scripts.', 'Delete').then(y => { if (y) { SH.eps = SH.eps.filter(e => e.id !== id); saveShow(); renderShow(); } }); },
+  openEp(id) { const ep = SH.eps.find(e => e.id === id), p = epProject(ep); if (p) { DB.settings.tab = 'script'; openProject(p.id); } },
+  writeEp(id) {
+    const ep = SH.eps.find(e => e.id === id), i = SH.eps.indexOf(ep), B = SH.bible;
+    const p = newProject(SH.title, SH.format, FORMATS[SH.format].structures[0]);
+    p.showId = SH.id; p.epId = ep.id; ep.pid = p.id; if (ep.status === 'idea') ep.status = 'writing';
+    p.titlePage.episode = ep.title || 'Episode ' + (i + 1);
+    p.bible = { series: B.premise || '', genre: B.tone || '', world: B.world || '', sets: B.sets || '', episode: (ep.title ? ep.title + ': ' : '') + (ep.logline || ''), logline: ep.logline || '', astory: ep.a || '', bstory: ep.b || '', cstory: ep.c || '',
+      gags: SH.gags.filter(g => (g.eps || {})[ep.id]).map(g => g.name + (g.desc ? ': ' + g.desc : '')).join('\n') };
+    SH.cast.forEach(c => { if (c.name) p.chars[c.name] = { desc: c.desc || '', arc: (SH.arcs[c.name] || {})[ep.id] || '' }; });
+    p.beats.asetup = { s0: ep.a || '' }; p.beats.bsetup = { s1: ep.b || '' };
+    saveShow(); save(true); SH = null; DB.settings.tab = 'outline'; openProject(p.id); toast('Episode script created with your A/B/C stories, cast and gags');
+  },
+  arcCell(key) {
+    const [n, eid] = key.split('|'), i = SH.eps.findIndex(e => e.id === eid), ep = SH.eps[i];
+    dialog(`<h3>${esc(n)} · Episode ${i + 1}${ep.title ? ': ' + esc(ep.title) : ''}</h3><p class="small mute">${esc(ep.logline || '')}</p><textarea class="in" id="arcT" placeholder="Where is ${esc(n)} emotionally? What do they want or learn this week?">${esc((SH.arcs[n] || {})[eid] || '')}</textarea>`,
+      [['Cancel', null, 'ghost'], ['Save', d => $('#arcT', d).value]]).then(t => { if (t == null) return; (SH.arcs[n] = SH.arcs[n] || {})[eid] = t; saveShow(); renderShow(); });
+  },
+  addGag() { SH.gags.push({ id: uid(), name: '', desc: '', eps: {} }); saveShow(); renderShow(); },
+  gagDel(id) { SH.gags = SH.gags.filter(g => g.id !== id); saveShow(); renderShow(); },
+  gagEp(key, btn) { const [gid, eid] = key.split('|'), g = SH.gags.find(x => x.id === gid); g.eps = g.eps || {}; g.eps[eid] = !g.eps[eid]; saveShow(); btn.classList.toggle('on', g.eps[eid]); },
+  addCast() { SH.cast.push({ name: '', desc: '' }); saveShow(); renderShow(); },
+  castDel(i) { SH.cast.splice(+i, 1); saveShow(); renderShow(); },
+  goBible() { renderShow.seg = 'bible'; renderShow(); },
+  showDel() { confirmDlg(`Delete the show "${SH.title}"? Episode scripts you wrote stay in your scripts.`, 'Delete').then(y => { if (!y) return; DB.tomb = DB.tomb || {}; DB.tomb[SH.id] = Date.now(); DB.shows = DB.shows.filter(s => s.id !== SH.id); save(true); closeShow(); toast('Show deleted'); }); }
+};
+function newShowDialog() {
+  dialog(`<h2 style="margin-top:0">New show</h2><label class="f">Title</label><input class="in" id="nsT" placeholder="Untitled show">
+    <label class="f">Format</label><div class="fmt" id="nsF">${Object.entries(FORMATS).filter(([k, f]) => f.kind === 'tv').map(([k, f], i) => `<button data-f="${k}" class="${i ? '' : 'on'}"><b>${esc(f.name)}</b><span class="small mute">${f.pages[0]}–${f.pages[1]} pages an episode</span></button>`).join('')}</div>`,
+    [['Cancel', null, 'ghost'], ['Create', d => ({ t: $('#nsT', d).value.trim(), f: ($('#nsF .on', d) || {}).dataset.f })]]).then(r => { if (!r) return; const s = newShow(r.t, r.f); renderShow.seg = 'bible'; openShow(s.id); toast('Start with the premise and main cast, then plan episodes'); });
+  $('#nsF').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; $$('#nsF button').forEach(x => x.classList.toggle('on', x === b)); };
+}
+
+</script>
+<script>
+/* Writers Room — sync between phone and computer through a private GitHub gist (same idea as Story Bible).
+   Each script and show is merged separately: the newest edit wins, deleted ones stay deleted.
+   The token stays on this device and is never put in backups. */
+const SYNC_KEY = 'writersroom.sync', GIST_FILE = 'writers-room.json', GIST_DESC = 'Writers Room sync';
+const Sync = {
+  busy: false, t: 0, state: '',
+  cfg() { try { return JSON.parse(localStorage.getItem(SYNC_KEY) || '{}'); } catch (e) { return {}; } },
+  setCfg(c) { try { localStorage.setItem(SYNC_KEY, JSON.stringify(c)); } catch (e) { } },
+  schedule() { if (!this.cfg().token) return; clearTimeout(this.t); this.t = setTimeout(() => this.run(), 10000); },
+  async api(path, opts) {
+    const r = await fetch('https://api.github.com' + path, Object.assign({}, opts || {}, { headers: { Authorization: 'Bearer ' + this.cfg().token, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' } }));
+    if (r.status === 401) throw new Error('GitHub did not accept the token. Make a new one with the "gist" box ticked.');
+    if (r.status === 404) throw Object.assign(new Error('not found'), { nf: true });
+    if (!r.ok) throw new Error('GitHub answered ' + r.status + '. Try again in a minute.');
+    return r.status === 204 ? null : r.json();
+  },
+  async fileText(f) { if (!f) return null; if (!f.truncated) return f.content; const r = await fetch(f.raw_url); if (!r.ok) throw new Error('Could not download the sync file'); return r.text(); },
+  async findGist() {
+    for (let page = 1; page < 6; page++) { const list = await this.api('/gists?per_page=100&page=' + page); const g = list.find(x => x.description === GIST_DESC && x.files[GIST_FILE]); if (g) return g.id; if (list.length < 100) break; }
+    return null;
+  },
+  async run(manual) {
+    const c = this.cfg(); if (!c.token || this.busy) return;
+    if (!navigator.onLine) { this.state = 'err'; if (manual) toast('No internet connection right now'); return; }
+    this.busy = true; this.state = 'busy'; clearTimeout(this.t); syncDot();
+    try {
+      flush();
+      let gid = c.gist, gist = null;
+      if (gid) { try { gist = await this.api('/gists/' + gid); } catch (e) { if (!e.nf) throw e; gid = null; } }
+      if (!gid) { gid = await this.findGist(); if (gid) gist = await this.api('/gists/' + gid); }
+      let remote = null;
+      if (gist) { try { remote = JSON.parse(await this.fileText(gist.files[GIST_FILE])); } catch (e) { remote = null; } }
+      // first sync on a new device: drop the untouched sample so it doesn't pile up
+      if (remote && !c.last) DB.projects = DB.projects.filter(p => !(p.sample && p.updated - p.created < 60000));
+      const before = JSON.stringify([DB.projects, DB.shows, DB.tomb, DB.log]);
+      mergeInto(remote);
+      const changed = JSON.stringify([DB.projects, DB.shows, DB.tomb, DB.log]) !== before;
+      const content = JSON.stringify({ app: 'writers-room', v: 1, saved: new Date().toISOString(), projects: DB.projects, shows: DB.shows || [], tomb: DB.tomb || {}, log: DB.log || {} });
+      const same = remote && JSON.stringify([remote.projects, remote.shows || [], remote.tomb || {}, remote.log || {}]) === JSON.stringify([DB.projects, DB.shows || [], DB.tomb || {}, DB.log || {}]);
+      if (!gist) { const g = await this.api('/gists', { method: 'POST', body: JSON.stringify({ description: GIST_DESC, public: false, files: { [GIST_FILE]: { content } } }) }); gid = g.id; }
+      else if (!same) await this.api('/gists/' + gid, { method: 'PATCH', body: JSON.stringify({ files: { [GIST_FILE]: { content } } }) });
+      this.setCfg(Object.assign(this.cfg(), { gist: gid, last: Date.now(), err: '' })); this.state = 'ok';
+      if (changed) { localStorage.setItem(KEY, JSON.stringify(DB)); refreshAfterSync(); }
+      if (manual) toast('Synced');
+    } catch (e) { this.setCfg(Object.assign(this.cfg(), { err: String(e.message || e) })); this.state = 'err'; if (manual) toast(String(e.message || 'Sync failed')); }
+    finally { this.busy = false; syncDot(); }
+  }
+};
+function mergeInto(R) {
+  if (!R || !Array.isArray(R.projects)) return;
+  const tomb = Object.assign({}, R.tomb || {}); for (const [k, t] of Object.entries(DB.tomb || {})) tomb[k] = Math.max(tomb[k] || 0, t);
+  const mergeList = (L, Rl) => {
+    const by = {}; [...(Rl || []), ...(L || [])].forEach(x => { const o = by[x.id]; if (!o || (x.updated || 0) > (o.updated || 0)) by[x.id] = x; });
+    return Object.values(by).filter(x => !(tomb[x.id] && tomb[x.id] >= (x.updated || 0))).sort((a, z) => (z.updated || 0) - (a.updated || 0));
+  };
+  DB.projects = mergeList(DB.projects, R.projects); DB.shows = mergeList(DB.shows || [], R.shows); DB.tomb = tomb;
+  const log = Object.assign({}, R.log || {}); for (const [d, n] of Object.entries(DB.log || {})) log[d] = Math.max(log[d] || 0, n); DB.log = log;
+}
+function refreshAfterSync() {
+  if (P) { const fresh = DB.projects.find(p => p.id === P.id); if (!fresh) return closeProject(); if (fresh !== P) { P = fresh; if (!document.body.classList.contains('typing')) setTab(DB.settings.tab); } }
+  else if (SH) { const fresh = (DB.shows || []).find(s => s.id === SH.id); if (!fresh) return closeShow(); SH = fresh; renderShow(); }
+  else renderLib();
+}
+function syncDot() { const d = $('#syncDot'); if (!d) return; d.hidden = !Sync.cfg().token; d.className = 'syncdot ' + (Sync.state || 'ok'); }
+function syncDlg() {
+  const c = Sync.cfg();
+  dialog(c.token ? `<h3>Sync is on</h3><p class="mute">${c.last ? 'Last synced ' + timeAgo(c.last) + '.' : 'Not synced yet.'} It syncs when the app opens and a few seconds after you stop typing.</p>
+    ${c.err ? `<p style="color:var(--red)">${esc(c.err)}</p>` : ''}${c.gist ? `<p class="small mute">Your private copy: gist.github.com/${esc(c.gist)}</p>` : ''}
+    <p class="small mute">If you edit the same script on two devices before they sync, the newest edit of that script wins.</p>`
+    : `<h3>Sync phone and computer</h3><p class="mute">Keeps your scripts and shows the same everywhere. A private copy is saved in your GitHub account (a secret gist) and each device merges from it.</p>
+    <ol style="padding-left:20px"><li>On GitHub, open Settings › Developer settings › Personal access tokens › Tokens (classic) › Generate new token (classic). Address: github.com/settings/tokens/new?scopes=gist</li>
+    <li>Tick only the <b>gist</b> box, choose an expiration, tap <b>Generate token</b> and copy it.</li><li>Paste it here, and the same token on your other devices.</li></ol>
+    <label class="f">GitHub token</label><input class="in" id="syTok" type="password" placeholder="ghp_..." autocomplete="off">
+    <p class="small mute">The token can only read and write your gists. It stays on this device and is never in backups.</p>`,
+    c.token ? [['Turn off here', 'off', 'ghost'], ['Sync now', 'now']] : [['Cancel', null, 'ghost'], ['Turn on sync', d => ({ tok: $('#syTok', d).value.trim() })]]).then(r => {
+      if (r === 'now') Sync.run(true);
+      else if (r === 'off') { Sync.setCfg({}); Sync.state = ''; syncDot(); toast('Sync turned off on this device'); }
+      else if (r && r.tok) { Sync.setCfg({ token: r.tok }); Sync.run(true); }
+    });
+}
+
+</script>
+<script>
+/* Writers Room — drag and drop, relationship map, daily goals and streaks, writing sprints, dual dialogue. */
+
+/* ---------- drag and drop (touch and mouse) ----------
+   Hold the grip and drag; a marker shows where the item will land. */
+function makeSortable(box, itemSel, gripSel, onDrop) {
+  if (!box) return;
+  box.addEventListener('pointerdown', e => {
+    const grip = e.target.closest(gripSel); if (!grip) return;
+    const item = grip.closest(itemSel); if (!item) return;
+    e.preventDefault();
+    const items = [...box.querySelectorAll(itemSel)], from = items.indexOf(item);
+    const r = item.getBoundingClientRect(), ghost = item.cloneNode(true);
+    Object.assign(ghost.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', zIndex: 50, pointerEvents: 'none', opacity: .92, transform: 'scale(1.02)', boxShadow: '0 14px 40px #000a' });
+    ghost.classList.add('ghost'); document.body.appendChild(ghost); item.classList.add('dragging');
+    const dy = e.clientY - r.top, dx = e.clientX - r.left; let to = from, scroller = box.closest('.view'), raf = 0, lastY = e.clientY;
+    const move = ev => {
+      lastY = ev.clientY; ghost.style.top = (ev.clientY - dy) + 'px'; ghost.style.left = (ev.clientX - dx) + 'px';
+      const over = document.elementFromPoint(ev.clientX, ev.clientY), t = over && over.closest(itemSel);
+      items.forEach(x => x.classList.remove('drop-before', 'drop-after'));
+      if (t && box.contains(t)) { const tr = t.getBoundingClientRect(), after = ev.clientY > tr.top + tr.height / 2; const k = items.indexOf(t); to = after ? k + (k < from ? 1 : 0) : k - (k > from ? 1 : 0); t.classList.add(after ? 'drop-after' : 'drop-before'); }
+    };
+    const edge = () => { if (!scroller) return; const sr = scroller.getBoundingClientRect(); if (lastY < sr.top + 70) scroller.scrollTop -= 12; else if (lastY > sr.bottom - 70) scroller.scrollTop += 12; raf = requestAnimationFrame(edge); };
+    raf = requestAnimationFrame(edge);
+    const up = () => {
+      cancelAnimationFrame(raf); removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      ghost.remove(); item.classList.remove('dragging'); items.forEach(x => x.classList.remove('drop-before', 'drop-after'));
+      if (to !== from && to >= 0) onDrop(from, clamp(to, 0, items.length - 1));
+    };
+    addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  });
+}
+/* move scene number `from` so it lands at position `to` (indexes in scene order) */
+function moveSceneTo(from, to) {
+  if (from === to) return; pushUndo(true);
+  const sc = scenes(), range = s => { let j = s.i + 1; while (j < P.blocks.length && P.blocks[j].t !== 'h' && P.blocks[j].t !== 'b') j++; return [s.i, j]; };
+  const [a1, a2] = range(sc[from]), chunk = P.blocks.splice(a1, a2 - a1);
+  const sc2 = scenes();
+  const at = !sc2.length ? P.blocks.length : to < sc2.length ? sc2[to].i : range(sc2[sc2.length - 1])[1];
+  P.blocks.splice(at, 0, ...chunk); save();
+}
+
+/* ---------- relationship map ---------- */
+const REL_TYPES = [['family', 'Family', '#ffcf5c'], ['love', 'Love', '#ff9ad5'], ['friends', 'Friends', '#6fd3a0'], ['rivals', 'Rivals', '#ffa94d'], ['enemies', 'Enemies', '#ff5d4d'], ['work', 'Work / boss', '#7fb2ff'], ['other', 'Other', '#c49bff']];
+const relType = k => REL_TYPES.find(r => r[0] === k) || REL_TYPES[6];
+function castMapHTML() {
+  const rels = P.rels || [];
+  return `<div class="row" style="margin-bottom:10px"><button class="btn sm pri" id="addRel">+ Relationship</button><label class="chip"><input type="checkbox" id="shScenes" ${DB.settings.mapScenes ? 'checked' : ''}> Show shared scenes</label></div>
+    <div class="fig mapfig"><svg id="relMap" role="img" aria-label="Character relationship map"></svg></div>
+    <div class="row small" style="margin:8px 0 14px">${REL_TYPES.map(([k, l, c]) => `<span><span style="color:${c}">━</span> ${l}</span>`).join('')}</div>
+    <div class="card">${rels.map((r, i) => `<div class="iss"><span class="dot" style="background:${relType(r.type)[2]}"></span><div class="tx"><b>${esc(r.a)} · ${esc(r.b)}</b><span class="small mute">${relType(r.type)[1]}${r.note ? ' · ' + esc(r.note) : ''}</span></div><button class="btn sm ghost" data-relx="${i}">Remove</button></div>`).join('') || '<p class="mute" style="margin:0">No relationships yet. Add who loves, hates, works for or is related to whom.</p>'}</div>`;
+}
+function drawMap() {
+  const svg = $('#relMap'); if (!svg) return;
+  const W = svg.clientWidth, H = svg.clientHeight; if (!W) return;
+  const C = Object.values(cast()).sort((a, z) => z.words - a.words).slice(0, 16), n = C.length;
+  if (!n) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="14">Characters appear here once they speak</text>`; return; }
+  const max = Math.max(1, ...C.map(c => c.words)), cx = W / 2, cy = H / 2, rad = Math.min(W, H) / 2 - 46;
+  const pos = {}; C.forEach((c, i) => { const a = -Math.PI / 2 + i / n * Math.PI * 2; pos[c.name] = [cx + (n > 1 ? Math.cos(a) * rad : 0), cy + (n > 1 ? Math.sin(a) * rad : 0), 14 + 14 * Math.sqrt(c.words / max)]; });
+  let lines = '';
+  if (DB.settings.mapScenes) for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const sh = [...C[i].scenes].filter(s => C[j].scenes.has(s)).length; if (sh) { const [x1, y1] = pos[C[i].name], [x2, y2] = pos[C[j].name]; lines += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-opacity=".18" stroke-width="${Math.min(8, 1 + sh)}"/>`; } }
+  (P.rels || []).forEach(r => { const A = pos[r.a], B = pos[r.b]; if (!A || !B) return; lines += `<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${relType(r.type)[2]}" stroke-width="3" stroke-linecap="round"/>`; });
+  const small = W < 420;
+  const nodes = C.map(c => { const [x, y, r] = pos[c.name]; const lbl = small && c.name.length > 9 ? c.name.slice(0, 8) + '…' : c.name; const below = y >= cy;
+    return `<g data-node="${esc(c.name)}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${r}" fill="${colorFor(c.name)}" stroke="var(--bg)" stroke-width="3"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="#111">${esc(c.name[0])}</text><text x="${x}" y="${below ? y + r + 15 : y - r - 7}" text-anchor="middle" font-size="12" fill="currentColor">${esc(lbl)}</text></g>`; }).join('');
+  svg.innerHTML = lines + nodes;
+}
+let mapObs = null;
+function bindMap() {
+  const svg = $('#relMap'); if (!svg) return;
+  if (mapObs) mapObs.disconnect(); mapObs = new ResizeObserver(drawMap); mapObs.observe(svg);
+  svg.onclick = e => { const g = e.target.closest('[data-node]'); if (g) editChar(g.dataset.node); };
+  $('#shScenes').onchange = e => { DB.settings.mapScenes = e.target.checked; save(); drawMap(); };
+  $('#addRel').onclick = () => {
+    const names = Object.values(cast()).sort((a, z) => z.words - a.words).map(c => c.name);
+    if (names.length < 2) return toast('You need at least two characters');
+    const opt = sel => names.map(n => `<option ${n === sel ? 'selected' : ''}>${esc(n)}</option>`).join('');
+    dialog(`<h3>New relationship</h3><label class="f">Character</label><select class="in" id="rA">${opt(names[0])}</select><label class="f">and</label><select class="in" id="rB">${opt(names[1])}</select>
+      <label class="f">Type</label><select class="in" id="rT">${REL_TYPES.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select><label class="f">How they feel about each other <span>Optional</span></label><input class="in" id="rN" placeholder="Married 15 years, still competing">`,
+      [['Cancel', null, 'ghost'], ['Add', d => ({ a: $('#rA', d).value, b: $('#rB', d).value, type: $('#rT', d).value, note: $('#rN', d).value })]]).then(r => { if (!r || r.a === r.b) return; (P.rels = P.rels || []).push(r); save(); renderCast(); });
+  };
+  $('#vCast').addEventListener('click', e => { const x = e.target.closest('[data-relx]'); if (x) { P.rels.splice(+x.dataset.relx, 1); save(); renderCast(); } });
+}
+
+/* ---------- daily goals, streaks and sprints ---------- */
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const wordsIn = s => (String(s || '').match(/\S+/g) || []).length;
+function logWords(before, after) {
+  const d = wordsIn(after) - wordsIn(before); if (d <= 0) return;
+  DB.log = DB.log || {}; DB.log[today()] = (DB.log[today()] || 0) + d;
+  if (SPRINT.on) SPRINT.words += d;
+}
+const goalWords = () => DB.settings.goal == null ? 250 : DB.settings.goal;
+function streak() {
+  const g = goalWords(); if (!g) return 0; const L = DB.log || {}; let n = 0; const d = new Date();
+  if ((L[today()] || 0) < g) d.setDate(d.getDate() - 1); // today isn't over yet
+  for (; ;) { const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); if ((L[k] || 0) >= g) { n++; d.setDate(d.getDate() - 1); } else break; }
+  return n;
+}
+function goalCardHTML() {
+  const g = goalWords(); if (!g) return '';
+  const t = (DB.log || {})[today()] || 0, s = streak(), pct = Math.min(100, t / g * 100);
+  const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); const w = (DB.log || {})[k] || 0; return `<span class="wd ${w >= g ? 'hit' : w ? 'some' : ''}" title="${k}: ${w} words">${'SMTWTFS'[d.getDay()]}</span>`; }).join('');
+  return `<button class="goal" id="goalCard"><div class="ring sm" style="--v:${pct};--c:${pct >= 100 ? 'var(--green)' : 'var(--red)'}"><b>${pct >= 100 ? '✓' : Math.round(pct) + '%'}</b></div>
+    <span class="grow"><b>${t} / ${g} words today</b><small>${s ? s + '-day streak' : 'Hit your goal to start a streak'}</small><span class="week">${days}</span></span></button>`;
+}
+function goalDlg() {
+  dialog(`<h3>Daily writing goal</h3><p class="mute small">New words you write each day, in any script. Hit it on consecutive days to build a streak. Set 0 to turn goals off.</p>
+    <div class="row">${[0, 100, 250, 500, 1000, 1500].map(n => `<button class="chip ${goalWords() === n ? 'on' : ''}" data-g="${n}">${n || 'Off'}</button>`).join('')}</div>
+    <label class="f">Or type your own</label><input class="in" type="number" id="gW" value="${goalWords()}" min="0" max="10000">`, [['Cancel', null, 'ghost'], ['Save', d => +$('#gW', d).value]]).then(v => { if (v == null || isNaN(v)) return; DB.settings.goal = clamp(v, 0, 10000); save(); if (!P && !SH) renderLib(); });
+  $('#dlg').onclick = e => { const b = e.target.closest('[data-g]'); if (b) $('#gW').value = b.dataset.g; };
+}
+const SPRINT = { on: false, end: 0, words: 0, t: 0, mins: 0 };
+function sprintDlg() {
+  if (SPRINT.on) return confirmDlg(`Stop the sprint? ${SPRINT.words} words so far.`, 'Stop').then(y => { if (y) endSprint(true); });
+  dialog(`<h3>Writing sprint</h3><p class="mute small">Write without stopping until the timer runs out. No editing, no second-guessing.</p><div class="row">${[5, 10, 15, 25, 45].map(n => `<button class="btn" data-sp="${n}">${n} min</button>`).join('')}</div>`, [['Cancel', null, 'ghost']]);
+  $('#dlg').onclick = e => { const b = e.target.closest('[data-sp]'); if (!b) return; closeDlg(); SPRINT.on = true; SPRINT.mins = +b.dataset.sp; SPRINT.end = Date.now() + SPRINT.mins * 60000; SPRINT.words = 0; clearInterval(SPRINT.t); SPRINT.t = setInterval(tickSprint, 1000); tickSprint(); writeAtEnd(); toast(`Sprint started: ${SPRINT.mins} minutes. Go!`); };
+}
+function tickSprint() {
+  const left = SPRINT.end - Date.now(), el = $('#sprintTag');
+  if (left <= 0) return endSprint();
+  const s = Math.ceil(left / 1000), txt = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} · ${SPRINT.words}w`;
+  if (el) el.textContent = txt; else { const bar = $('#sbar'); if (bar) { const b = document.createElement('button'); b.id = 'sprintTag'; b.className = 'nav sprint'; b.textContent = txt; b.onclick = sprintDlg; bar.insertBefore(b, bar.children[1]); } }
+}
+function endSprint(stopped) {
+  clearInterval(SPRINT.t); SPRINT.on = false; const el = $('#sprintTag'); if (el) el.remove();
+  const w = SPRINT.words;
+  dialog(`<h3>${stopped ? 'Sprint stopped' : 'Time!'}</h3><p style="font:600 40px var(--serif);margin:8px 0">${w} words</p><p class="mute">${w ? `About ${Math.round(w / Math.max(1, SPRINT.mins))} words a minute.` : 'Next time, just keep typing.'}</p>`, [['Done', null]]);
+}
+
+/* ---------- dual dialogue ---------- */
+function toggleDual(b) {
+  const i = blockIndex(b.id); let k = i - 1, prevSpeech = false;
+  while (k >= 0 && /[pd]/.test(P.blocks[k].t)) k--;
+  prevSpeech = k >= 0 && k < i - 1 && P.blocks[k].t === 'c';
+  if (!b.dual && !prevSpeech) return toast('Dual dialogue needs another speech right before this one');
+  pushUndo(true); b.dual = !b.dual; save(); marks(); refreshSug(); toast(b.dual ? 'Both speeches will print side by side' : 'Dual dialogue off');
+}
+
+</script>
+<script>
 /* Writers Room — library, navigation, menus, start-up. */
-const TABS = { script: renderScript, outline: renderOutline, scenes: renderScenes, cast: renderCast, bible: renderBible, coach: renderCoach };
-const VIEW_ID = { script: 'vScript', outline: 'vOutline', scenes: 'vScenes', cast: 'vCast', bible: 'vBible', coach: 'vCoach' };
+const TABS = { script: renderScript, outline: renderOutline, scenes: renderScenes, cast: renderCast, bible: renderBible, coach: renderCoach, prod: renderProd };
+const VIEW_ID = { script: 'vScript', outline: 'vOutline', scenes: 'vScenes', cast: 'vCast', bible: 'vBible', coach: 'vCoach', prod: 'vProd' };
 
 function setHeader() {
   const t = $('#ttl');
@@ -1509,9 +2450,10 @@ function setHeader() {
 function showView(id) { $$('main .view').forEach(v => v.hidden = v.id !== id); }
 function setTab(tab) {
   if (!P) return;
+  if (READ.on && tab !== 'script') stopRead();
   flush(); DB.settings.tab = tab; save();
   document.body.classList.remove('typing');
-  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab || (tab === 'prod' && b.dataset.tab === 'scenes')));
   showView(VIEW_ID[tab]); $('#findBtn').hidden = tab !== 'script'; $('#fab').hidden = tab !== 'script';
   TABS[tab]();
   growAll($('#' + VIEW_ID[tab]));
@@ -1519,12 +2461,14 @@ function setTab(tab) {
 }
 function openProject(id) {
   flush(); P = DB.projects.find(p => p.id === id); if (!P) return renderLib();
+  SH = null; DB.settings.show = null; UNDO.length = 0; REDO.length = 0;
   DB.settings.open = id; save();
   document.body.classList.remove('lib'); $('#back').hidden = false; setHeader();
   setTab(DB.settings.tab || 'script');
 }
 function closeProject() {
-  flush(); P = null; DB.settings.open = null; save();
+  if (READ.on) stopRead();
+  flush(); P = null; SH = null; DB.settings.open = null; DB.settings.show = null; save();
   document.body.classList.add('lib'); document.body.classList.remove('typing'); $('#back').hidden = true; $('#findBtn').hidden = true; $('#fab').hidden = true; setHeader(); renderLib();
 }
 
@@ -1539,13 +2483,19 @@ function renderLib() {
   <div class="hero"><h1>Your scripts</h1><p class="mute" style="margin:0">Write features, shorts and TV episodes in proper screenplay format, plan them beat by beat, and get coached as you go.</p>
   <div class="row"><button class="btn pri" id="newP">+ New script</button><button class="btn" id="impP">Import</button></div></div>
   ${recent && !q ? `<button class="cont" data-open="${recent.id}"><small>CONTINUE WRITING</small><b>${esc(recent.title || 'Untitled')}</b><span class="small mute">${layout(recent).pages.toFixed(1)} pages · edited ${timeAgo(recent.updated)}</span></button>` : ''}
+  ${goalCardHTML()}
   ${all.length > 4 ? `<div class="libtools"><input class="in" id="libq" placeholder="Search scripts" value="${esc(renderLib.q || '')}"></div>` : ''}
   ${list.length ? list.map(p => { const L = layout(p); return `<button class="proj" data-open="${p.id}"><span class="pg"><i></i></span><span class="grow"><b>${esc(p.title || 'Untitled')}</b><span class="small mute">${esc((FORMATS[p.format] || FORMATS.film).name)} · ${L.pages.toFixed(1)} pages · edited ${timeAgo(p.updated)}</span>${p.sample ? '<span class="chip" style="margin-top:6px">Sample to explore</span>' : ''}</span></button>`; }).join('')
       : '<div class="empty">No scripts yet. Start one, or import a Fountain or Final Draft file.</div>'}
+  <div class="libsec"><h2>Shows</h2><button class="btn sm" id="newS">+ New show</button></div>
+  ${(DB.shows || []).length ? DB.shows.slice().sort((a, z) => z.updated - a.updated).map(s => `<button class="proj show" data-show="${s.id}"><span class="pg"><i></i></span><span class="grow"><b>${esc(s.title)}</b><span class="small mute">${s.eps.length} episodes · ${s.eps.filter(e => e.pid).length} written · ${esc((FORMATS[s.format] || FORMATS.anim).name)}</span></span></button>`).join('')
+      : '<p class="mute small">Plan a whole season: episodes, character arcs and running gags, then write each episode.</p>'}
   </div>`;
+  $('#newS').onclick = newShowDialog;
+  if ($('#goalCard')) $('#goalCard').onclick = goalDlg;
   $('#newP').onclick = newProjectDialog; $('#impP').onclick = importMenu;
   const lq = $('#libq'); if (lq) lq.oninput = () => { renderLib.q = lq.value; renderLib(); const n = $('#libq'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
-  $('#vLib').onclick = e => { const b = e.target.closest('[data-open]'); if (b) openProject(b.dataset.open); };
+  $('#vLib').onclick = e => { const b = e.target.closest('[data-open]'); if (b) return openProject(b.dataset.open); const s = e.target.closest('[data-show]'); if (s) openShow(s.dataset.show); };
 }
 function newProjectDialog() {
   let format = 'film';
@@ -1568,12 +2518,17 @@ function newProjectDialog() {
 /* ---------- menus ---------- */
 function projectMenu() {
   if (!P) return openMenu([
-    ['New script', newProjectDialog], ['Import a script', importMenu], null,
+    ['New script', newProjectDialog], ['New show (season planner)', newShowDialog], ['Import a script', importMenu], null,
+    ['Sync phone and computer', syncDlg, Sync.cfg().token ? 'On' : 'Keep scripts the same on every device'], ['Daily writing goal', goalDlg, goalWords() ? goalWords() + ' words a day' : 'Off'], null,
     ['Save a backup of everything', backup, 'Keep it somewhere safe, like Google Drive'], ['Restore a backup', restoreBackup], null,
     ['About', aboutDlg]
   ]);
   openMenu([
-    ['Export / share', exportMenu, 'PDF-ready pages, Fountain for Final Draft, text'],
+    ['Export / share', exportMenu, 'PDF, Final Draft, Fountain, text'],
+    ['Table read', startRead, 'Hear the script read aloud, a voice for every character'],
+    ['Writing sprint', sprintDlg, SPRINT.on ? 'Running' : 'Race the clock'],
+    ['Production', () => setTab('prod'), 'Breakdowns, stripboard schedule, call sheets'],
+    ['Revisions', revisionDlg, P.rev && P.rev.on ? 'Marking changes in ' + REV[P.rev.level][0] : 'Coloured revisions, starred changes, locked scene numbers'],
     ['Save this version', () => dialog('<h3>Save this version</h3><label class="f">Name</label><input class="in" id="sv" value="Draft ' + ((P.snaps || []).length + 1) + '">', [['Cancel', null, 'ghost'], ['Save', d => $('#sv', d).value || 'Saved version']]).then(l => { if (l) { snapshot(l); toast('Version saved'); } }), 'A copy you can go back to'],
     ['Versions', versionsDlg, (P.snaps || []).length + ' saved'],
     ['Find and replace', findDialog],
@@ -1584,8 +2539,10 @@ function projectMenu() {
     ['Change format', changeFormat, fmt().name],
     ['Keyboard and editing help', helpDlg],
     null,
+    ['Daily writing goal', goalDlg], ['Sync phone and computer', syncDlg, Sync.cfg().token ? 'On' : 'Off'],
+    null,
     ['Duplicate script', () => { const c = JSON.parse(JSON.stringify(P)); c.id = uid(); c.title += ' (copy)'; c.snaps = []; c.created = c.updated = Date.now(); delete c.sample; DB.projects.unshift(c); save(true); openProject(c.id); toast('Duplicated'); }],
-    ['Delete script', () => confirmDlg(`Delete "${P.title}"? This can't be undone unless you have a backup.`, 'Delete').then(y => { if (y) { DB.projects = DB.projects.filter(p => p.id !== P.id); save(true); closeProject(); toast('Deleted'); } })],
+    ['Delete script', () => confirmDlg(`Delete "${P.title}"? This can't be undone unless you have a backup.`, 'Delete').then(y => { if (y) { DB.tomb = DB.tomb || {}; DB.tomb[P.id] = Date.now(); (DB.shows || []).forEach(s => s.eps.forEach(e => { if (e.pid === P.id) delete e.pid; })); DB.projects = DB.projects.filter(p => p.id !== P.id); save(true); closeProject(); toast('Deleted'); } })],
     ['Back to all scripts', closeProject]
   ]);
 }
@@ -1643,7 +2600,7 @@ function addSample() {
 function init() {
   load();
   if (!DB.projects.length && !DB.settings.seeded) { addSample(); DB.settings.seeded = true; save(true); }
-  bindEditor();
+  bindEditor(); bindPlayer(); syncDot();
   $('#tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); };
   $('#back').onclick = closeProject;
   $('#menuBtn').onclick = projectMenu;
@@ -1669,8 +2626,11 @@ function init() {
   if (window.visualViewport) { const fit = () => { const kb = $('#kb'); const off = innerHeight - visualViewport.height - visualViewport.offsetTop; kb.style.bottom = Math.max(0, off) + 'px'; }; visualViewport.addEventListener('resize', fit); visualViewport.addEventListener('scroll', fit); }
   // phone back button (Android): close dialogs, leave the editor, then go to the library
   history.pushState({ wr: 1 }, '');
-  addEventListener('popstate', () => { if (!$('#dlg').hidden) closeDlg(null); else if (document.body.classList.contains('typing')) { document.activeElement && document.activeElement.blur(); document.body.classList.remove('typing'); } else if (P) closeProject(); else { history.back(); return; } history.pushState({ wr: 1 }, ''); });
-  if (DB.settings.open && DB.projects.some(p => p.id === DB.settings.open)) openProject(DB.settings.open); else renderLib();
+  addEventListener('popstate', () => { if (READ.on) stopRead(); else if (!$('#dlg').hidden) closeDlg(null); else if (document.body.classList.contains('typing')) { document.activeElement && document.activeElement.blur(); document.body.classList.remove('typing'); } else if (P || SH) closeProject(); else { history.back(); return; } history.pushState({ wr: 1 }, ''); });
+  if (DB.settings.open && DB.projects.some(p => p.id === DB.settings.open)) openProject(DB.settings.open);
+  else if (DB.settings.show && (DB.shows || []).some(s => s.id === DB.settings.show)) openShow(DB.settings.show);
+  else renderLib();
+  Sync.run();
 }
 init();
 

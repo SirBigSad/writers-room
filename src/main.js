@@ -1,6 +1,6 @@
 /* Writers Room — library, navigation, menus, start-up. */
-const TABS = { script: renderScript, outline: renderOutline, scenes: renderScenes, cast: renderCast, bible: renderBible, coach: renderCoach };
-const VIEW_ID = { script: 'vScript', outline: 'vOutline', scenes: 'vScenes', cast: 'vCast', bible: 'vBible', coach: 'vCoach' };
+const TABS = { script: renderScript, outline: renderOutline, scenes: renderScenes, cast: renderCast, bible: renderBible, coach: renderCoach, prod: renderProd };
+const VIEW_ID = { script: 'vScript', outline: 'vOutline', scenes: 'vScenes', cast: 'vCast', bible: 'vBible', coach: 'vCoach', prod: 'vProd' };
 
 function setHeader() {
   const t = $('#ttl');
@@ -10,9 +10,10 @@ function setHeader() {
 function showView(id) { $$('main .view').forEach(v => v.hidden = v.id !== id); }
 function setTab(tab) {
   if (!P) return;
+  if (READ.on && tab !== 'script') stopRead();
   flush(); DB.settings.tab = tab; save();
   document.body.classList.remove('typing');
-  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab || (tab === 'prod' && b.dataset.tab === 'scenes')));
   showView(VIEW_ID[tab]); $('#findBtn').hidden = tab !== 'script'; $('#fab').hidden = tab !== 'script';
   TABS[tab]();
   growAll($('#' + VIEW_ID[tab]));
@@ -20,12 +21,14 @@ function setTab(tab) {
 }
 function openProject(id) {
   flush(); P = DB.projects.find(p => p.id === id); if (!P) return renderLib();
+  SH = null; DB.settings.show = null; UNDO.length = 0; REDO.length = 0;
   DB.settings.open = id; save();
   document.body.classList.remove('lib'); $('#back').hidden = false; setHeader();
   setTab(DB.settings.tab || 'script');
 }
 function closeProject() {
-  flush(); P = null; DB.settings.open = null; save();
+  if (READ.on) stopRead();
+  flush(); P = null; SH = null; DB.settings.open = null; DB.settings.show = null; save();
   document.body.classList.add('lib'); document.body.classList.remove('typing'); $('#back').hidden = true; $('#findBtn').hidden = true; $('#fab').hidden = true; setHeader(); renderLib();
 }
 
@@ -40,13 +43,19 @@ function renderLib() {
   <div class="hero"><h1>Your scripts</h1><p class="mute" style="margin:0">Write features, shorts and TV episodes in proper screenplay format, plan them beat by beat, and get coached as you go.</p>
   <div class="row"><button class="btn pri" id="newP">+ New script</button><button class="btn" id="impP">Import</button></div></div>
   ${recent && !q ? `<button class="cont" data-open="${recent.id}"><small>CONTINUE WRITING</small><b>${esc(recent.title || 'Untitled')}</b><span class="small mute">${layout(recent).pages.toFixed(1)} pages · edited ${timeAgo(recent.updated)}</span></button>` : ''}
+  ${goalCardHTML()}
   ${all.length > 4 ? `<div class="libtools"><input class="in" id="libq" placeholder="Search scripts" value="${esc(renderLib.q || '')}"></div>` : ''}
   ${list.length ? list.map(p => { const L = layout(p); return `<button class="proj" data-open="${p.id}"><span class="pg"><i></i></span><span class="grow"><b>${esc(p.title || 'Untitled')}</b><span class="small mute">${esc((FORMATS[p.format] || FORMATS.film).name)} · ${L.pages.toFixed(1)} pages · edited ${timeAgo(p.updated)}</span>${p.sample ? '<span class="chip" style="margin-top:6px">Sample to explore</span>' : ''}</span></button>`; }).join('')
       : '<div class="empty">No scripts yet. Start one, or import a Fountain or Final Draft file.</div>'}
+  <div class="libsec"><h2>Shows</h2><button class="btn sm" id="newS">+ New show</button></div>
+  ${(DB.shows || []).length ? DB.shows.slice().sort((a, z) => z.updated - a.updated).map(s => `<button class="proj show" data-show="${s.id}"><span class="pg"><i></i></span><span class="grow"><b>${esc(s.title)}</b><span class="small mute">${s.eps.length} episodes · ${s.eps.filter(e => e.pid).length} written · ${esc((FORMATS[s.format] || FORMATS.anim).name)}</span></span></button>`).join('')
+      : '<p class="mute small">Plan a whole season: episodes, character arcs and running gags, then write each episode.</p>'}
   </div>`;
+  $('#newS').onclick = newShowDialog;
+  if ($('#goalCard')) $('#goalCard').onclick = goalDlg;
   $('#newP').onclick = newProjectDialog; $('#impP').onclick = importMenu;
   const lq = $('#libq'); if (lq) lq.oninput = () => { renderLib.q = lq.value; renderLib(); const n = $('#libq'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
-  $('#vLib').onclick = e => { const b = e.target.closest('[data-open]'); if (b) openProject(b.dataset.open); };
+  $('#vLib').onclick = e => { const b = e.target.closest('[data-open]'); if (b) return openProject(b.dataset.open); const s = e.target.closest('[data-show]'); if (s) openShow(s.dataset.show); };
 }
 function newProjectDialog() {
   let format = 'film';
@@ -69,12 +78,17 @@ function newProjectDialog() {
 /* ---------- menus ---------- */
 function projectMenu() {
   if (!P) return openMenu([
-    ['New script', newProjectDialog], ['Import a script', importMenu], null,
+    ['New script', newProjectDialog], ['New show (season planner)', newShowDialog], ['Import a script', importMenu], null,
+    ['Sync phone and computer', syncDlg, Sync.cfg().token ? 'On' : 'Keep scripts the same on every device'], ['Daily writing goal', goalDlg, goalWords() ? goalWords() + ' words a day' : 'Off'], null,
     ['Save a backup of everything', backup, 'Keep it somewhere safe, like Google Drive'], ['Restore a backup', restoreBackup], null,
     ['About', aboutDlg]
   ]);
   openMenu([
-    ['Export / share', exportMenu, 'PDF-ready pages, Fountain for Final Draft, text'],
+    ['Export / share', exportMenu, 'PDF, Final Draft, Fountain, text'],
+    ['Table read', startRead, 'Hear the script read aloud, a voice for every character'],
+    ['Writing sprint', sprintDlg, SPRINT.on ? 'Running' : 'Race the clock'],
+    ['Production', () => setTab('prod'), 'Breakdowns, stripboard schedule, call sheets'],
+    ['Revisions', revisionDlg, P.rev && P.rev.on ? 'Marking changes in ' + REV[P.rev.level][0] : 'Coloured revisions, starred changes, locked scene numbers'],
     ['Save this version', () => dialog('<h3>Save this version</h3><label class="f">Name</label><input class="in" id="sv" value="Draft ' + ((P.snaps || []).length + 1) + '">', [['Cancel', null, 'ghost'], ['Save', d => $('#sv', d).value || 'Saved version']]).then(l => { if (l) { snapshot(l); toast('Version saved'); } }), 'A copy you can go back to'],
     ['Versions', versionsDlg, (P.snaps || []).length + ' saved'],
     ['Find and replace', findDialog],
@@ -85,8 +99,10 @@ function projectMenu() {
     ['Change format', changeFormat, fmt().name],
     ['Keyboard and editing help', helpDlg],
     null,
+    ['Daily writing goal', goalDlg], ['Sync phone and computer', syncDlg, Sync.cfg().token ? 'On' : 'Off'],
+    null,
     ['Duplicate script', () => { const c = JSON.parse(JSON.stringify(P)); c.id = uid(); c.title += ' (copy)'; c.snaps = []; c.created = c.updated = Date.now(); delete c.sample; DB.projects.unshift(c); save(true); openProject(c.id); toast('Duplicated'); }],
-    ['Delete script', () => confirmDlg(`Delete "${P.title}"? This can't be undone unless you have a backup.`, 'Delete').then(y => { if (y) { DB.projects = DB.projects.filter(p => p.id !== P.id); save(true); closeProject(); toast('Deleted'); } })],
+    ['Delete script', () => confirmDlg(`Delete "${P.title}"? This can't be undone unless you have a backup.`, 'Delete').then(y => { if (y) { DB.tomb = DB.tomb || {}; DB.tomb[P.id] = Date.now(); (DB.shows || []).forEach(s => s.eps.forEach(e => { if (e.pid === P.id) delete e.pid; })); DB.projects = DB.projects.filter(p => p.id !== P.id); save(true); closeProject(); toast('Deleted'); } })],
     ['Back to all scripts', closeProject]
   ]);
 }
@@ -144,7 +160,7 @@ function addSample() {
 function init() {
   load();
   if (!DB.projects.length && !DB.settings.seeded) { addSample(); DB.settings.seeded = true; save(true); }
-  bindEditor();
+  bindEditor(); bindPlayer(); syncDot();
   $('#tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); };
   $('#back').onclick = closeProject;
   $('#menuBtn').onclick = projectMenu;
@@ -170,7 +186,10 @@ function init() {
   if (window.visualViewport) { const fit = () => { const kb = $('#kb'); const off = innerHeight - visualViewport.height - visualViewport.offsetTop; kb.style.bottom = Math.max(0, off) + 'px'; }; visualViewport.addEventListener('resize', fit); visualViewport.addEventListener('scroll', fit); }
   // phone back button (Android): close dialogs, leave the editor, then go to the library
   history.pushState({ wr: 1 }, '');
-  addEventListener('popstate', () => { if (!$('#dlg').hidden) closeDlg(null); else if (document.body.classList.contains('typing')) { document.activeElement && document.activeElement.blur(); document.body.classList.remove('typing'); } else if (P) closeProject(); else { history.back(); return; } history.pushState({ wr: 1 }, ''); });
-  if (DB.settings.open && DB.projects.some(p => p.id === DB.settings.open)) openProject(DB.settings.open); else renderLib();
+  addEventListener('popstate', () => { if (READ.on) stopRead(); else if (!$('#dlg').hidden) closeDlg(null); else if (document.body.classList.contains('typing')) { document.activeElement && document.activeElement.blur(); document.body.classList.remove('typing'); } else if (P || SH) closeProject(); else { history.back(); return; } history.pushState({ wr: 1 }, ''); });
+  if (DB.settings.open && DB.projects.some(p => p.id === DB.settings.open)) openProject(DB.settings.open);
+  else if (DB.settings.show && (DB.shows || []).some(s => s.id === DB.settings.show)) openShow(DB.settings.show);
+  else renderLib();
+  Sync.run();
 }
 init();

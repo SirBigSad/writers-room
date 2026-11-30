@@ -32,6 +32,7 @@ function parseFountain(text) {
     if (prevBlank && isHeading(line)) { push('h', line.replace(/\s+#[^#]+#$/, '')); continue; }
     if (prevBlank && /^[A-Z0-9 .\-']+TO:$/.test(line) && !nextLine) { push('t', line); continue; }
     if (/^!/.test(line)) { push('a', line.slice(1)); continue; }
+    if (/^@/.test(line) && /\^$/.test(line) || (prevBlank && /\^$/.test(line) && line.replace(/\s*\^$/, '') === line.replace(/\s*\^$/, '').toUpperCase())) { push('c', line.replace(/^@/, '').replace(/\s*\^$/, '')); out[out.length - 1].dual = true; inDialog = true; continue; }
     if (/^@/.test(line) || (prevBlank && nextLine && line === line.toUpperCase() && /[A-Z]/.test(line) && !/^[^A-Z]*$/.test(line) && line.length < 45 && !/[.!?:]$/.test(line.replace(/\(.*\)/, '').trim()))) {
       push('c', line.replace(/^@/, '').replace(/\s*\^$/, '')); inDialog = true; continue;
     }
@@ -56,7 +57,7 @@ function toFountain(p = P) {
     if (!tight) o.push('');
     if (b.t === 'h') o.push(isHeading(x) ? U(x) : '.' + U(x));
     else if (b.t === 'a') o.push(x && x === U(x) && /[A-Z]/.test(x) ? '!' + x : x);
-    else if (b.t === 'c') o.push(/[a-z]/.test(x) || !/[A-Z]/.test(x) ? '@' + U(x) : U(x));
+    else if (b.t === 'c') o.push((/[a-z]/.test(x) || !/[A-Z]/.test(x) ? '@' + U(x) : U(x)) + (b.dual ? ' ^' : ''));
     else if (b.t === 'p') o.push('(' + x.replace(/^\(|\)$/g, '') + ')');
     else if (b.t === 'd') o.push(x);
     else if (b.t === 't') o.push(/TO:$/.test(U(x)) ? U(x) : '> ' + U(x));
@@ -70,14 +71,14 @@ function toFountain(p = P) {
 
 /* ---------- print-ready pages ---------- */
 function toPrintHTML(p = P) {
-  const L = layout(p), tp = p.titlePage || {}, multi = !!FORMATS[p.format].multi; let sn = 0;
+  const L = layout(p), tp = p.titlePage || {}, multi = !!FORMATS[p.format].multi, nums = sceneNums(p);
   const pages = [[]];
   p.blocks.forEach(b => { if (b.t === 'n') return; const m = L.per[b.id]; if (m && m.brk) pages.push([]); pages[pages.length - 1].push(b); });
   const cls = { h: 'h', a: 'a', c: 'c', p: 'p', d: 'd', t: 't', s: 's', b: 'b' };
   const body = pages.map((pg, k) => `<section class="pg">${k ? `<div class="num">${k + 1}.</div>` : ''}${pg.map((b, j) => {
     let x = esc(EL[b.t].caps ? U(b.x) : b.x).replace(/\n/g, '<br>');
     if (b.t === 'p') x = '(' + x.replace(/^\(|\)$/g, '') + ')';
-    if (b.t === 'h' && DB.settings.sceneNums) { sn++; return `<p class="h${j ? '' : ' first'}"><span class="sn l">${sn}</span>${x}<span class="sn r">${sn}</span></p>`; }
+    if (b.t === 'h' && DB.settings.sceneNums) { const sn = esc(nums[b.id]); return `<p class="h${j ? '' : ' first'}"><span class="sn l">${sn}</span>${x}<span class="sn r">${sn}</span></p>`; }
     return `<p class="${cls[b.t]}${j ? '' : ' first'}">${x || '&nbsp;'}</p>`;
   }).join('')}</section>`).join('');
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(p.title)}</title><style>
@@ -124,6 +125,8 @@ const safeName = s => (s || 'script').replace(/[^\w\- ]+/g, '').trim().replace(/
 
 function exportMenu() {
   openMenu([
+    ['PDF', exportPDF, 'Industry-format pages, ready to send or print'],
+    ['Final Draft (.fdx)', () => saveFile(safeName(P.title) + '.fdx', 'application/xml', toFDX()), 'Opens directly in Final Draft'],
     ['Print-ready pages (.html)', () => saveFile(safeName(P.title) + '.html', 'text/html', toPrintHTML()), 'Open it in Chrome and choose Print → Save as PDF for an industry-format PDF'],
     ['Fountain (.fountain)', () => saveFile(safeName(P.title) + '.fountain', 'text/plain', toFountain()), 'Opens in Final Draft, Highland, WriterDuet, Fade In and more'],
     ['Plain text (.txt)', () => saveFile(safeName(P.title) + '.txt', 'text/plain', toPlain())],

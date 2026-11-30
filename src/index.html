@@ -240,6 +240,44 @@ body.typing .fab,body.lib .fab{display:none}
   .stats{grid-template-columns:repeat(2,1fr)}
   .cards{grid-template-columns:minmax(0,1fr)}
 }
+/* ---------- build 4: shows, table read, production, extras ---------- */
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.syncdot{width:10px;height:10px;border-radius:50%;background:var(--green);flex:none}.syncdot.busy{background:var(--gold)}.syncdot.err{background:var(--red)}
+.libsec{display:flex;align-items:center;gap:8px;margin:22px 0 10px}.libsec h2{margin:0;flex:1}
+.proj.show .pg{background:#2a3b5c}.proj.show .pg::before{background:repeating-linear-gradient(90deg,#7fb2ff 0 8px,#0000 8px 11px);inset:22px 8px 30px}.proj.show .pg i{background:var(--blue)}
+.arcrow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:4px;scroll-snap-type:x mandatory}
+.arccell{scroll-snap-align:start;text-align:left;background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:10px;min-height:84px;display:flex;flex-direction:column;gap:4px}
+.arccell b{font-size:12px;color:var(--mute)}.arccell span{font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.arccell.on{border-style:solid;border-color:var(--blue)}
+.castrow{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}.castrow .btn{justify-self:start}
+.bdrow,.strip{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--c,#f4f1e8);color:#1d1d1f;border:0;border-radius:10px;padding:10px 12px;margin-bottom:6px;min-height:52px}
+.bdrow b,.strip b{display:block;font:700 13.5px/1.25 var(--mono);text-transform:uppercase}
+.bdrow small,.strip small{display:block;font-size:12.5px;color:#55534d}
+.bdrow .sn,.strip .sn{font:700 15px var(--mono);min-width:30px}
+.strip .grip{font-size:22px;color:#55534d;padding:6px 4px;touch-action:none;cursor:grab;user-select:none}
+.strip.dbreak b{display:inline}.strip.dbreak{background:#0d0e11;color:var(--ink);border:1px solid var(--line)}.strip.dbreak .grip{color:var(--mute)}
+.dfields{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.dfields .in{min-height:36px;padding:4px 8px;font-size:14px;width:auto;flex:1;min-width:120px}
+.dragging{opacity:.35}.drop-before{box-shadow:0 -3px 0 var(--red)}.drop-after{box-shadow:0 3px 0 var(--red)}
+.scard .grip{position:absolute;left:50%;top:-4px;transform:translateX(-50%);font-size:20px;color:#6a675f;padding:0 14px;touch-action:none;cursor:grab;user-select:none;line-height:1}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th,.tbl td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}.tbl th{color:var(--mute);font-weight:600;font-size:12.5px}.tbl .num{text-align:right;white-space:nowrap}
+.mapfig{min-height:360px;background:var(--panel);border:1px solid var(--line);border-radius:16px;position:relative}.mapfig svg{position:absolute;inset:0;width:100%;height:100%;color:var(--ink)}
+.goal{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:16px}
+.goal b{display:block}.goal small{display:block;color:var(--mute);font-size:13px}
+.ring.sm{width:60px;height:60px}.ring.sm b{width:46px;height:46px;font:600 15px var(--sans)}
+.week{display:flex;gap:4px;margin-top:6px}.wd{width:22px;height:22px;border-radius:6px;background:var(--panel2);display:grid;place-items:center;font-size:11px;color:var(--mute)}.wd.some{background:#5a3530;color:var(--ink)}.wd.hit{background:var(--green);color:#111}
+.nav.sprint{background:var(--red);border-color:var(--red);color:#fff;font-variant-numeric:tabular-nums}
+.el[data-rev]{background-image:linear-gradient(to left,var(--rc) 4px,#0000 4px)}
+.el.dualc{border-left:3px solid var(--blue);padding-left:8px}
+.el.dualc.t-c::after{content:" ⇄ dual";font:600 11px var(--sans);color:#3f6fb5;text-transform:none}
+.el.reading{background:#7fb2ff33;box-shadow:-6px 0 0 #7fb2ff33,6px 0 0 #7fb2ff33}
+#player{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--panel);border-top:1px solid var(--line);padding:10px 12px calc(10px + var(--safe-b));display:grid;gap:8px;box-shadow:0 -10px 30px #0008}
+body.reading nav.tabs,body.reading .fab{display:none}
+.plwho{display:flex;gap:10px;align-items:center}.plwho .av{width:38px;height:38px;font-size:16px}.plwho b{display:block}.plwho small{color:var(--mute);font-size:13px}
+.plbtns{display:flex;gap:8px;align-items:center}.plbtns button{background:var(--panel2);border:1px solid var(--line);border-radius:12px;min-height:46px;min-width:46px;padding:0 12px;display:grid;place-items:center}
+.plbtns .big{background:var(--red);border-color:var(--red);color:#fff;min-width:60px}
+.plbtns button:nth-child(4){margin-left:auto}
+.vrow{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ep .in{font-size:16px}
 @keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){#dlg{animation:none}.beat .hd .chev{transition:none}}
 </style>
@@ -249,6 +287,7 @@ body.typing .fab,body.lib .fab{display:none}
   <header class="top">
     <button class="ib" id="back" aria-label="All scripts" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="ttl" id="ttl"><b>Writers Room</b><small>Movies and shows, start to finish</small></div>
+    <span class="syncdot" id="syncDot" hidden title="Sync"></span>
     <button class="ib" id="findBtn" aria-label="Find" hidden><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
     <button class="ib" id="menuBtn" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
   </header>
@@ -268,10 +307,13 @@ body.typing .fab,body.lib .fab{display:none}
     <section class="view" id="vCast" hidden></section>
     <section class="view" id="vBible" hidden></section>
     <section class="view" id="vCoach" hidden></section>
+    <section class="view" id="vShow" hidden></section>
+    <section class="view" id="vProd" hidden></section>
   </main>
 </div>
 <div id="kb"><div class="rowx sug" id="kbSug"></div><div class="bot"><div class="rowx els" id="kbEls"></div><div class="fixed"><button data-k="undo" aria-label="Undo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button><button data-k="enter" class="go" aria-label="New line"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5v7a3 3 0 01-3 3H5"/><path d="M9 11l-4 4 4 4"/></svg></button><button data-k="done" aria-label="Done"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div></div></div>
 <button class="fab" id="fab" aria-label="Write" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
+<div id="player" hidden></div>
 <div id="scrim" hidden></div>
 <div id="dlg" role="dialog" aria-modal="true" hidden></div>
 <div id="toast" role="status"></div>
@@ -282,6 +324,12 @@ body.typing .fab,body.lib .fab{display:none}
 <script src="plan.js"></script>
 <script src="coach.js"></script>
 <script src="io.js"></script>
+<script src="pdf.js"></script>
+<script src="prod.js"></script>
+<script src="read.js"></script>
+<script src="show.js"></script>
+<script src="sync.js"></script>
+<script src="extras.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

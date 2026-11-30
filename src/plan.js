@@ -58,20 +58,20 @@ function chooseStructure() {
 /* ---------- Scenes ---------- */
 const CARD_COLORS = ['#7fb2ff', '#ff5d4d', '#6fd3a0', '#ffcf5c', '#c49bff', '#ff9ad5'];
 function renderScenes() {
-  const sc = scenes(), S = struct();
+  const sc = scenes(), S = struct(), nums = sceneNums();
   const q = (renderScenes.q || '').toUpperCase();
   let lastAct = null;
   const list = sc.filter(s => !q || s.heading.includes(q) || [...s.chars].some(c => c.includes(q)) || (s.meta.syn || '').toUpperCase().includes(q));
   $('#vScenes').innerHTML = `<div class="wrap">
-    <div class="row"><h1 class="grow" style="margin:0">Scenes</h1><button class="btn sm pri" id="addScene">+ Scene</button></div>
-    <p class="mute">Your script as index cards. Write a one-line summary, colour-code, link to a beat, and reorder whole scenes.</p>
+    <div class="row"><h1 class="grow" style="margin:0">Scenes</h1><button class="btn sm" id="goProd">Production</button><button class="btn sm pri" id="addScene">+ Scene</button></div>
+    <p class="mute">Your script as index cards. Drag a card by its ⠿ handle to move the whole scene. Write a summary, colour-code it, link it to a beat.</p>
     <input class="in" id="scq" placeholder="Search scenes, characters, summaries" value="${esc(renderScenes.q || '')}" style="margin-bottom:12px">
     ${sc.length ? '' : '<div class="empty">No scenes yet. Add a scene heading in the Script tab, or tap + Scene.</div>'}
     <div class="cards">${list.map(s => {
       const hd = s.act && s.act !== lastAct ? `<div class="secthd">${esc(s.act)}</div>` : ''; lastAct = s.act;
       const who = [...new Set([...s.chars, ...s.mentions])];
-      return hd + `<div class="scard" style="--c:${s.meta.color || '#cfc9bc'}" data-sid="${s.id}">
-        <span class="num">${s.n}</span><div class="sh">${esc(s.heading)}</div>
+      return hd + `<div class="scard" style="--c:${s.meta.color || '#cfc9bc'}" data-sid="${s.id}" data-n="${s.n - 1}">
+        ${q ? '' : '<span class="grip" aria-label="Drag to move">⠿</span>'}<span class="num">${esc(nums[s.id])}</span><div class="sh">${esc(s.heading)}</div>
         <div class="meta">p.${s.page} · ${fmtPages(s.len)} pg${s.meta.beat && S.beats.find(b => b[0] === s.meta.beat) ? ' · ' + esc(S.beats.find(b => b[0] === s.meta.beat)[1]) : ''}</div>
         ${who.length ? `<div class="chips">${who.slice(0, 6).map(n => `<span>${esc(n)}</span>`).join('')}</div>` : ''}
         <textarea data-syn="${s.id}" placeholder="What happens? What changes?">${esc(s.meta.syn || '')}</textarea>
@@ -90,6 +90,8 @@ function renderScenes() {
     else if (t.dataset.mv) moveScene(t.dataset.mv, +t.dataset.d);
     else if (t.dataset.col) pickColor(t.dataset.col);
   };
+  $('#goProd').onclick = () => setTab('prod');
+  if (!q) makeSortable($('#vScenes .cards'), '.scard', '.grip', (from, to) => { moveSceneTo(from, to); renderScenes(); toast('Scene moved'); });
   $('#addScene').onclick = () => { const b = { id: uid(), t: 'h', x: '' }; P.blocks.push(b, { id: uid(), t: 'a', x: '' }); save(); pendingFocus = [b.id, 0]; setTab('script'); };
 }
 const meta = id => P.sceneMeta[id] = P.sceneMeta[id] || {};
@@ -109,16 +111,22 @@ function moveScene(id, d) {
 
 /* ---------- Cast ---------- */
 function renderCast() {
+  if (renderCast.seg === 'map') {
+    $('#vCast').innerHTML = `<div class="wrap"><h1>Cast</h1><div class="segs"><button data-cseg="list">List</button><button data-cseg="map" class="on">Relationship map</button></div>${castMapHTML()}</div>`;
+    $('#vCast').onclick = e => { const s = e.target.closest('[data-cseg]'); if (s) { renderCast.seg = s.dataset.cseg; renderCast(); } };
+    bindMap(); return;
+  }
   const C = cast(), list = Object.values(C).sort((a, z) => z.words - a.words || a.name.localeCompare(z.name));
   const max = Math.max(1, ...list.map(c => c.words)), sc = scenes();
   $('#vCast').innerHTML = `<div class="wrap">
     <div class="row"><h1 class="grow" style="margin:0">Cast</h1><button class="btn sm pri" id="addChar">+ Character</button></div>
+    <div class="segs" style="margin-top:12px"><button data-cseg="list" class="on">List</button><button data-cseg="map">Relationship map</button></div>
     <p class="mute">Everyone who speaks shows up here automatically. Give the main ones a profile: what they want, what they need, and how they talk.</p>
     ${list.length ? '' : '<div class="empty">No characters yet. Type a character name in the script, or add one here.</div>'}
     <div class="cast">${list.map(c => { const pr = P.chars[c.name] || {}; return `<button class="who" data-ch="${esc(c.name)}">
       <span class="av" style="background:${colorFor(c.name)}">${esc(c.name[0] || '?')}</span>
       <span class="grow"><b>${esc(c.name)}</b><span class="small mute">${esc(pr.role || 'No role yet')} · ${c.speeches} speeches · ${c.scenes.size}/${sc.length} scenes</span><span class="bar"><i style="width:${c.words / max * 100}%"></i></span></span></button>`; }).join('')}</div></div>`;
-  $('#vCast').onclick = e => { const b = e.target.closest('[data-ch]'); if (b) editChar(b.dataset.ch); };
+  $('#vCast').onclick = e => { const s = e.target.closest('[data-cseg]'); if (s) { renderCast.seg = s.dataset.cseg; renderCast(); return; } const b = e.target.closest('[data-ch]'); if (b) editChar(b.dataset.ch); };
   $('#addChar').onclick = () => dialog(`<h3>New character</h3><label class="f">Name</label><input class="in" id="nc" autocapitalize="characters">`, [['Cancel', null, 'ghost'], ['Add', d => cleanName($('#nc', d).value)]]).then(n => { if (!n) return; P.chars[n] = P.chars[n] || {}; save(); editChar(n); });
 }
 const CHAR_FIELDS = [
@@ -191,7 +199,9 @@ function bibleFields() {
 }
 function renderBible() {
   const B = P.bible, tp = P.titlePage;
+  const show = P.showId && (DB.shows || []).find(s => s.id === P.showId);
   $('#vBible').innerHTML = `<div class="wrap"><h1>Story bible</h1><p class="mute">Everything about the story that isn't the script. Saved as you type.</p>
+  ${show ? `<button class="cont" id="toShow"><small>PART OF A SHOW</small><b>${esc(show.title)}</b><span class="small mute">Episode ${show.eps.findIndex(e => e.id === P.epId) + 1} · open the season planner</span></button>` : ''}
   <div class="card"><h3>Title page</h3>
     <label class="f">Title</label><input class="in" data-tp="title" value="${esc(P.title)}">
     ${fmt().kind === 'tv' ? `<label class="f">Episode title</label><input class="in" data-tp="episode" value="${esc(tp.episode || '')}">` : ''}
@@ -203,6 +213,7 @@ function renderBible() {
   </div>
   ${bibleFields().map(([h, fs]) => `<div class="card"><h3>${h}</h3>${fs.map(([k, l, ph]) => `<label class="f">${l}</label><textarea class="in" data-bb="${k}" placeholder="${esc(ph)}">${esc(B[k] || '')}</textarea>`).join('')}</div>`).join('')}
   </div>`;
+  if ($('#toShow')) $('#toShow').onclick = () => openShow(P.showId);
   $('#vBible').oninput = e => {
     const t = e.target;
     if (t.dataset.bb) { P.bible[t.dataset.bb] = t.value; save(); }

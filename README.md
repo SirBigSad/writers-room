@@ -31,7 +31,17 @@ Every push builds a new APK automatically. Updates install over the old version 
 - *Stats*: pages, scenes, words, INT/EXT, night scenes, locations, who talks most, scene-length chart.
 - *Guides*: loglines, format, structure, scenes, dialogue, characters, adult animated comedy, A/B/C stories, the comedy toolkit, a rewriting checklist.
 
-**Files**: export print-ready pages (open in Chrome → Print → Save as PDF), Fountain (opens in Final Draft, Highland, WriterDuet, Fade In), plain text and an outline document. Import Fountain, plain text and Final Draft `.fdx`. Saved versions you can restore, and full backups.
+**Season planner**: plan a whole TV season. Episodes with loglines, A/B/C stories and status, each character's arc episode by episode, running gags ticked across episodes, a show bible and main cast. "Write this episode" makes a script with everything carried over.
+
+**Table read**: the script read aloud with a different voice and pitch for every character (the phone's own voices in the app), a narrator for action, speed control, and a clock to time the episode.
+
+**Sync**: keep phone and computer the same through a private GitHub gist (menu › Sync phone and computer).
+
+**Revisions and production**: revision colours (Blue, Pink, Yellow...) with a * by every changed line, locked scene numbers (12A, 12B), scene breakdowns (props, wardrobe, VFX... or backgrounds and FX for animation), a drag-and-drop stripboard with day breaks and auto-scheduling, cast and location reports, call sheets, character sides and lines by character.
+
+**Also**: dual dialogue, drag-and-drop scene cards, a relationship map, daily word goals with streaks, writing sprints.
+
+**Files**: export a real industry-format PDF (with (MORE)/(CONT'D), scene numbers and revision stars), Final Draft .fdx, print-ready pages, Fountain (opens in Final Draft, Highland, WriterDuet, Fade In), plain text and an outline document. Import Fountain, plain text and Final Draft `.fdx`. Saved versions you can restore, and full backups.
 
 ## Files
 - `src/` the app. `src/index.html` loads each script; `node build.js` combines them into `writers-room.html`.

@@ -7,7 +7,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const U = s => String(s || '').toUpperCase();
 const KEY = 'writersroom_v1';
 
-let DB = { projects: [], settings: { view: 'comfort', sceneNums: true, open: null, tab: 'script' } };
+let DB = { projects: [], shows: [], tomb: {}, log: {}, settings: { view: 'comfort', sceneNums: true, open: null, tab: 'script' } };
 let P = null; // the open project
 
 function load() {
@@ -24,6 +24,7 @@ function flush() {
   if (P) P.updated = Date.now();
   try { localStorage.setItem(KEY, JSON.stringify(DB)); }
   catch (e) { toast('Could not save: storage is full. Save a backup and delete old drafts.'); }
+  if (typeof Sync !== 'undefined') Sync.schedule();
 }
 window.appSave = flush;
 window.addEventListener('pagehide', flush);
