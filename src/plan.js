@@ -239,6 +239,6 @@ function renderBible() {
   $('#vBible').oninput = e => {
     const t = e.target;
     if (t.dataset.bb) { P.bible[t.dataset.bb] = t.value; save(); }
-    else if (t.dataset.tp) { const k = t.dataset.tp; if (k === 'title') { P.title = t.value; setHeader(); } else if (k === 'target') P.target = clamp(+t.value || fmt().target, 1, 300); else P.titlePage[k] = t.value; save(); }
+    else if (t.dataset.tp) { const k = t.dataset.tp; if (k === 'title') { P.title = t.value; setHeader(); } else if (k === 'target') P.target = clamp(+t.value || fmt().target, 1, 300); else { P.titlePage[k] = t.value; if (k === 'episode') { setHeader(); const s = P.showId && (DB.shows || []).find(x => x.id === P.showId), ep = s && s.eps.find(e => e.id === P.epId); if (ep) { ep.title = t.value; s.updated = Date.now(); } } } save(); }
   };
 }

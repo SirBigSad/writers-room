@@ -155,6 +155,12 @@ function cast(p = P, quick) {
 const COLORS = ['#7fb2ff', '#ff5d4d', '#6fd3a0', '#ffcf5c', '#c49bff', '#ff9ad5', '#66d9e8', '#ffa94d'];
 const colorFor = n => { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0; return COLORS[h % COLORS.length]; };
 
+/* An episode is named by its episode title; the show's name goes underneath */
+function isEpisode(p) { return !!(p && FORMATS[p.format] && FORMATS[p.format].kind === 'tv' && (p.titlePage || {}).episode); }
+function projName(p) { return isEpisode(p) ? p.titlePage.episode : (p.title || 'Untitled'); }
+function epNumber(p) { const s = p.showId && (DB.shows || []).find(x => x.id === p.showId); if (!s) return 0; const i = s.eps.findIndex(e => e.id === p.epId || e.pid === p.id); return i + 1; }
+function projSub(p) { if (!isEpisode(p)) return FORMATS[p.format].name; const n = epNumber(p); return (p.title || 'Untitled') + (n ? ' · Episode ' + n : ' · Episode'); }
+
 /* snapshots: keep up to 20 versions per project */
 function snapshot(label) {
   P.snaps = P.snaps || [];

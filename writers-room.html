@@ -787,6 +787,12 @@ function cast(p = P, quick) {
 const COLORS = ['#7fb2ff', '#ff5d4d', '#6fd3a0', '#ffcf5c', '#c49bff', '#ff9ad5', '#66d9e8', '#ffa94d'];
 const colorFor = n => { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0; return COLORS[h % COLORS.length]; };
 
+/* An episode is named by its episode title; the show's name goes underneath */
+function isEpisode(p) { return !!(p && FORMATS[p.format] && FORMATS[p.format].kind === 'tv' && (p.titlePage || {}).episode); }
+function projName(p) { return isEpisode(p) ? p.titlePage.episode : (p.title || 'Untitled'); }
+function epNumber(p) { const s = p.showId && (DB.shows || []).find(x => x.id === p.showId); if (!s) return 0; const i = s.eps.findIndex(e => e.id === p.epId || e.pid === p.id); return i + 1; }
+function projSub(p) { if (!isEpisode(p)) return FORMATS[p.format].name; const n = epNumber(p); return (p.title || 'Untitled') + (n ? ' · Episode ' + n : ' · Episode'); }
+
 /* snapshots: keep up to 20 versions per project */
 function snapshot(label) {
   P.snaps = P.snaps || [];
@@ -1346,7 +1352,7 @@ function renderBible() {
   $('#vBible').oninput = e => {
     const t = e.target;
     if (t.dataset.bb) { P.bible[t.dataset.bb] = t.value; save(); }
-    else if (t.dataset.tp) { const k = t.dataset.tp; if (k === 'title') { P.title = t.value; setHeader(); } else if (k === 'target') P.target = clamp(+t.value || fmt().target, 1, 300); else P.titlePage[k] = t.value; save(); }
+    else if (t.dataset.tp) { const k = t.dataset.tp; if (k === 'title') { P.title = t.value; setHeader(); } else if (k === 'target') P.target = clamp(+t.value || fmt().target, 1, 300); else { P.titlePage[k] = t.value; if (k === 'episode') { setHeader(); const s = P.showId && (DB.shows || []).find(x => x.id === P.showId), ep = s && s.eps.find(e => e.id === P.epId); if (ep) { ep.title = t.value; s.updated = Date.now(); } } } save(); }
   };
 }
 
@@ -2268,9 +2274,9 @@ function renderShow() {
   v.oninput = e => {
     const t = e.target, f = t.dataset.f; if (!f) return;
     const [kind, id, key] = f.split('|');
-    if (kind === 'ep') { const ep = SH.eps.find(x => x.id === id); if (ep) ep[key] = t.value; }
+    if (kind === 'ep') { const ep = SH.eps.find(x => x.id === id); if (ep) { ep[key] = t.value; if (key === 'title') { const p = epProject(ep); if (p) { p.titlePage.episode = t.value; p.updated = Date.now(); } } } }
     else if (kind === 'bible') SH.bible[key] = t.value;
-    else if (kind === 'show') { SH[key] = t.value; if (key === 'title') $('#ttl b').textContent = t.value; }
+    else if (kind === 'show') { SH[key] = t.value; if (key === 'title') { $('#ttl b').textContent = t.value; SH.eps.forEach(ep => { const p = epProject(ep); if (p) { p.title = t.value; p.updated = Date.now(); } }); } }
     else if (kind === 'gag') { const g = SH.gags.find(x => x.id === id); if (g) g[key] = t.value; }
     else if (kind === 'sarc') SH.seasonArcs[id] = t.value;
     saveShow();
@@ -3117,7 +3123,7 @@ function pushWidget() {
   if (!(window.Android && Android.setWidget)) return;
   if (Date.now() - widgetT < 15000) return; widgetT = Date.now();
   const recent = DB.projects.slice().sort((a, z) => z.updated - a.updated)[0];
-  try { Android.setWidget(JSON.stringify({ today: (DB.log || {})[today()] || 0, goal: goalWords(), streak: streak(), title: recent ? recent.title : '', pages: recent ? layout(recent).pages.toFixed(1) : '0' })); } catch (e) { }
+  try { Android.setWidget(JSON.stringify({ today: (DB.log || {})[today()] || 0, goal: goalWords(), streak: streak(), title: recent ? projName(recent) : '', pages: recent ? layout(recent).pages.toFixed(1) : '0' })); } catch (e) { }
 }
 
 </script>
@@ -3237,7 +3243,7 @@ function searchDlg() {
       group('Tools', FEATURES.filter(([n, k]) => hit(n) || hit(k)).slice(0, 6).map(([n, k, f]) => item('tool', mark(n), '', f)));
       if (P.blocks.some(b => hit(b.x))) group('', [item('find', 'Replace "' + esc(inp.value.trim()) + '" in the script…', '', () => { findDialog.q = inp.value.trim(); findDialog(); })]);
     } else {
-      group('Scripts', DB.projects.filter(p => hit(p.title) || hit(p.bible && p.bible.logline)).slice(0, 8).map(p => item('script', mark(p.title), esc(FORMATS[p.format].name), () => openProject(p.id))));
+      group('Scripts', DB.projects.filter(p => hit(p.title) || hit(projName(p)) || hit(p.bible && p.bible.logline)).slice(0, 8).map(p => item('script', mark(projName(p)), esc(projSub(p)), () => openProject(p.id))));
       group('Shows', (DB.shows || []).filter(s => hit(s.title) || s.eps.some(e => hit(e.title) || hit(e.logline))).slice(0, 6).map(s => item('show', mark(s.title), s.eps.length + ' episodes', () => openShow(s.id))));
     }
     group('App', GLOBAL_FEATURES.filter(([n, k]) => hit(n) || hit(k)).map(([n, k, f]) => item('tool', mark(n), '', f)));
@@ -3358,7 +3364,7 @@ function deleteShowNow(s) {
 }
 function trashDlg() {
   const T = DB.trash || [];
-  dialog(`<h3>Trash</h3><p class="small mute">Deleted scripts and shows stay here for 30 days.</p>${T.map((x, i) => `<div class="iss"><div class="tx"><b>${esc(x.item.title || 'Untitled')}</b><span class="small mute">${x.kind === 'show' ? 'Show' : 'Script'} · deleted ${timeAgo(x.at)}</span></div><div class="row"><button class="btn sm" data-tr2="${i}">Restore</button><button class="btn sm ghost" data-tx="${i}">Delete forever</button></div></div>`).join('') || emptyState('trash', 'Trash is empty', 'Deleted scripts and shows land here for 30 days.')}`,
+  dialog(`<h3>Trash</h3><p class="small mute">Deleted scripts and shows stay here for 30 days.</p>${T.map((x, i) => `<div class="iss"><div class="tx"><b>${esc(x.kind === 'show' ? x.item.title || 'Untitled' : projName(x.item))}</b><span class="small mute">${x.kind === 'show' ? 'Show' : isEpisode(x.item) ? 'Episode of ' + esc(x.item.title) : 'Script'} · deleted ${timeAgo(x.at)}</span></div><div class="row"><button class="btn sm" data-tr2="${i}">Restore</button><button class="btn sm ghost" data-tx="${i}">Delete forever</button></div></div>`).join('') || emptyState('trash', 'Trash is empty', 'Deleted scripts and shows land here for 30 days.')}`,
     T.length ? [['Empty trash', 'empty', 'ghost'], ['Done', null]] : [['Done', null]]).then(r => { if (r === 'empty') confirmDlg('Delete everything in the Trash forever?', 'Delete forever').then(y => { if (y) { DB.trash = []; save(true); toast('Trash emptied'); } }); });
   $('#dlg').onclick = e => {
     const r = e.target.closest('[data-tr2]'); if (r) { restoreTrash(+r.dataset.tr2); toast('Restored'); trashDlg(); if (!P && !SH) renderLib(); return; }
@@ -3426,7 +3432,7 @@ const VIEW_ID = { script: 'vScript', outline: 'vOutline', scenes: 'vScenes', cas
 function setHeader() {
   const t = $('#ttl');
   if (!P) { t.innerHTML = '<b>Writers Room</b><small>Movies and shows, start to finish</small>'; return; }
-  t.innerHTML = `<b>${esc(P.title || 'Untitled')}</b><small>${esc(fmt().name)}${P.titlePage.episode ? ' · ' + esc(P.titlePage.episode) : ''}</small>`;
+  t.innerHTML = `<b>${esc(projName(P))}</b><small>${esc(isEpisode(P) ? projSub(P) : fmt().name)}</small>`;
 }
 function showView(id) { $$('main .view').forEach(v => { const on = v.id === id; if (on && v.hidden) { v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter'); } v.hidden = !on; }); }
 function setTab(tab) {
@@ -3452,7 +3458,7 @@ function openProject(id) {
 function closeProject() {
   if (READ.on) stopRead();
   flush(); P = null; SH = null; DB.settings.open = null; DB.settings.show = null; save();
-  exitFocus(); document.body.classList.add('lib'); document.body.classList.remove('typing'); $('#back').hidden = true; $('#fab').hidden = true; setHeader(); renderLib();
+  exitFocus(); $('#savedPill').hidden = true; document.body.classList.add('lib'); document.body.classList.remove('typing'); $('#back').hidden = true; $('#fab').hidden = true; setHeader(); renderLib();
 }
 
 /* ---------- library ---------- */
@@ -3461,14 +3467,14 @@ function renderLib() {
   const q = (renderLib.q || '').toLowerCase();
   const all = DB.projects.slice().sort((a, z) => z.updated - a.updated);
   const recent = all[0];
-  const list = all.filter(p => !q || (p.title || '').toLowerCase().includes(q));
+  const list = all.filter(p => !q || (p.title + ' ' + projName(p)).toLowerCase().includes(q));
   $('#vLib').innerHTML = `<div class="wrap">
   <div class="hero"><h1>Your scripts</h1><p class="mute" style="margin:0">Write features, shorts and TV episodes in proper screenplay format, plan them beat by beat, and get coached as you go.</p>
   <div class="row"><button class="btn pri" id="newP">+ New script</button><button class="btn" id="impP">Import</button></div></div>
-  ${recent && !q ? `<button class="cont" data-open="${recent.id}"><small>CONTINUE WRITING</small><b>${esc(recent.title || 'Untitled')}</b><span class="small mute">${layout(recent).pages.toFixed(1)} pages · edited ${timeAgo(recent.updated)}</span></button>` : ''}
+  ${recent && !q ? `<button class="cont" data-open="${recent.id}"><small>CONTINUE WRITING</small><b>${esc(projName(recent))}</b><span class="small mute">${isEpisode(recent) ? esc(projSub(recent)) + ' · ' : ''}${layout(recent).pages.toFixed(1)} pages · edited ${timeAgo(recent.updated)}</span></button>` : ''}
   ${goalCardHTML()}
   ${all.length > 4 ? `<div class="libtools"><input class="in" id="libq" placeholder="Search scripts" value="${esc(renderLib.q || '')}"></div>` : ''}
-  ${list.length ? list.map(p => { const L = layout(p); return `<button class="proj" data-open="${p.id}">${poster(p.title, FORMATS[p.format].kind === 'tv' ? 'EPISODE' : 'FILM')}<span class="grow"><b>${esc(p.title || 'Untitled')}</b><span class="small mute">${esc((FORMATS[p.format] || FORMATS.film).name)} · ${L.pages.toFixed(1)} pages · edited ${timeAgo(p.updated)}</span>${p.sample ? '<span class="chip" style="margin-top:6px">Sample to explore</span>' : ''}</span></button>`; }).join('')
+  ${list.length ? list.map(p => { const L = layout(p); return `<button class="proj" data-open="${p.id}">${poster(projName(p), isEpisode(p) ? (epNumber(p) ? 'EPISODE ' + epNumber(p) : 'EPISODE') : FORMATS[p.format].kind === 'tv' ? 'TV' : 'FILM')}<span class="grow"><b>${esc(projName(p))}</b><span class="small mute">${esc(projSub(p))} · ${L.pages.toFixed(1)} pages · edited ${timeAgo(p.updated)}</span>${p.sample ? '<span class="chip" style="margin-top:6px">Sample to explore</span>' : ''}</span></button>`; }).join('')
       : emptyState('script', q ? 'No scripts match' : 'Your first script starts here', q ? 'Try another word.' : 'Start a movie, a short or a TV episode, or import a Fountain or Final Draft file.', q ? null : ['+ New script', 'id="newP2"'])}
   <div class="libsec"><h2>Shows</h2><button class="btn sm" id="newS">+ New show</button></div>
   ${(DB.shows || []).length ? DB.shows.slice().sort((a, z) => z.updated - a.updated).map(s => `<button class="proj show" data-show="${s.id}">${poster(s.title, 'SHOW')}<span class="grow"><b>${esc(s.title)}</b><span class="small mute">${s.eps.length} episodes · ${s.eps.filter(e => e.pid).length} written · ${esc((FORMATS[s.format] || FORMATS.anim).name)}</span></span></button>`).join('')

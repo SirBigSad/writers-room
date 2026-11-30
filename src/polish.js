@@ -124,5 +124,5 @@ function pushWidget() {
   if (!(window.Android && Android.setWidget)) return;
   if (Date.now() - widgetT < 15000) return; widgetT = Date.now();
   const recent = DB.projects.slice().sort((a, z) => z.updated - a.updated)[0];
-  try { Android.setWidget(JSON.stringify({ today: (DB.log || {})[today()] || 0, goal: goalWords(), streak: streak(), title: recent ? recent.title : '', pages: recent ? layout(recent).pages.toFixed(1) : '0' })); } catch (e) { }
+  try { Android.setWidget(JSON.stringify({ today: (DB.log || {})[today()] || 0, goal: goalWords(), streak: streak(), title: recent ? projName(recent) : '', pages: recent ? layout(recent).pages.toFixed(1) : '0' })); } catch (e) { }
 }

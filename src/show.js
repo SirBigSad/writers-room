@@ -35,9 +35,9 @@ function renderShow() {
   v.oninput = e => {
     const t = e.target, f = t.dataset.f; if (!f) return;
     const [kind, id, key] = f.split('|');
-    if (kind === 'ep') { const ep = SH.eps.find(x => x.id === id); if (ep) ep[key] = t.value; }
+    if (kind === 'ep') { const ep = SH.eps.find(x => x.id === id); if (ep) { ep[key] = t.value; if (key === 'title') { const p = epProject(ep); if (p) { p.titlePage.episode = t.value; p.updated = Date.now(); } } } }
     else if (kind === 'bible') SH.bible[key] = t.value;
-    else if (kind === 'show') { SH[key] = t.value; if (key === 'title') $('#ttl b').textContent = t.value; }
+    else if (kind === 'show') { SH[key] = t.value; if (key === 'title') { $('#ttl b').textContent = t.value; SH.eps.forEach(ep => { const p = epProject(ep); if (p) { p.title = t.value; p.updated = Date.now(); } }); } }
     else if (kind === 'gag') { const g = SH.gags.find(x => x.id === id); if (g) g[key] = t.value; }
     else if (kind === 'sarc') SH.seasonArcs[id] = t.value;
     saveShow();

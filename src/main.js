@@ -5,7 +5,7 @@ const VIEW_ID = { script: 'vScript', outline: 'vOutline', scenes: 'vScenes', cas
 function setHeader() {
   const t = $('#ttl');
   if (!P) { t.innerHTML = '<b>Writers Room</b><small>Movies and shows, start to finish</small>'; return; }
-  t.innerHTML = `<b>${esc(P.title || 'Untitled')}</b><small>${esc(fmt().name)}${P.titlePage.episode ? ' · ' + esc(P.titlePage.episode) : ''}</small>`;
+  t.innerHTML = `<b>${esc(projName(P))}</b><small>${esc(isEpisode(P) ? projSub(P) : fmt().name)}</small>`;
 }
 function showView(id) { $$('main .view').forEach(v => { const on = v.id === id; if (on && v.hidden) { v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter'); } v.hidden = !on; }); }
 function setTab(tab) {
@@ -31,7 +31,7 @@ function openProject(id) {
 function closeProject() {
   if (READ.on) stopRead();
   flush(); P = null; SH = null; DB.settings.open = null; DB.settings.show = null; save();
-  exitFocus(); document.body.classList.add('lib'); document.body.classList.remove('typing'); $('#back').hidden = true; $('#fab').hidden = true; setHeader(); renderLib();
+  exitFocus(); $('#savedPill').hidden = true; document.body.classList.add('lib'); document.body.classList.remove('typing'); $('#back').hidden = true; $('#fab').hidden = true; setHeader(); renderLib();
 }
 
 /* ---------- library ---------- */
@@ -40,14 +40,14 @@ function renderLib() {
   const q = (renderLib.q || '').toLowerCase();
   const all = DB.projects.slice().sort((a, z) => z.updated - a.updated);
   const recent = all[0];
-  const list = all.filter(p => !q || (p.title || '').toLowerCase().includes(q));
+  const list = all.filter(p => !q || (p.title + ' ' + projName(p)).toLowerCase().includes(q));
   $('#vLib').innerHTML = `<div class="wrap">
   <div class="hero"><h1>Your scripts</h1><p class="mute" style="margin:0">Write features, shorts and TV episodes in proper screenplay format, plan them beat by beat, and get coached as you go.</p>
   <div class="row"><button class="btn pri" id="newP">+ New script</button><button class="btn" id="impP">Import</button></div></div>
-  ${recent && !q ? `<button class="cont" data-open="${recent.id}"><small>CONTINUE WRITING</small><b>${esc(recent.title || 'Untitled')}</b><span class="small mute">${layout(recent).pages.toFixed(1)} pages · edited ${timeAgo(recent.updated)}</span></button>` : ''}
+  ${recent && !q ? `<button class="cont" data-open="${recent.id}"><small>CONTINUE WRITING</small><b>${esc(projName(recent))}</b><span class="small mute">${isEpisode(recent) ? esc(projSub(recent)) + ' · ' : ''}${layout(recent).pages.toFixed(1)} pages · edited ${timeAgo(recent.updated)}</span></button>` : ''}
   ${goalCardHTML()}
   ${all.length > 4 ? `<div class="libtools"><input class="in" id="libq" placeholder="Search scripts" value="${esc(renderLib.q || '')}"></div>` : ''}
-  ${list.length ? list.map(p => { const L = layout(p); return `<button class="proj" data-open="${p.id}">${poster(p.title, FORMATS[p.format].kind === 'tv' ? 'EPISODE' : 'FILM')}<span class="grow"><b>${esc(p.title || 'Untitled')}</b><span class="small mute">${esc((FORMATS[p.format] || FORMATS.film).name)} · ${L.pages.toFixed(1)} pages · edited ${timeAgo(p.updated)}</span>${p.sample ? '<span class="chip" style="margin-top:6px">Sample to explore</span>' : ''}</span></button>`; }).join('')
+  ${list.length ? list.map(p => { const L = layout(p); return `<button class="proj" data-open="${p.id}">${poster(projName(p), isEpisode(p) ? (epNumber(p) ? 'EPISODE ' + epNumber(p) : 'EPISODE') : FORMATS[p.format].kind === 'tv' ? 'TV' : 'FILM')}<span class="grow"><b>${esc(projName(p))}</b><span class="small mute">${esc(projSub(p))} · ${L.pages.toFixed(1)} pages · edited ${timeAgo(p.updated)}</span>${p.sample ? '<span class="chip" style="margin-top:6px">Sample to explore</span>' : ''}</span></button>`; }).join('')
       : emptyState('script', q ? 'No scripts match' : 'Your first script starts here', q ? 'Try another word.' : 'Start a movie, a short or a TV episode, or import a Fountain or Final Draft file.', q ? null : ['+ New script', 'id="newP2"'])}
   <div class="libsec"><h2>Shows</h2><button class="btn sm" id="newS">+ New show</button></div>
   ${(DB.shows || []).length ? DB.shows.slice().sort((a, z) => z.updated - a.updated).map(s => `<button class="proj show" data-show="${s.id}">${poster(s.title, 'SHOW')}<span class="grow"><b>${esc(s.title)}</b><span class="small mute">${s.eps.length} episodes · ${s.eps.filter(e => e.pid).length} written · ${esc((FORMATS[s.format] || FORMATS.anim).name)}</span></span></button>`).join('')

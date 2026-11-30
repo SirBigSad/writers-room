@@ -113,7 +113,7 @@ function searchDlg() {
       group('Tools', FEATURES.filter(([n, k]) => hit(n) || hit(k)).slice(0, 6).map(([n, k, f]) => item('tool', mark(n), '', f)));
       if (P.blocks.some(b => hit(b.x))) group('', [item('find', 'Replace "' + esc(inp.value.trim()) + '" in the script…', '', () => { findDialog.q = inp.value.trim(); findDialog(); })]);
     } else {
-      group('Scripts', DB.projects.filter(p => hit(p.title) || hit(p.bible && p.bible.logline)).slice(0, 8).map(p => item('script', mark(p.title), esc(FORMATS[p.format].name), () => openProject(p.id))));
+      group('Scripts', DB.projects.filter(p => hit(p.title) || hit(projName(p)) || hit(p.bible && p.bible.logline)).slice(0, 8).map(p => item('script', mark(projName(p)), esc(projSub(p)), () => openProject(p.id))));
       group('Shows', (DB.shows || []).filter(s => hit(s.title) || s.eps.some(e => hit(e.title) || hit(e.logline))).slice(0, 6).map(s => item('show', mark(s.title), s.eps.length + ' episodes', () => openShow(s.id))));
     }
     group('App', GLOBAL_FEATURES.filter(([n, k]) => hit(n) || hit(k)).map(([n, k, f]) => item('tool', mark(n), '', f)));
@@ -234,7 +234,7 @@ function deleteShowNow(s) {
 }
 function trashDlg() {
   const T = DB.trash || [];
-  dialog(`<h3>Trash</h3><p class="small mute">Deleted scripts and shows stay here for 30 days.</p>${T.map((x, i) => `<div class="iss"><div class="tx"><b>${esc(x.item.title || 'Untitled')}</b><span class="small mute">${x.kind === 'show' ? 'Show' : 'Script'} · deleted ${timeAgo(x.at)}</span></div><div class="row"><button class="btn sm" data-tr2="${i}">Restore</button><button class="btn sm ghost" data-tx="${i}">Delete forever</button></div></div>`).join('') || emptyState('trash', 'Trash is empty', 'Deleted scripts and shows land here for 30 days.')}`,
+  dialog(`<h3>Trash</h3><p class="small mute">Deleted scripts and shows stay here for 30 days.</p>${T.map((x, i) => `<div class="iss"><div class="tx"><b>${esc(x.kind === 'show' ? x.item.title || 'Untitled' : projName(x.item))}</b><span class="small mute">${x.kind === 'show' ? 'Show' : isEpisode(x.item) ? 'Episode of ' + esc(x.item.title) : 'Script'} · deleted ${timeAgo(x.at)}</span></div><div class="row"><button class="btn sm" data-tr2="${i}">Restore</button><button class="btn sm ghost" data-tx="${i}">Delete forever</button></div></div>`).join('') || emptyState('trash', 'Trash is empty', 'Deleted scripts and shows land here for 30 days.')}`,
     T.length ? [['Empty trash', 'empty', 'ghost'], ['Done', null]] : [['Done', null]]).then(r => { if (r === 'empty') confirmDlg('Delete everything in the Trash forever?', 'Delete forever').then(y => { if (y) { DB.trash = []; save(true); toast('Trash emptied'); } }); });
   $('#dlg').onclick = e => {
     const r = e.target.closest('[data-tr2]'); if (r) { restoreTrash(+r.dataset.tr2); toast('Restored'); trashDlg(); if (!P && !SH) renderLib(); return; }
