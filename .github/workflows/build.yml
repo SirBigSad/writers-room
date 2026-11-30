@@ -34,6 +34,96 @@ jobs:
           cp writers-room.html $P/assets/index.html
           cp android/release.p12 android/app/release.p12
           cp -r android/icons/. $P/res/
+          mkdir -p $P/res/layout $P/res/xml $P/res/drawable
+          cat > $P/res/drawable/widget_bg.xml <<'EOF2'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#FF16171C"/>
+              <corners android:radius="22dp"/>
+              <stroke android:width="1dp" android:color="#FF30333D"/>
+          </shape>
+          EOF2
+          cat > $P/res/layout/widget.xml <<'EOF2'
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root"
+              android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+              android:padding="14dp" android:background="@drawable/widget_bg">
+              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="WRITERS ROOM"
+                  android:textColor="#FFFF5D4D" android:textSize="11sp" android:textStyle="bold"/>
+              <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="true">
+                  <TextView android:id="@+id/w_big" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0"
+                      android:textColor="#FFF2F1EE" android:textSize="30sp" android:textStyle="bold"/>
+                  <TextView android:id="@+id/w_goal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp"
+                      android:text="words today" android:textColor="#FF9A9CA8" android:textSize="13sp"/>
+              </LinearLayout>
+              <ProgressBar android:id="@+id/w_bar" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent"
+                  android:layout_height="6dp" android:max="100" android:progress="0" android:progressTint="#FFFF5D4D" android:progressBackgroundTint="#FF30333D"/>
+              <TextView android:id="@+id/w_streak" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+                  android:text="Tap to write" android:textColor="#FFF2F1EE" android:textSize="13sp"/>
+              <TextView android:id="@+id/w_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:singleLine="true"
+                  android:ellipsize="end" android:text="" android:textColor="#FF9A9CA8" android:textSize="12sp"/>
+          </LinearLayout>
+          EOF2
+          cat > $P/res/xml/widget_info.xml <<'EOF2'
+          <?xml version="1.0" encoding="utf-8"?>
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+              android:minWidth="180dp" android:minHeight="110dp" android:targetCellWidth="3" android:targetCellHeight="2"
+              android:updatePeriodMillis="1800000" android:initialLayout="@layout/widget"
+              android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen"/>
+          EOF2
+          cat > $J/WritersWidget.java <<'EOF2'
+          package com.sirbigsad.writersroom;
+          
+          import android.app.PendingIntent;
+          import android.appwidget.AppWidgetManager;
+          import android.appwidget.AppWidgetProvider;
+          import android.content.ComponentName;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.widget.RemoteViews;
+          import org.json.JSONObject;
+          
+          // Home-screen widget: words written today, goal progress, streak and the script you are working on.
+          public class WritersWidget extends AppWidgetProvider {
+              @Override
+              public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
+                  for (int id : ids) draw(ctx, mgr, id);
+              }
+          
+              static void refresh(Context ctx) {
+                  AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
+                  int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, WritersWidget.class));
+                  for (int id : ids) draw(ctx, mgr, id);
+              }
+          
+              static void draw(Context ctx, AppWidgetManager mgr, int id) {
+                  RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget);
+                  String big = "0", goalTxt = "words today", streak = "Tap to write", title = "";
+                  int progress = 0;
+                  try {
+                      SharedPreferences sp = ctx.getSharedPreferences("wr", Context.MODE_PRIVATE);
+                      JSONObject o = new JSONObject(sp.getString("stats", "{}"));
+                      int today = o.optInt("today", 0), goal = o.optInt("goal", 0), st = o.optInt("streak", 0);
+                      big = String.valueOf(today);
+                      if (goal > 0) { goalTxt = "/ " + goal + " words today"; progress = Math.min(100, today * 100 / goal); }
+                      streak = st > 0 ? st + "-day streak" : (goal > 0 && today >= goal ? "Goal hit today" : "Start a streak today");
+                      String t = o.optString("title", "");
+                      if (!t.isEmpty()) title = t + " - " + o.optString("pages", "0") + " pages";
+                  } catch (Exception e) { }
+                  v.setTextViewText(R.id.w_big, big);
+                  v.setTextViewText(R.id.w_goal, goalTxt);
+                  v.setTextViewText(R.id.w_streak, streak);
+                  v.setTextViewText(R.id.w_title, title);
+                  v.setProgressBar(R.id.w_bar, 100, progress, false);
+                  Intent i = new Intent(ctx, MainActivity.class);
+                  i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                  PendingIntent pi = PendingIntent.getActivity(ctx, 0, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+                  v.setOnClickPendingIntent(R.id.w_root, pi);
+                  mgr.updateAppWidget(id, v);
+              }
+          }
+          EOF2
           cat > android/settings.gradle <<'EOF2'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
           dependencyResolutionManagement { repositories { google(); mavenCentral() } }
@@ -88,6 +178,10 @@ jobs:
                           <category android:name="android.intent.category.LAUNCHER"/>
                       </intent-filter>
                   </activity>
+                  <receiver android:name=".WritersWidget" android:exported="true" android:label="Writers Room">
+                      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+                      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info"/>
+                  </receiver>
               </application>
           </manifest>
           EOF2
@@ -198,6 +292,11 @@ jobs:
                           } catch (Exception e) { ttsDone(id); }
                       }
                       @JavascriptInterface
+                      public void setWidget(String json) {
+                          getSharedPreferences("wr", MODE_PRIVATE).edit().putString("stats", json).apply();
+                          WritersWidget.refresh(MainActivity.this);
+                      }
+                      @JavascriptInterface
                       public void ttsStop() { if (tts != null) tts.stop(); }
                   }, "Android");
                   setContentView(web);
@@ -272,7 +371,7 @@ jobs:
 
               @Override
               protected void onPause() {
-                  web.evaluateJavascript("window.appSave?appSave():(typeof save==='function'&&save())", null);
+                  web.evaluateJavascript("window.appSave&&appSave();if(typeof pushWidget==='function'){widgetT=0;pushWidget()}", null);
                   web.onPause();
                   super.onPause();
               }

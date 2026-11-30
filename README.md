@@ -41,6 +41,12 @@ Every push builds a new APK automatically. Updates install over the old version 
 
 **Also**: dual dialogue, drag-and-drop scene cards, a relationship map, daily word goals with streaks, writing sprints.
 
+**Writing tools (build 5)**: compare any two saved versions word by word; a corkboard timeline with A/B/C story lanes and an emotional-ride chart; scene goals (goal, obstacle, what changes, mood); a joke tracker (tag jokes, callbacks, cutaways; laughs per page; dry stretches); setups and payoffs with warnings; a voice check with a Guess Who game.
+
+**Planning (build 5)**: character templates (sitcom and movie types), an episode idea generator using your own cast and places, a location library with reference pictures, mood boards with colour palettes, and script templates (beat skeleton, the lie that grows, bottle episode, holiday special, heist, horror).
+
+**Polish (build 5)**: notes from others through a review copy anyone can open and tap to comment, title page designs with a logo, PDF watermarks, a spell check that knows your character names and slang, dark paper, writing stats over time (30 days, busiest hours, pages per draft), and a home-screen widget with today's words and your streak.
+
 **Files**: export a real industry-format PDF (with (MORE)/(CONT'D), scene numbers and revision stars), Final Draft .fdx, print-ready pages, Fountain (opens in Final Draft, Highland, WriterDuet, Fade In), plain text and an outline document. Import Fountain, plain text and Final Draft `.fdx`. Saved versions you can restore, and full backups.
 
 ## Files

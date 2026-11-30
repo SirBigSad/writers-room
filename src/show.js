@@ -27,6 +27,7 @@ function renderShow() {
   const head = `<div class="wrap"><div class="segs">${[['eps', 'Episodes'], ['arcs', 'Arcs'], ['gags', 'Gags'], ['bible', 'Show bible']].map(([k, l]) => `<button data-sseg="${k}" class="${seg === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   v.innerHTML = head + ({ eps: showEpisodes, arcs: showArcs, gags: showGags, bible: showBible }[seg])() + '</div>';
   growAll(v);
+  if ($('#moodS')) bindMood($('#moodS'), SH, renderShow, saveShow);
   v.onclick = e => {
     const s = e.target.closest('[data-sseg]'); if (s) { renderShow.seg = s.dataset.sseg; renderShow(); v.scrollTop = 0; return; }
     const b = e.target.closest('[data-sa]'); if (b) SHOW_ACT[b.dataset.sa](b.dataset.id, b);
@@ -59,7 +60,7 @@ function showEpisodes() {
       <div class="row" style="margin-top:10px">${p ? `<button class="btn sm pri" data-sa="openEp" data-id="${ep.id}">Open script · ${layout(p).pages.toFixed(1)} pg</button>` : `<button class="btn sm pri" data-sa="writeEp" data-id="${ep.id}">Write this episode</button>`}
         <span class="grow"></span><button class="btn sm ghost" data-sa="epUp" data-id="${ep.id}" aria-label="Move up">↑</button><button class="btn sm ghost" data-sa="epDown" data-id="${ep.id}" aria-label="Move down">↓</button><button class="btn sm ghost" data-sa="epDel" data-id="${ep.id}">Delete</button></div>
     </div>`; }).join('')}
-  <button class="btn" data-sa="addEp" style="width:100%">+ Episode</button>`;
+  <div class="row"><button class="btn grow" data-sa="addEp">+ Episode</button><button class="btn grow" data-sa="ideas">Episode ideas</button></div>`;
 }
 function showChars() { return SH.cast.map(c => c.name).filter(Boolean); }
 function showArcs() {
@@ -88,6 +89,7 @@ function showBible() {
   <div class="card"><h3>Main cast</h3><p class="small mute">These carry into every episode's Cast tab when you write it.</p>
     ${SH.cast.map((c, i) => `<div class="castrow"><input class="in" data-sa-in="castName" data-i="${i}" value="${esc(c.name)}" placeholder="NAME" autocapitalize="characters"><textarea class="in" data-sa-in="castDesc" data-i="${i}" placeholder="Who they are, what they want, how they talk">${esc(c.desc || '')}</textarea><button class="btn sm ghost" data-sa="castDel" data-id="${i}">Remove</button></div>`).join('')}
     <button class="btn sm" data-sa="addCast">+ Cast member</button></div>
+  <div id="moodS">${moodHTML(SH)}</div>
   <div class="row"><button class="btn ghost" data-sa="showDel">Delete show</button></div>`;
 }
 document.addEventListener('input', e => {
@@ -117,6 +119,7 @@ const SHOW_ACT = {
     dialog(`<h3>${esc(n)} · Episode ${i + 1}${ep.title ? ': ' + esc(ep.title) : ''}</h3><p class="small mute">${esc(ep.logline || '')}</p><textarea class="in" id="arcT" placeholder="Where is ${esc(n)} emotionally? What do they want or learn this week?">${esc((SH.arcs[n] || {})[eid] || '')}</textarea>`,
       [['Cancel', null, 'ghost'], ['Save', d => $('#arcT', d).value]]).then(t => { if (t == null) return; (SH.arcs[n] = SH.arcs[n] || {})[eid] = t; saveShow(); renderShow(); });
   },
+  ideas() { ideaDlg(x => { SH.eps.push({ id: uid(), title: '', logline: x.a, a: x.a, b: x.b, c: '', status: 'idea' }); saveShow(); renderShow(); toast('Added as a new episode'); }); },
   addGag() { SH.gags.push({ id: uid(), name: '', desc: '', eps: {} }); saveShow(); renderShow(); },
   gagDel(id) { SH.gags = SH.gags.filter(g => g.id !== id); saveShow(); renderShow(); },
   gagEp(key, btn) { const [gid, eid] = key.split('|'), g = SH.gags.find(x => x.id === gid); g.eps = g.eps || {}; g.eps[eid] = !g.eps[eid]; saveShow(); btn.classList.toggle('on', g.eps[eid]); },

@@ -10,6 +10,7 @@ function renderScript() {
   const v = $('#vScript');
   document.body.classList.toggle('pagemode', DB.settings.view === 'page');
   document.body.classList.toggle('multi', !!fmt().multi);
+  document.body.classList.toggle('darkpaper', !!DB.settings.darkPaper);
   document.body.style.setProperty('--fs', (DB.settings.fs || 17) + 'px');
   v.innerHTML = `<div class="sbar" id="sbar"></div><div class="page" id="page">${P.blocks.map(blockHTML).join('')}</div>
   <div class="wrap scrhelp" style="padding:0 14px"><p class="mute small">Enter = next element · Tab = change element · Backspace on an empty line removes it. On a phone, use the bar above the keyboard.</p></div>`;
@@ -17,7 +18,7 @@ function renderScript() {
   if (pendingFocus) { const [id, pos] = pendingFocus; pendingFocus = null; focusBlock(id, pos); }
 }
 function blockHTML(b) {
-  return `<div class="el t-${b.t}" data-id="${b.id}" contenteditable="${CE}" spellcheck="true" data-ph="${esc(PH[b.t])}" autocapitalize="${EL[b.t].caps ? 'characters' : 'sentences'}">${esc(b.x)}</div>`;
+  return `<div class="el t-${b.t}" data-id="${b.id}" contenteditable="${CE}" spellcheck="${DB.settings.sysSpell !== false}" data-ph="${esc(PH[b.t])}" autocapitalize="${EL[b.t].caps ? 'characters' : 'sentences'}">${esc(b.x)}</div>`;
 }
 const CE = (() => { const d = document.createElement('div'); d.contentEditable = 'plaintext-only'; return d.contentEditable === 'plaintext-only' ? 'plaintext-only' : 'true'; })();
 const elOf = id => $(`#page .el[data-id="${id}"]`);
@@ -29,11 +30,14 @@ function marksSoon() { clearTimeout(marksT); marksT = setTimeout(marks, 700); }
 function marks() {
   const page = $('#page'); if (!page) return;
   const L = layout(), nums = sceneNums(); let dual = false;
+  const cmIds = new Set((P.comments || []).filter(c => !c.done).map(c => c.block));
   for (const el of page.children) {
     const b = P.blocks.find(x => x.id === el.dataset.id); if (!b) continue;
     if (b.rev) { el.dataset.rev = REV[(b.rev - 1) % REV.length][0]; el.style.setProperty('--rc', REV[(b.rev - 1) % REV.length][1]); } else if (el.dataset.rev) { delete el.dataset.rev; el.style.removeProperty('--rc'); }
     if (b.t === 'c') dual = !!b.dual; else if (!/[pd]/.test(b.t)) dual = false;
     el.classList.toggle('dualc', dual && /[cpd]/.test(b.t));
+    const mk = lineMarks(b); if (mk) el.dataset.mk = mk; else delete el.dataset.mk;
+    el.classList.toggle('hascm', cmIds.has(b.id));
     const m = L.per[b.id] || {};
     el.classList.toggle('pbreak', !!m.brk);
     if (m.brk) el.dataset.pg = m.page + '.'; else delete el.dataset.pg;
@@ -200,6 +204,7 @@ function bindEditor() {
     const el = curId && elOf(curId); if (!el) return;
     if (btn.dataset.el) { setType(blockOf(el), btn.dataset.el, el); el.focus(); }
     else if (btn.dataset.dual) toggleDual(blockOf(el));
+    else if (btn.dataset.tagb) tagSheet(blockOf(el));
     else if (btn.dataset.sug != null) applySug(el, btn.dataset.sug, btn.dataset.mode);
     else if (btn.dataset.k === 'done') { el.blur(); document.body.classList.remove('typing'); }
     else if (btn.dataset.k === 'enter') doEnter(el);
@@ -237,7 +242,7 @@ function refreshSug() {
   } else if (b.t === 't') TRANSITIONS.forEach(t => out.push([t, t, 'replace']));
   else if (b.t === 'b') SECTION_LABELS.forEach(t => out.push([t, t, 'replace']));
   else if (b.t === 'p') ['beat', 'whispering', 'sarcastic', 'to himself', 'to herself', 'off his look', 'off her look', 're: the note'].forEach(t => out.push([t, t, 'replace']));
-  $('#kbSug').innerHTML = (b.t === 'c' ? `<button data-dual="1" style="color:${b.dual ? '#fff' : 'var(--ink)'};${b.dual ? 'background:var(--blue);' : ''}font-family:var(--sans)">⇄ Dual</button>` : '') + out.map(([l, v, m]) => `<button data-sug="${esc(v)}" data-mode="${m}">${esc(l)}</button>`).join('');
+  $('#kbSug').innerHTML = (/[adhs]/.test(b.t) ? `<button data-tagb="1" style="color:var(--ink);font-family:var(--sans)">${lineMarks(b) || (P.comments || []).some(c => c.block === b.id) ? '● ' : ''}Tag ▾</button>` : '') + (b.t === 'c' ? `<button data-dual="1" style="color:${b.dual ? '#fff' : 'var(--ink)'};${b.dual ? 'background:var(--blue);' : ''}font-family:var(--sans)">⇄ Dual</button>` : '') + out.map(([l, v, m]) => `<button data-sug="${esc(v)}" data-mode="${m}">${esc(l)}</button>`).join('');
 }
 function applySug(el, v, mode) {
   pushUndo(true);

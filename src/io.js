@@ -125,11 +125,12 @@ const safeName = s => (s || 'script').replace(/[^\w\- ]+/g, '').trim().replace(/
 
 function exportMenu() {
   openMenu([
-    ['PDF', exportPDF, 'Industry-format pages, ready to send or print'],
+    ['PDF', exportPDFDlg, 'Industry-format pages, with an optional watermark'],
     ['Final Draft (.fdx)', () => saveFile(safeName(P.title) + '.fdx', 'application/xml', toFDX()), 'Opens directly in Final Draft'],
     ['Print-ready pages (.html)', () => saveFile(safeName(P.title) + '.html', 'text/html', toPrintHTML()), 'Open it in Chrome and choose Print → Save as PDF for an industry-format PDF'],
     ['Fountain (.fountain)', () => saveFile(safeName(P.title) + '.fountain', 'text/plain', toFountain()), 'Opens in Final Draft, Highland, WriterDuet, Fade In and more'],
     ['Plain text (.txt)', () => saveFile(safeName(P.title) + '.txt', 'text/plain', toPlain())],
+    ['Review copy for notes (.html)', () => saveFile(safeName(P.title) + '_review.html', 'text/html', reviewCopy()), 'Send it to someone: they tap lines to leave notes and send them back'],
     ['Copy as Fountain', () => copyText(toFountain())],
     ['Outline and notes (.txt)', () => saveFile(safeName(P.title) + '_outline.txt', 'text/plain', outlineText())]
   ]);

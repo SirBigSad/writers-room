@@ -92,6 +92,14 @@ function checkup() {
   const missing = S.beats.filter(([id]) => !(P.beats[id] && Object.keys(P.beats[id]).some(k => k[0] === 's' && P.beats[id][k].trim())));
   if (missing.length && missing.length < S.beats.length) add('i', `${missing.length} beats not planned yet`, `Next up: ${missing.slice(0, 3).map(b => b[1]).join(', ')}. Plan them in the Outline tab.`);
   else if (missing.length === S.beats.length) add('i', 'Outline is empty', 'Even a few words per beat in the Outline tab makes writing much faster.');
+  // setups, comedy density, scene turns
+  (P.setups || []).filter(s => !s.payoff).slice(0, 4).forEach(s => add('w', `Setup never pays off: ${s.name}`, 'Pay it off later in the script, or cut the setup so the audience isn\'t left waiting.', s.setup, 3));
+  (P.setups || []).filter(s => s.payoff && blockIndex(s.payoff) < blockIndex(s.setup)).forEach(s => add('w', `Payoff comes before its setup: ${s.name}`, 'Move the setup earlier so the payoff lands.', s.payoff, 2));
+  if (tv && B.some(b => b.tag) && pages >= 5) { const per = {}; B.forEach(b => { if (b.tag) { const pg = (L.per[b.id] || {}).page; per[pg] = (per[pg] || 0) + 1; } }); let run = 0, worst = 0; for (let i = 1; i <= Math.ceil(pages); i++) { run = per[i] ? 0 : run + 1; worst = Math.max(worst, run); } if (worst >= 3) add('w', `${worst} pages in a row with no tagged laughs`, 'See Coach › Comedy for where. A punch-up pass usually belongs there.', null, 3); }
+  const noTurn = sc.filter(s => s.meta.goal && !(s.meta.change || '').trim());
+  if (noTurn.length) add('i', `${noTurn.length} scene${noTurn.length > 1 ? 's have' : ' has'} a goal but nothing changes`, 'Every scene should end somewhere different from where it started. Fill in "What changes" in the scene details.', noTurn[0].id, 1);
+  const cms = (P.comments || []).filter(c => !c.done);
+  if (cms.length) add('i', `${cms.length} open note${cms.length > 1 ? 's' : ''}`, 'Menu › Notes to work through them.', cms[0].block);
   // logline
   if (!(P.bible.logline || '').trim()) add('i', 'No logline yet', 'Write your story in one sentence in the Bible tab. If you can\'t, the story may not be clear yet.');
   return out;
@@ -108,16 +116,21 @@ function renderCoach() {
     body = `<div class="card score"><div class="ring" style="--v:${score};--c:${col}"><b>${score}</b></div><div><h3 style="margin:0 0 4px">Script checkup</h3><p class="mute small" style="margin:0">Reads your pages the way a script reader would: format, pace, structure and craft. Red items cost points.</p></div></div>
     <div class="card">${list.map(x => `<div class="iss"><span class="dot ${x.lvl}"></span><div class="tx"><b>${esc(x.title)}</b><span class="small mute">${esc(x.body)}</span></div>${x.id ? `<button class="btn sm" data-goto="${x.id}">Show</button>` : ''}</div>`).join('') || '<p>No issues found.</p>'}</div>`;
   } else if (seg === 'stats') body = statsHTML();
+  else if (seg === 'comedy') body = comedyHTML();
+  else if (seg === 'setups') body = setupsHTML();
+  else if (seg === 'spell') body = spellHTML();
   else {
     const gs = GUIDES.filter(g => g[1] === 'all' || (g[1] === 'tv') === tv || g[1] === 'tv');
     body = gs.map(([t, tag, parts]) => `<details class="guide"><summary>${esc(t)}${tag === 'tv' ? ' <span class="chip">TV</span>' : ''}</summary><div class="gb">${parts.map(p => Array.isArray(p) ? `<ul>${p.map(li => `<li>${esc(li)}</li>`).join('')}</ul>` : `<p>${esc(p)}</p>`).join('')}</div></details>`).join('');
   }
   $('#vCoach').innerHTML = `<div class="wrap"><h1>Coach</h1>
-    <div class="segs">${[['check', 'Checkup'], ['stats', 'Stats'], ['guides', 'Guides']].map(([k, l]) => `<button data-seg="${k}" class="${seg === k ? 'on' : ''}">${l}</button>`).join('')}</div>${body}</div>`;
+    <div class="segs">${[['check', 'Checkup'], ['stats', 'Stats'], ['comedy', 'Comedy'], ['setups', 'Setups'], ['spell', 'Spelling'], ['guides', 'Guides']].map(([k, l]) => `<button data-seg="${k}" class="${seg === k ? 'on' : ''}">${l}</button>`).join('')}</div>${body}</div>`;
   $('#vCoach').onclick = e => {
     const s = e.target.closest('[data-seg]'); if (s) { renderCoach.seg = s.dataset.seg; renderCoach(); return; }
-    const g = e.target.closest('[data-goto]'); if (g) gotoBlock(g.dataset.goto);
+    const g = e.target.closest('[data-goto]'); if (g) return gotoBlock(g.dataset.goto);
+    const sp = e.target.closest('[data-sp]'); if (sp) setupEdit(P.setups.find(x => x.id === sp.dataset.sp));
   };
+  if (seg === 'spell') bindSpell($('#vCoach'));
 }
 function statsHTML() {
   const L = layout(), sc = scenes(), C = Object.values(cast()).sort((a, z) => z.words - a.words), B = P.blocks;
@@ -133,5 +146,6 @@ function statsHTML() {
     <div><b>${ints}/${exts}</b><small>int / ext</small></div><div><b>${nights}</b><small>night scenes</small></div><div><b>${Object.keys(locs).length}</b><small>locations</small></div><div><b>${C.length}</b><small>speaking roles</small></div></div>
     <div class="card"><h3>Who talks most</h3>${C.slice(0, 10).map(c => `<div class="row small" style="margin:6px 0"><span style="width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.name)}</span><span class="grow bar" style="margin:0"><i style="width:${c.words / totalW * 100}%;background:${colorFor(c.name)}"></i></span><span style="width:48px;text-align:right">${Math.round(c.words / totalW * 100)}%</span></div>`).join('') || '<p class="mute">No dialogue yet.</p>'}</div>
     <div class="card"><h3>Most used locations</h3>${topLocs.map(([l, n]) => `<div class="row small" style="margin:4px 0"><span class="grow">${esc(l || '(blank)')}</span><b>${n}</b></div>`).join('') || '<p class="mute">No scenes yet.</p>'}</div>
+    ${historyHTML()}
     <div class="card"><h3>Scene lengths</h3><div style="display:flex;align-items:flex-end;gap:2px;height:90px">${sc.map(s => `<button data-goto="${s.id}" title="Scene ${s.n}: ${esc(s.heading)}" style="flex:1;min-width:3px;border:0;padding:0;border-radius:2px 2px 0 0;background:${s.len > (fmt().kind === 'tv' ? 3 : 4) ? 'var(--red)' : 'var(--blue)'};height:${clamp(s.len / 5 * 100, 4, 100)}%"></button>`).join('')}</div><p class="small mute" style="margin:6px 0 0">Each bar is a scene; red ones run long. Tap to open.</p></div>`;
 }

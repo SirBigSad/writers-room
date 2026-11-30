@@ -63,12 +63,15 @@ function newProjectDialog() {
     const F = FORMATS[format];
     $('#npFmt').innerHTML = Object.entries(FORMATS).map(([k, f]) => `<button data-f="${k}" class="${k === format ? 'on' : ''}"><b>${esc(f.name)}</b><span class="small mute">${esc(f.blurb)}</span></button>`).join('');
     $('#npSt').innerHTML = F.structures.map(s => `<option value="${s}">${esc(STRUCTURES[s].name)}</option>`).join('');
+    $('#npTp').innerHTML = `<option value="blank">Blank page</option><option value="beats">Beat skeleton: a note at every beat</option>` + Object.entries(NAMED_TEMPLATES).filter(([k, t]) => t[1] === F.kind).map(([k, t]) => `<option value="${k}">${esc(t[0])}</option>`).join('');
   };
   dialog(`<h2 style="margin-top:0">New script</h2><label class="f">Title</label><input class="in" id="npT" placeholder="Untitled">
     <label class="f">What are you writing?</label><div class="fmt" id="npFmt"></div>
-    <label class="f">Story structure <span>You can change it any time in the Outline tab</span></label><select class="in" id="npSt"></select>`,
-    [['Cancel', null, 'ghost'], ['Create', d => ({ t: $('#npT', d).value.trim(), f: format, s: $('#npSt', d).value })]]).then(r => {
-      if (!r) return; const p = newProject(r.t, r.f, r.s); DB.settings.tab = 'outline'; openProject(p.id);
+    <label class="f">Story structure <span>You can change it any time in the Outline tab</span></label><select class="in" id="npSt"></select>
+    <label class="f">Start from</label><select class="in" id="npTp"></select>`,
+    [['Cancel', null, 'ghost'], ['Create', d => ({ t: $('#npT', d).value.trim(), f: format, s: $('#npSt', d).value, tp: $('#npTp', d).value })]]).then(r => {
+      if (!r) return; const p = newProject(r.t, r.f, r.s);
+      if (r.tp !== 'blank') { p.blocks = templateBlocks(r.tp, r.f, r.s).map(([t, x]) => ({ id: uid(), t, x })); save(true); } DB.settings.tab = 'outline'; openProject(p.id);
       toast('Start with your logline and outline, or jump straight into the Script tab');
     });
   draw();
@@ -87,6 +90,8 @@ function projectMenu() {
     ['Export / share', exportMenu, 'PDF, Final Draft, Fountain, text'],
     ['Table read', startRead, 'Hear the script read aloud, a voice for every character'],
     ['Writing sprint', sprintDlg, SPRINT.on ? 'Running' : 'Race the clock'],
+    ['Notes', commentsDlg, ((P.comments || []).filter(c => !c.done).length || 'No') + ' open · send a review copy, import notes'],
+    ['Compare versions', compareDlg, 'See exactly what changed between drafts'],
     ['Production', () => setTab('prod'), 'Breakdowns, stripboard schedule, call sheets'],
     ['Revisions', revisionDlg, P.rev && P.rev.on ? 'Marking changes in ' + REV[P.rev.level][0] : 'Coloured revisions, starred changes, locked scene numbers'],
     ['Save this version', () => dialog('<h3>Save this version</h3><label class="f">Name</label><input class="in" id="sv" value="Draft ' + ((P.snaps || []).length + 1) + '">', [['Cancel', null, 'ghost'], ['Save', d => $('#sv', d).value || 'Saved version']]).then(l => { if (l) { snapshot(l); toast('Version saved'); } }), 'A copy you can go back to'],
@@ -95,6 +100,7 @@ function projectMenu() {
     null,
     [DB.settings.view === 'page' ? 'View: true page size' : 'View: comfortable text', () => { DB.settings.view = DB.settings.view === 'page' ? 'comfort' : 'page'; save(); if (DB.settings.tab === 'script') renderScript(); }, 'Switch between real page proportions and bigger text'],
     ['Text size', textSizeDlg, (DB.settings.fs || 17) + ' px on the phone page'],
+    [DB.settings.darkPaper ? 'Paper: dark' : 'Paper: light', () => { DB.settings.darkPaper = !DB.settings.darkPaper; save(); if (DB.settings.tab === 'script') renderScript(); }, 'Dark paper for writing at night'],
     [DB.settings.sceneNums ? 'Scene numbers: on' : 'Scene numbers: off', () => { DB.settings.sceneNums = !DB.settings.sceneNums; save(); if (DB.settings.tab === 'script') renderScript(); }],
     ['Change format', changeFormat, fmt().name],
     ['Keyboard and editing help', helpDlg],

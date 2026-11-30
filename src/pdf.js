@@ -45,7 +45,7 @@ function speechRows(u, x0, widths) {
   });
   return rows;
 }
-function buildPDF(p = P) {
+function buildPDF(p = P, opts = {}) {
   const tv = FORMATS[p.format].kind === 'tv', multi = !!FORMATS[p.format].multi, nums = sceneNums(p);
   const pages = [[]]; let line = 0;
   const page = () => pages[pages.length - 1];
@@ -95,7 +95,7 @@ function buildPDF(p = P) {
     }
   });
   if (!pages[pages.length - 1].length) pages.pop();
-  return pdfDocument(p, pages);
+  return pdfDocument(p, pages, opts);
 }
 function pdfStr(s) {
   const map = { '‘': '\\221', '’': '\\222', '“': '\\223', '”': '\\224', '–': '\\226', '—': '\\227', '…': '\\205', '•': '\\225', '€': '\\200', '™': '\\231' };
@@ -110,24 +110,39 @@ function pdfStr(s) {
   }
   return o;
 }
-function pdfDocument(p, pages) {
-  const { W, H, LH, IN } = PDFK, tp = p.titlePage || {}, R = p.rev;
-  const txt = (x, y, s, bold) => `BT /${bold ? 'F2' : 'F1'} 12 Tf 1 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)} Tm (${pdfStr(s)}) Tj ET\n`;
-  const center = (y, s, bold) => txt((W - s.length * PDFK.CW) / 2, y, s, bold);
+function pdfDocument(p, pages, opts = {}) {
+  const { W, H, LH, IN } = PDFK, tp = p.titlePage || {}, R = p.rev, T = Object.assign({ style: 'classic', showDraft: true, showContact: true }, p.tpd || {});
+  const txt = (x, y, s, bold, font, size) => `BT /${font || (bold ? 'F2' : 'F1')} ${size || 12} Tf 1 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)} Tm (${pdfStr(s)}) Tj ET\n`;
+  const center = (y, s, bold, size) => txt((W - s.length * PDFK.CW * (size || 12) / 12) / 2, y, s, bold, null, size);
+  const line = (x1, y1, x2, y2, w) => `${w || .6} w ${x1.toFixed(2)} ${y1.toFixed(2)} m ${x2.toFixed(2)} ${y2.toFixed(2)} l S\n`;
+  const wm = opts.watermark ? (() => { const t = U(opts.watermark).slice(0, 40), size = Math.min(64, Math.max(28, 900 / Math.max(6, t.length))), w = t.length * size * .62, c = .7071; const x = W / 2 - c * w / 2 + c * size * .35, y = H / 2 - c * w / 2 - c * size * .35; return `q 0.86 g BT /F4 ${size.toFixed(1)} Tf ${c} ${c} ${-c} ${c} ${x.toFixed(2)} ${y.toFixed(2)} Tm (${pdfStr(t)}) Tj ET Q\n`; })() : '';
   const streams = [];
-  // title page
+  // title page, in the chosen design
   let t = '';
-  const title = U(p.title || 'Untitled');
-  t += center(H - 3.6 * IN, title, true);
-  t += `0.6 w ${((W - title.length * PDFK.CW) / 2).toFixed(2)} ${(H - 3.6 * IN - 2).toFixed(2)} m ${((W + title.length * PDFK.CW) / 2).toFixed(2)} ${(H - 3.6 * IN - 2).toFixed(2)} l S\n`;
-  let y = H - 3.6 * IN - 2 * LH;
-  if (tp.episode) { t += center(y, '"' + tp.episode + '"'); y -= 2 * LH; }
-  y -= LH; t += center(y, 'Written by'); y -= 2 * LH; t += center(y, tp.writtenBy || '');
-  if (tp.basedOn) { y -= 3 * LH; t += center(y, 'Based on ' + tp.basedOn); }
-  const contact = (tp.contact || '').split('\n').filter(Boolean);
-  contact.forEach((l, i) => { t += txt(1.5 * IN, 1 * IN + (contact.length - 1 - i) * LH, l); });
-  if (tp.draft) t += txt(W - 1 * IN - tp.draft.length * PDFK.CW, 1 * IN, tp.draft);
-  streams.push(t);
+  const title = U(p.title || 'Untitled'), logo = opts.logo;
+  let top = H - 3.6 * IN;
+  if (logo) { const maxW = 3 * IN, maxH = 1.6 * IN, k = Math.min(maxW / logo.w, maxH / logo.h), lw = logo.w * k, lh = logo.h * k; const lx = T.style === 'modern' ? 1.5 * IN : (W - lw) / 2; t += `q ${lw.toFixed(2)} 0 0 ${lh.toFixed(2)} ${lx.toFixed(2)} ${(H - 1.4 * IN - lh).toFixed(2)} cm /Im1 Do Q\n`; top = Math.min(top, H - 1.4 * IN - lh - 0.6 * IN); }
+  const credits = [];
+  if (tp.episode) credits.push('"' + tp.episode + '"', '');
+  credits.push('', 'Written by', '', tp.writtenBy || '');
+  if (tp.basedOn) credits.push('', '', 'Based on ' + tp.basedOn);
+  if (T.style === 'modern') {
+    const sz = title.length > 18 ? 22 : 30;
+    t += txt(1.5 * IN, top, p.title || 'Untitled', false, 'F4', sz);
+    t += line(1.5 * IN, top - 14, 7 * IN, top - 14, 1.5);
+    let y = top - 40; credits.filter((c, i) => c || i).forEach(c => { if (c) t += txt(1.5 * IN, y, c, false, 'F3', 13); y -= 17; });
+  } else {
+    const sz = T.style === 'bold' ? (title.length > 22 ? 18 : 24) : 12;
+    t += center(top, title, true, sz);
+    if (T.style === 'classic') t += line((W - title.length * PDFK.CW) / 2, top - 2, (W + title.length * PDFK.CW) / 2, top - 2);
+    let y = top - (T.style === 'bold' ? 3 : 2) * LH; credits.forEach(c => { if (c) t += center(y, c); y -= LH; });
+  }
+  const contact = T.showContact ? (tp.contact || '').split('\n').filter(Boolean) : [];
+  const fontC = T.style === 'modern' ? 'F3' : 'F1';
+  contact.forEach((l, i) => { t += txt(1.5 * IN, 1 * IN + (contact.length - 1 - i) * LH, l, false, fontC); });
+  const right = [T.showDraft && tp.draft, T.showDate && new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })].filter(Boolean);
+  right.forEach((r, i) => { t += txt(W - 1 * IN - r.length * PDFK.CW, 1 * IN + (right.length - 1 - i) * LH, r, false); });
+  streams.push(wm + t);
   const revLabel = R && pages.some(pg => pg.some(r => r.star)) ? `${REV[R.level][0]} Rev. ${R.date || ''}`.trim() : '';
   pages.forEach((pg, k) => {
     let s = '';
@@ -139,13 +154,15 @@ function pdfDocument(p, pages) {
       if (r.sn && DB.settings.sceneNums) { s += txt(1.5 * IN - (r.sn.length + 3) * PDFK.CW, yy, r.sn, true); s += txt(7.55 * IN, yy, r.sn, true); }
       if (r.star) s += txt(7.9 * IN, yy, '*');
     });
-    streams.push(s);
+    streams.push(wm + s);
   });
   // assemble
   const objs = [];
   const add = s => { objs.push(s); return objs.length; };
-  const catalog = add(''), pagesObj = add(''), f1 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>'), f2 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>');
-  const kids = streams.map(st => { const c = add(`<< /Length ${st.length} >>\nstream\n${st}endstream`); return add(`<< /Type /Page /Parent ${pagesObj} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${c} 0 R >>`); });
+  const catalog = add(''), pagesObj = add(''), font = n => add(`<< /Type /Font /Subtype /Type1 /BaseFont /${n} /Encoding /WinAnsiEncoding >>`);
+  const f1 = font('Courier'), f2 = font('Courier-Bold'), f3 = font('Helvetica'), f4 = font('Helvetica-Bold');
+  const im = logo ? add(`<< /Type /XObject /Subtype /Image /Width ${logo.w} /Height ${logo.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${logo.bin.length} >>\nstream\n${logo.bin}\nendstream`) : 0;
+  const kids = streams.map((st, k) => { const c = add(`<< /Length ${st.length} >>\nstream\n${st}endstream`); return add(`<< /Type /Page /Parent ${pagesObj} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R /F3 ${f3} 0 R /F4 ${f4} 0 R >>${k === 0 && im ? ` /XObject << /Im1 ${im} 0 R >>` : ''} >> /Contents ${c} 0 R >>`); });
   objs[catalog - 1] = `<< /Type /Catalog /Pages ${pagesObj} 0 R >>`;
   objs[pagesObj - 1] = `<< /Type /Pages /Kids [${kids.map(k => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`;
   const info = add(`<< /Title (${pdfStr(p.title || 'Untitled')}) /Author (${pdfStr(tp.writtenBy || '')}) /Creator (Writers Room) >>`);

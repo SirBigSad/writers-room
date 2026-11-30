@@ -87,6 +87,7 @@ const wordsIn = s => (String(s || '').match(/\S+/g) || []).length;
 function logWords(before, after) {
   const d = wordsIn(after) - wordsIn(before); if (d <= 0) return;
   DB.log = DB.log || {}; DB.log[today()] = (DB.log[today()] || 0) + d;
+  DB.hours = DB.hours || {}; const h = new Date().getHours(); DB.hours[h] = (DB.hours[h] || 0) + d;
   if (SPRINT.on) SPRINT.words += d;
 }
 const goalWords = () => DB.settings.goal == null ? 250 : DB.settings.goal;

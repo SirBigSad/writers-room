@@ -12,7 +12,7 @@ function renderOutline() {
   $('#vOutline').innerHTML = `<div class="wrap">
   <div class="row"><h1 class="grow" style="margin:0">Outline</h1><button class="btn sm" id="chStruct">${esc(S.name)} ▾</button></div>
   <p class="mute">Plan every beat before (or while) you write. Tap a beat to open it. Link scenes to beats on the Scenes tab.</p>
-  <div class="row" style="margin-bottom:10px"><button class="btn sm" id="openAll">Open all</button><button class="btn sm" id="closeAll">Close all</button></div>
+  <div class="row" style="margin-bottom:10px"><button class="btn sm" id="openAll">Open all</button><button class="btn sm" id="closeAll">Close all</button>${fmt().kind === 'tv' ? '<button class="btn sm" id="ideaBtn">Episode ideas</button>' : ''}</div>
   <div class="card">
     <div class="row"><b class="grow">${filled} of ${S.beats.length} beats planned</b><span class="mute small">${pages.toFixed(1)} of ~${target} pages</span></div>
     <div class="meter" style="margin-top:8px"><i style="width:${Math.round(filled / S.beats.length * 100)}%"></i></div>
@@ -46,6 +46,7 @@ function renderOutline() {
     const t = e.target.closest('[data-tog]'); if (t) { const c = t.closest('.beat'); const on = c.classList.toggle('open'); if (!OPEN_BEATS.size) OPEN_BEATS.add('_'); on ? OPEN_BEATS.add(t.dataset.tog) : OPEN_BEATS.delete(t.dataset.tog); if (on) growAll(c); }
   };
   $('#chStruct').onclick = chooseStructure;
+  if ($('#ideaBtn')) $('#ideaBtn').onclick = () => ideaDlg(x => { const st = struct(); const ids = st.beats.map(b => b[0]); const a = ids.includes('asetup') ? 'asetup' : ids[1], bb = ids.includes('bsetup') ? 'bsetup' : ids[2]; (P.beats[a] = P.beats[a] || {}).s0 = x.a; (P.beats[bb] = P.beats[bb] || {}).s1 = x.b; if (!P.bible.logline) P.bible.logline = x.a; save(); renderOutline(); toast('Added to your outline'); });
   $('#openAll').onclick = () => { S.beats.forEach(([id]) => OPEN_BEATS.add(id)); renderOutline(); };
   $('#closeAll').onclick = () => { OPEN_BEATS.clear(); OPEN_BEATS.add('_'); renderOutline(); };
 }
@@ -58,13 +59,23 @@ function chooseStructure() {
 /* ---------- Scenes ---------- */
 const CARD_COLORS = ['#7fb2ff', '#ff5d4d', '#6fd3a0', '#ffcf5c', '#c49bff', '#ff9ad5'];
 function renderScenes() {
+  const seg = renderScenes.seg || 'cards';
+  if (seg !== 'cards') {
+    $('#vScenes').innerHTML = `<div class="wrap"><div class="row"><h1 class="grow" style="margin:0">Scenes</h1><button class="btn sm" id="goProd">Production</button></div>${sceneSegs(seg)}${seg === 'tl' ? timelineHTML() : locationsHTML()}</div>`;
+    const v = $('#vScenes'); growAll(v); hydrateImgs(v); if (seg === 'tl') bindTimeline();
+    $('#goProd').onclick = () => setTab('prod');
+    v.onclick = e => { const s = e.target.closest('[data-sseg2]'); if (s) { renderScenes.seg = s.dataset.sseg2; renderScenes(); return; } const d = e.target.closest('[data-sd]'); if (d) return sceneDetails(d.dataset.sd); const g = e.target.closest('[data-goto]'); if (g) return gotoBlock(g.dataset.goto); const li = e.target.closest('[data-locimg]'); if (li) setLocImg(li.dataset.locimg); };
+    v.oninput = e => { const t = e.target; if (t.dataset.loc) { P.locs = P.locs || {}; (P.locs[t.dataset.loc] = P.locs[t.dataset.loc] || {})[t.dataset.k] = t.value; save(); } };
+    v.onchange = null; return;
+  }
   const sc = scenes(), S = struct(), nums = sceneNums();
   const q = (renderScenes.q || '').toUpperCase();
   let lastAct = null;
   const list = sc.filter(s => !q || s.heading.includes(q) || [...s.chars].some(c => c.includes(q)) || (s.meta.syn || '').toUpperCase().includes(q));
   $('#vScenes').innerHTML = `<div class="wrap">
     <div class="row"><h1 class="grow" style="margin:0">Scenes</h1><button class="btn sm" id="goProd">Production</button><button class="btn sm pri" id="addScene">+ Scene</button></div>
-    <p class="mute">Your script as index cards. Drag a card by its ⠿ handle to move the whole scene. Write a summary, colour-code it, link it to a beat.</p>
+    ${sceneSegs('cards')}
+    <p class="mute">Your script as index cards. Drag a card by its ⠿ handle to move the whole scene. Tap Details for its story line, goal and mood.</p>
     <input class="in" id="scq" placeholder="Search scenes, characters, summaries" value="${esc(renderScenes.q || '')}" style="margin-bottom:12px">
     ${sc.length ? '' : '<div class="empty">No scenes yet. Add a scene heading in the Script tab, or tap + Scene.</div>'}
     <div class="cards">${list.map(s => {
@@ -77,7 +88,7 @@ function renderScenes() {
         <textarea data-syn="${s.id}" placeholder="What happens? What changes?">${esc(s.meta.syn || '')}</textarea>
         <div class="acts"><button data-go="${s.id}">Open</button><button data-mv="${s.id}" data-d="-1" aria-label="Move earlier">↑</button><button data-mv="${s.id}" data-d="1" aria-label="Move later">↓</button>
         <select data-beat="${s.id}" aria-label="Beat"><option value="">Beat…</option>${S.beats.map(([id, n]) => `<option value="${id}" ${s.meta.beat === id ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
-        <button data-col="${s.id}" aria-label="Colour">●</button></div>
+        <button data-col="${s.id}" aria-label="Colour">●</button><button data-det="${s.id}">Details${s.meta.goal || s.meta.story ? ' ✓' : ''}</button></div>
       </div>`;
     }).join('')}</div></div>`;
   const v = $('#vScenes');
@@ -89,11 +100,14 @@ function renderScenes() {
     if (t.dataset.go) gotoBlock(t.dataset.go);
     else if (t.dataset.mv) moveScene(t.dataset.mv, +t.dataset.d);
     else if (t.dataset.col) pickColor(t.dataset.col);
+    else if (t.dataset.det) sceneDetails(t.dataset.det);
+    else if (t.dataset.sseg2) { renderScenes.seg = t.dataset.sseg2; renderScenes(); }
   };
   $('#goProd').onclick = () => setTab('prod');
   if (!q) makeSortable($('#vScenes .cards'), '.scard', '.grip', (from, to) => { moveSceneTo(from, to); renderScenes(); toast('Scene moved'); });
   $('#addScene').onclick = () => { const b = { id: uid(), t: 'h', x: '' }; P.blocks.push(b, { id: uid(), t: 'a', x: '' }); save(); pendingFocus = [b.id, 0]; setTab('script'); };
 }
+const sceneSegs = seg => `<div class="segs" style="margin-top:12px">${[['cards', 'Cards'], ['tl', 'Timeline'], ['locs', 'Locations']].map(([k, l]) => `<button data-sseg2="${k}" class="${seg === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 const meta = id => P.sceneMeta[id] = P.sceneMeta[id] || {};
 function pickColor(id) {
   dialog(`<h3>Card colour</h3><div class="dots" style="margin-top:10px">${CARD_COLORS.map(c => `<button style="--c:${c}" data-c="${c}" class="${meta(id).color === c ? 'on' : ''}" aria-label="colour"></button>`).join('')}<button style="--c:#cfc9bc" data-c="" aria-label="none"></button></div>`, [['Close', null]]);
@@ -111,23 +125,28 @@ function moveScene(id, d) {
 
 /* ---------- Cast ---------- */
 function renderCast() {
-  if (renderCast.seg === 'map') {
-    $('#vCast').innerHTML = `<div class="wrap"><h1>Cast</h1><div class="segs"><button data-cseg="list">List</button><button data-cseg="map" class="on">Relationship map</button></div>${castMapHTML()}</div>`;
-    $('#vCast').onclick = e => { const s = e.target.closest('[data-cseg]'); if (s) { renderCast.seg = s.dataset.cseg; renderCast(); } };
-    bindMap(); return;
+  const castSegs = seg => `<div class="segs" style="margin-top:12px">${[['list', 'List'], ['map', 'Map'], ['voice', 'Voice check']].map(([k, l]) => `<button data-cseg="${k}" class="${seg === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  if (renderCast.seg === 'map' || renderCast.seg === 'voice') {
+    const vc = renderCast.seg === 'voice';
+    $('#vCast').innerHTML = `<div class="wrap"><h1 style="margin:0">Cast</h1>${castSegs(renderCast.seg)}${vc ? voiceHTML() : castMapHTML()}</div>`;
+    $('#vCast').onclick = e => { const s = e.target.closest('[data-cseg]'); if (s) { renderCast.seg = s.dataset.cseg; renderCast(); return; } const g = e.target.closest('[data-goto]'); if (g) return gotoBlock(g.dataset.goto); if (e.target.id === 'guess') guessWho(); };
+    if (vc) { $('#vcSel').onchange = e => { renderCast.voice = e.target.value; renderCast(); }; } else bindMap();
+    return;
   }
   const C = cast(), list = Object.values(C).sort((a, z) => z.words - a.words || a.name.localeCompare(z.name));
   const max = Math.max(1, ...list.map(c => c.words)), sc = scenes();
   $('#vCast').innerHTML = `<div class="wrap">
     <div class="row"><h1 class="grow" style="margin:0">Cast</h1><button class="btn sm pri" id="addChar">+ Character</button></div>
-    <div class="segs" style="margin-top:12px"><button data-cseg="list" class="on">List</button><button data-cseg="map">Relationship map</button></div>
+    ${castSegs('list')}
     <p class="mute">Everyone who speaks shows up here automatically. Give the main ones a profile: what they want, what they need, and how they talk.</p>
     ${list.length ? '' : '<div class="empty">No characters yet. Type a character name in the script, or add one here.</div>'}
     <div class="cast">${list.map(c => { const pr = P.chars[c.name] || {}; return `<button class="who" data-ch="${esc(c.name)}">
       <span class="av" style="background:${colorFor(c.name)}">${esc(c.name[0] || '?')}</span>
       <span class="grow"><b>${esc(c.name)}</b><span class="small mute">${esc(pr.role || 'No role yet')} · ${c.speeches} speeches · ${c.scenes.size}/${sc.length} scenes</span><span class="bar"><i style="width:${c.words / max * 100}%"></i></span></span></button>`; }).join('')}</div></div>`;
   $('#vCast').onclick = e => { const s = e.target.closest('[data-cseg]'); if (s) { renderCast.seg = s.dataset.cseg; renderCast(); return; } const b = e.target.closest('[data-ch]'); if (b) editChar(b.dataset.ch); };
-  $('#addChar').onclick = () => dialog(`<h3>New character</h3><label class="f">Name</label><input class="in" id="nc" autocapitalize="characters">`, [['Cancel', null, 'ghost'], ['Add', d => cleanName($('#nc', d).value)]]).then(n => { if (!n) return; P.chars[n] = P.chars[n] || {}; save(); editChar(n); });
+  $('#addChar').onclick = () => dialog(`<h3>New character</h3><label class="f">Name</label><input class="in" id="nc" autocapitalize="characters">
+    <label class="f">Start from a type <span>Fills in a starting want, need, flaw and voice. Make it your own.</span></label><select class="in" id="nct"><option value="">Blank</option>${CHAR_TEMPLATES.filter(t => t[1] === 'all' || t[1] === fmt().kind).concat(CHAR_TEMPLATES.filter(t => t[1] !== 'all' && t[1] !== fmt().kind)).map(t => `<option value="${CHAR_TEMPLATES.indexOf(t)}">${esc(t[0])}</option>`).join('')}</select>`,
+    [['Cancel', null, 'ghost'], ['Add', d => ({ n: cleanName($('#nc', d).value), t: $('#nct', d).value })]]).then(r => { if (!r || !r.n) return; P.chars[r.n] = Object.assign({}, r.t !== '' ? CHAR_TEMPLATES[+r.t][2] : {}, P.chars[r.n] || {}); save(); editChar(r.n); });
 }
 const CHAR_FIELDS = [
   ['role', 'Role', 'select'],
@@ -210,9 +229,12 @@ function renderBible() {
     <label class="f">Draft</label><input class="in" data-tp="draft" value="${esc(tp.draft)}">
     <label class="f">Contact <span>Shown bottom-left of the title page</span></label><textarea class="in" data-tp="contact">${esc(tp.contact)}</textarea>
     <label class="f">Target length in pages</label><input class="in" type="number" min="1" max="300" data-tp="target" value="${esc(P.target || fmt().target)}">
+    <div id="tpDesign">${titleDesignHTML()}</div>
   </div>
   ${bibleFields().map(([h, fs]) => `<div class="card"><h3>${h}</h3>${fs.map(([k, l, ph]) => `<label class="f">${l}</label><textarea class="in" data-bb="${k}" placeholder="${esc(ph)}">${esc(B[k] || '')}</textarea>`).join('')}</div>`).join('')}
+  <div id="moodP">${moodHTML(P)}</div>
   </div>`;
+  bindTitleDesign($('#tpDesign')); bindMood($('#moodP'), P, renderBible, save);
   if ($('#toShow')) $('#toShow').onclick = () => openShow(P.showId);
   $('#vBible').oninput = e => {
     const t = e.target;

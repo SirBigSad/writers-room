@@ -25,6 +25,7 @@ function flush() {
   try { localStorage.setItem(KEY, JSON.stringify(DB)); }
   catch (e) { toast('Could not save: storage is full. Save a backup and delete old drafts.'); }
   if (typeof Sync !== 'undefined') Sync.schedule();
+  if (typeof pushWidget === 'function') pushWidget();
 }
 window.appSave = flush;
 window.addEventListener('pagehide', flush);
