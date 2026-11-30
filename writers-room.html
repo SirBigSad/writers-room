@@ -365,6 +365,10 @@ body.nomotion *,body.nomotion *::before,body.nomotion *::after{animation:none!im
 #kb button{min-height:44px}
 .chip{min-height:34px}
 /* ---------- series cast ---------- */
+.crop{position:relative;width:min(100%,340px);aspect-ratio:1;margin:8px auto 0;overflow:hidden;border-radius:16px;background:#000;touch-action:none;cursor:grab;user-select:none}
+.crop img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none;-webkit-user-drag:none}
+.cropmask{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.55);outline:2px solid rgba(255,255,255,.85);outline-offset:-2px;pointer-events:none}
+.avtap{background:none;border:0;padding:0;border-radius:50%;position:relative}
 .avimg{object-fit:cover;border-radius:50%;display:block;flex:none;background:var(--panel2)}
 .chead{align-items:center;gap:14px}
 .avrow{display:flex;gap:12px;overflow-x:auto;padding:10px 0 2px}
@@ -3441,9 +3445,61 @@ function avatar(name, img, size = 46) {
   const st = `width:${size}px;height:${size}px;font-size:${Math.round(size * .4)}px`;
   return img ? `<img class="av avimg" data-img="${esc(img)}" alt="" style="${st}">` : `<span class="av" style="${st};background:${colorFor(name || '?')}">${esc((name || '?')[0])}</span>`;
 }
+/* pick a photo, then frame it: the full picture is kept so the framing can be changed later */
 async function pickPhoto(target) {
-  const v = await pickImage(700); if (!v) return false;
-  if (target.img) IMG.del(target.img); target.img = await IMG.put(v); return true;
+  const v = await pickImage(1600); if (!v) return false;
+  const r = await cropDlg(v, null); if (!r) return false;
+  if (target.img) IMG.del(target.img); if (target.imgFull) IMG.del(target.imgFull);
+  target.imgFull = await IMG.put(v); target.img = await IMG.put(r.data); target.crop = r.crop; return true;
+}
+async function adjustPhoto(target) {
+  const full = await IMG.get(target.imgFull || target.img); if (!full) return false;
+  const r = await cropDlg(full, target.crop || null); if (!r) return false;
+  if (!target.imgFull) target.imgFull = target.img; else if (target.img) IMG.del(target.img);
+  target.img = await IMG.put(r.data); target.crop = r.crop; return true;
+}
+/* the framing sheet: drag to move, pinch or slide to zoom, the circle is what's kept */
+function cropDlg(src, crop) {
+  return new Promise(resolve => {
+    const im = new Image();
+    im.onload = () => {
+      const W = im.naturalWidth, H = im.naturalHeight;
+      dialog(`<h3>Frame the photo</h3><p class="small mute">Drag to move. Pinch or use the slider to zoom. Whatever is inside the circle is kept.</p>
+        <div class="crop" id="crop"><img id="cropImg" src="${src}" alt="" draggable="false"><div class="cropmask"></div></div>
+        <div class="row" style="margin-top:12px"><span class="small mute">Zoom</span><input type="range" id="cropZ" min="1" max="5" step="0.01" class="grow"><button class="btn sm ghost" id="cropReset">Reset</button></div>`,
+        [['Cancel', null, 'ghost'], ['Use photo', 'ok']]).then(r => {
+          if (r !== 'ok') return resolve(null);
+          const c = document.createElement('canvas'), OUT = 512; c.width = c.height = OUT;
+          const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, OUT, OUT);
+          const sc = st.s0 * st.z; g.drawImage(im, -st.tx / sc, -st.ty / sc, st.S / sc, st.S / sc, 0, 0, OUT, OUT);
+          resolve({ data: c.toDataURL('image/jpeg', .86), crop: { fx: (st.S / 2 - st.tx) / sc / W, fy: (st.S / 2 - st.ty) / sc / H, z: st.z } });
+        });
+      const box = $('#crop'), img = $('#cropImg'), zr = $('#cropZ');
+      const st = { S: box.clientWidth, z: 1, tx: 0, ty: 0 }; st.s0 = st.S / Math.min(W, H);
+      const clampT = () => { const sc = st.s0 * st.z; st.tx = clamp(st.tx, st.S - W * sc, 0); st.ty = clamp(st.ty, st.S - H * sc, 0); };
+      const draw = () => { clampT(); const sc = st.s0 * st.z; img.style.width = W * sc + 'px'; img.style.height = H * sc + 'px'; img.style.transform = `translate(${st.tx}px,${st.ty}px)`; zr.value = st.z; };
+      const centerOn = (fx, fy) => { const sc = st.s0 * st.z; st.tx = st.S / 2 - fx * W * sc; st.ty = st.S / 2 - fy * H * sc; };
+      const zoomTo = (z, px = st.S / 2, py = st.S / 2) => { const sc0 = st.s0 * st.z, fx = (px - st.tx) / sc0, fy = (py - st.ty) / sc0; st.z = clamp(z, 1, 5); const sc = st.s0 * st.z; st.tx = px - fx * sc; st.ty = py - fy * sc; draw(); };
+      // a tall full-body picture starts near the top, where the face usually is
+      if (crop) { st.z = crop.z || 1; centerOn(crop.fx, crop.fy); } else if (H > W * 1.15) { st.z = 1.6; centerOn(.5, .22); } else centerOn(.5, .5);
+      draw();
+      zr.oninput = () => zoomTo(+zr.value);
+      $('#cropReset').onclick = () => { st.z = 1; centerOn(.5, .5); draw(); };
+      const pts = new Map(); let last = null;
+      box.addEventListener('pointerdown', e => { box.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); last = null; });
+      box.addEventListener('pointermove', e => {
+        if (!pts.has(e.pointerId)) return; const prev = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+        if (pts.size === 1) { st.tx += e.clientX - prev[0]; st.ty += e.clientY - prev[1]; draw(); return; }
+        const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), r0 = box.getBoundingClientRect();
+        if (last) zoomTo(st.z * d / last, (a[0] + b[0]) / 2 - r0.left, (a[1] + b[1]) / 2 - r0.top); last = d;
+      });
+      const up = e => { pts.delete(e.pointerId); last = null; };
+      box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+      box.addEventListener('wheel', e => { e.preventDefault(); const r0 = box.getBoundingClientRect(); zoomTo(st.z * (e.deltaY < 0 ? 1.1 : .9), e.clientX - r0.left, e.clientY - r0.top); }, { passive: false });
+    };
+    im.onerror = () => { toast('That picture could not be opened'); resolve(null); };
+    im.src = src;
+  });
 }
 
 /* ---------- the character sheet (any script) ---------- */
@@ -3451,8 +3507,8 @@ function editChar(name) {
   const s = seriesOf(), m = seriesMember(name), pr = m || P.chars[name] || {}, c = cast()[name] || { speeches: 0, words: 0, lines: 0, scenes: new Set() };
   const intro = c.firstId ? introOK(name, c.firstId) : null, inEp = (P.epCast || []).includes(name);
   const target = () => m || (P.chars[name] = P.chars[name] || {});
-  dialog(`<div class="row chead">${avatar(name, pr.img, 64)}<div class="grow"><h2 style="margin:0">${esc(name)}</h2>${m ? `<span class="chip on" style="margin-top:4px">Series regular</span>` : s ? '<span class="chip" style="margin-top:4px">Guest in this episode</span>' : ''}</div></div>
-    <div class="row" style="margin:10px 0 4px"><button class="btn sm" data-ph="1">${pr.img ? 'Change photo' : '+ Add photo'}</button>${pr.img ? '<button class="btn sm ghost" data-ph="del">Remove photo</button>' : ''}</div>
+  dialog(`<div class="row chead"><button class="avtap" data-ph="${pr.img ? 'adj' : '1'}" aria-label="${pr.img ? 'Adjust photo' : 'Add photo'}">${avatar(name, pr.img, 64)}</button><div class="grow"><h2 style="margin:0">${esc(name)}</h2>${m ? `<span class="chip on" style="margin-top:4px">Series regular</span>` : s ? '<span class="chip" style="margin-top:4px">Guest in this episode</span>' : ''}</div></div>
+    <div class="row" style="margin:10px 0 4px"><button class="btn sm" data-ph="1">${pr.img ? 'Change photo' : '+ Add photo'}</button>${pr.img ? '<button class="btn sm" data-ph="adj">Adjust photo</button><button class="btn sm ghost" data-ph="del">Remove</button>' : ''}</div>
     ${m ? `<p class="small mute">Changes here update ${esc(name)} in every episode of ${esc(s.title)}.</p>` : ''}
     <div class="stats"><div><b>${c.speeches}</b><small>speeches</small></div><div><b>${c.words}</b><small>words</small></div><div><b>${c.scenes.size}</b><small>scenes</small></div><div><b>${c.first ? 'p.' + c.first : '–'}</b><small>first line</small></div></div>
     ${intro === false ? `<p class="small" style="color:var(--gold)">${esc(name)} speaks before being introduced in action. Add a line like "${esc(name)} (30s), ..." where we first see them.</p>` : ''}
@@ -3477,7 +3533,7 @@ function editChar(name) {
     const g = e.target.closest('[data-gofirst]'); if (g) { closeDlg(); gotoBlock(g.dataset.gofirst); return; }
     const ph = e.target.closest('[data-ph]'); if (!ph) return;
     const t = target();
-    if (ph.dataset.ph === 'del') { IMG.del(t.img); delete t.img; } else if (!(await pickPhoto(t))) return;
+    if (ph.dataset.ph === 'del') { IMG.del(t.img); IMG.del(t.imgFull); delete t.img; delete t.imgFull; delete t.crop; } else if (ph.dataset.ph === 'adj') { if (!(await adjustPhoto(t))) return editChar(name); } else if (!(await pickPhoto(t))) return editChar(name);
     if (m) s.updated = Date.now(); save(); editChar(name);
   };
 }
@@ -3528,8 +3584,8 @@ function addSeriesMember() {
 }
 function editSeriesMember(i) {
   const c = SH.cast[i]; if (!c) return; const n0 = cleanName(c.name || '');
-  dialog(`<div class="row chead">${avatar(n0 || '?', c.img, 72)}<div class="grow"><label class="f" style="margin-top:0">Name</label><input class="in" id="smN" value="${esc(n0)}" autocapitalize="characters"></div></div>
-    <div class="row" style="margin:10px 0 4px"><button class="btn sm" data-ph="1">${c.img ? 'Change photo' : '+ Add photo'}</button>${c.img ? '<button class="btn sm ghost" data-ph="del">Remove photo</button>' : ''}</div>
+  dialog(`<div class="row chead"><button class="avtap" data-ph="${c.img ? 'adj' : '1'}" aria-label="${c.img ? 'Adjust photo' : 'Add photo'}">${avatar(n0 || '?', c.img, 72)}</button><div class="grow"><label class="f" style="margin-top:0">Name</label><input class="in" id="smN" value="${esc(n0)}" autocapitalize="characters"></div></div>
+    <div class="row" style="margin:10px 0 4px"><button class="btn sm" data-ph="1">${c.img ? 'Change photo' : '+ Add photo'}</button>${c.img ? '<button class="btn sm" data-ph="adj">Adjust photo</button><button class="btn sm ghost" data-ph="del">Remove</button>' : ''}</div>
     ${CHAR_FIELDS.map(([k, l, h]) => h === 'select' ? `<label class="f">${l}</label><select class="in" data-cf="${k}"><option value="">Choose…</option>${ROLES.map(r => `<option ${c[k] === r ? 'selected' : ''}>${r}</option>`).join('')}</select>`
       : `<label class="f">${l}<span>${esc(h)}</span></label>${k === 'age' ? `<input class="in" data-cf="${k}" value="${esc(c[k] || '')}">` : `<textarea class="in" data-cf="${k}">${esc(c[k] || '')}</textarea>`}`).join('')}`,
     [['Remove from series', 'del', 'ghost'], ['Done', 'ok']]).then(r => {
@@ -3542,7 +3598,7 @@ function editSeriesMember(i) {
   $('#smN').onchange = e => { const nn = cleanName(e.target.value); if (!nn || nn === cleanName(c.name || '')) return; renameSeriesMember(c, nn); };
   d.onclick = async e => {
     const ph = e.target.closest('[data-ph]'); if (!ph) return;
-    if (ph.dataset.ph === 'del') { IMG.del(c.img); delete c.img; } else if (!(await pickPhoto(c))) return;
+    if (ph.dataset.ph === 'del') { IMG.del(c.img); IMG.del(c.imgFull); delete c.img; delete c.imgFull; delete c.crop; } else if (ph.dataset.ph === 'adj') { if (!(await adjustPhoto(c))) return editSeriesMember(SH.cast.indexOf(c)); } else if (!(await pickPhoto(c))) return editSeriesMember(SH.cast.indexOf(c));
     saveShow(); editSeriesMember(SH.cast.indexOf(c));
   };
 }

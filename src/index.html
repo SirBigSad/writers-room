@@ -365,6 +365,10 @@ body.nomotion *,body.nomotion *::before,body.nomotion *::after{animation:none!im
 #kb button{min-height:44px}
 .chip{min-height:34px}
 /* ---------- series cast ---------- */
+.crop{position:relative;width:min(100%,340px);aspect-ratio:1;margin:8px auto 0;overflow:hidden;border-radius:16px;background:#000;touch-action:none;cursor:grab;user-select:none}
+.crop img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none;-webkit-user-drag:none}
+.cropmask{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.55);outline:2px solid rgba(255,255,255,.85);outline-offset:-2px;pointer-events:none}
+.avtap{background:none;border:0;padding:0;border-radius:50%;position:relative}
 .avimg{object-fit:cover;border-radius:50%;display:block;flex:none;background:var(--panel2)}
 .chead{align-items:center;gap:14px}
 .avrow{display:flex;gap:12px;overflow-x:auto;padding:10px 0 2px}
