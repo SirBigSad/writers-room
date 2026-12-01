@@ -2,6 +2,13 @@
 
 A screenwriting app for phone and PC: write movies and TV episodes in proper screenplay format, plan them beat by beat, and get coached as you go. Works offline.
 
+## Get it on your PC (Windows)
+1. Open the **Releases** page and find the newest **Writers Room for Windows** build.
+2. Download **WritersRoom.exe** and double-click it. If Windows warns about an unknown publisher, choose More info › Run anyway.
+3. To keep it in sync with your phone: menu (top right) › Sync phone and computer, and paste the same GitHub token you use on the phone.
+
+Sync works like Parts Counter's: a private GitHub gist, checked when the app opens, every minute, when you come back to it, a few seconds after you stop typing, and when you close it. Scripts, shows and pictures all sync; each script merges on its own, newest edit wins.
+
 ## Get it on your phone
 1. Open the **Releases** page of this repo (on the right side of the repo page, or `/releases`).
 2. Tap **WritersRoom.apk** in the newest build to download it.
@@ -54,5 +61,5 @@ Every push builds a new APK automatically. Updates install over the old version 
 ## Files
 - `src/` the app. `src/index.html` loads each script; `node build.js` combines them into `writers-room.html`.
 - `writers-room.html` the single file the APK is built from. You can also open it in any browser.
-- `.github/workflows/build.yml` builds `WritersRoom.apk` and posts it under **Releases** on every push.
+- `.github/workflows/build.yml` builds `WritersRoom.apk` and `.github/workflows/build-exe.yml` builds `WritersRoom.exe`; both post under **Releases** on every push.
 - `tests/check.js` runs before every build: `node tests/check.js`

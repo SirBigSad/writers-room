@@ -7,6 +7,7 @@ const IMG = {
   open() { if (this.db) return Promise.resolve(this.db); return new Promise((res, rej) => { try { const r = indexedDB.open('writersroom-img', 1); r.onupgradeneeded = () => r.result.createObjectStore('img'); r.onsuccess = () => res(this.db = r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); },
   async put(data) { const id = 'i' + uid(); this.cache[id] = data; try { const db = await this.open(); await new Promise((res, rej) => { const t = db.transaction('img', 'readwrite'); t.objectStore('img').put(data, id); t.oncomplete = res; t.onerror = () => rej(t.error); }); } catch (e) { toast('Could not store the picture'); } return id; },
   async get(id) { if (!id) return null; if (this.cache[id]) return this.cache[id]; try { const db = await this.open(); const v = await new Promise(res => { const r = db.transaction('img').objectStore('img').get(id); r.onsuccess = () => res(r.result); r.onerror = () => res(null); }); if (v) this.cache[id] = v; return v; } catch (e) { return null; } },
+  async put_(id, data) { this.cache[id] = data; try { const db = await this.open(); await new Promise((res, rej) => { const t = db.transaction('img', 'readwrite'); t.objectStore('img').put(data, id); t.oncomplete = res; t.onerror = () => rej(t.error); }); } catch (e) { } },
   async del(id) { delete this.cache[id]; try { const db = await this.open(); db.transaction('img', 'readwrite').objectStore('img').delete(id); } catch (e) { } }
 };
 /* pick a picture and shrink it to a JPEG so it stays small */

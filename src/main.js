@@ -4,6 +4,7 @@ const VIEW_ID = { script: 'vScript', outline: 'vOutline', scenes: 'vScenes', cas
 
 function setHeader() {
   const t = $('#ttl');
+  document.title = P ? projName(P) + ' – Writers Room' : SH ? SH.title + ' – Writers Room' : 'Writers Room';
   if (!P) { t.innerHTML = '<b>Writers Room</b><small>Movies and shows, start to finish</small>'; return; }
   t.innerHTML = `<b>${esc(projName(P))}</b><small>${esc(isEpisode(P) ? projSub(P) : fmt().name)}</small>`;
 }

@@ -1,0 +1,126 @@
+# Builds Writers Room into a Windows program (WritersRoom.exe), the same way Parts Counter's PC version is built.
+# It uses the same writers-room.html as the Android app, so the PC and phone versions are always the same app.
+# Every push builds a new .exe and posts it under "Releases".
+name: Build Windows EXE
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Check the app, then build writers-room.html from src/
+        run: |
+          node build.js
+          node tests/check.js
+      - name: Create the desktop app
+        shell: bash
+        run: |
+          set -e
+          mkdir -p desktop/build && cp writers-room.html desktop/index.html
+          cp icon.png desktop/build/icon.png
+          cd desktop
+          cat > package.json <<'EOF2'
+          {
+            "name": "writers-room",
+            "productName": "Writers Room",
+            "version": "1.0.0",
+            "description": "Writers Room: write and plan movies and TV shows",
+            "main": "main.js",
+            "author": "Writers Room",
+            "build": {
+              "appId": "com.sirbigsad.writersroom",
+              "productName": "Writers Room",
+              "files": ["main.js", "index.html"],
+              "win": { "target": "portable" },
+              "icon": "build/icon.png",
+              "portable": { "artifactName": "WritersRoom.exe" },
+              "directories": { "output": "dist" }
+            }
+          }
+          EOF2
+          cat > main.js <<'EOF2'
+          const { app, BrowserWindow, shell, screen } = require('electron');
+          const path = require('path'), fs = require('fs');
+          // keep your scripts in the same place every time, even though the portable exe unpacks to a temp folder
+          app.setPath('userData', path.join(app.getPath('appData'), 'WritersRoom'));
+          // only one Writers Room window at a time, so two copies never write over each other
+          const gotLock = app.requestSingleInstanceLock();
+          if (!gotLock) app.quit();
+          let win = null, closing = false;
+          app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+          // remember the window's size, position and maximized state between runs
+          const stateFile = () => path.join(app.getPath('userData'), 'window.json');
+          function readState() {
+            try {
+              const s = JSON.parse(fs.readFileSync(stateFile(), 'utf8'));
+              const onScreen = screen.getAllDisplays().some(d => { const a = d.workArea; return s.x >= a.x - 50 && s.y >= a.y - 50 && s.x < a.x + a.width - 100 && s.y < a.y + a.height - 100; });
+              return onScreen ? s : { width: s.width, height: s.height, max: s.max };
+            } catch (e) {
+              const a = screen.getPrimaryDisplay().workArea;
+              return { width: Math.min(1500, Math.round(a.width * 0.9)), height: Math.min(1000, Math.round(a.height * 0.9)), max: a.width < 1400 };
+            }
+          }
+          function open() {
+            const s = readState();
+            win = new BrowserWindow({
+              x: s.x, y: s.y, width: s.width || 1280, height: s.height || 900, minWidth: 380, minHeight: 560,
+              backgroundColor: '#16171c', autoHideMenuBar: true, title: 'Writers Room',
+              webPreferences: { contextIsolation: true, spellcheck: true }
+            });
+            if (s.max) win.maximize();
+            win.setMenu(null);
+            // links open in your normal browser
+            win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
+            win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); shell.openExternal(url); } });
+            // F11 full screen, Escape leaves it, Ctrl+plus/minus zoom, Ctrl+0 resets
+            win.webContents.on('before-input-event', (e, input) => {
+              if (input.type !== 'keyDown') return;
+              const z = win.webContents.getZoomLevel();
+              if (input.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); }
+              else if (input.key === 'Escape' && win.isFullScreen()) win.setFullScreen(false);
+              else if (input.control && (input.key === '=' || input.key === '+')) { win.webContents.setZoomLevel(Math.min(z + 0.5, 4)); e.preventDefault(); }
+              else if (input.control && input.key === '-') { win.webContents.setZoomLevel(Math.max(z - 0.5, -3)); e.preventDefault(); }
+              else if (input.control && input.key === '0') { win.webContents.setZoomLevel(0); e.preventDefault(); }
+            });
+            const keep = () => { try { const b = win.getNormalBounds(); fs.mkdirSync(app.getPath('userData'), { recursive: true }); fs.writeFileSync(stateFile(), JSON.stringify({ x: b.x, y: b.y, width: b.width, height: b.height, max: win.isMaximized() })); } catch (e) {} };
+            // on close: save, push to the cloud if sync is on (up to 6 seconds), then close
+            win.on('close', e => {
+              if (closing) return;
+              e.preventDefault(); closing = true; keep();
+              const done = () => { if (win && !win.isDestroyed()) win.destroy(); };
+              const timer = setTimeout(done, 6000);
+              win.webContents.executeJavaScript("(window.appCloseSync ? window.appCloseSync() : (window.appSave && window.appSave(), null))")
+                .catch(() => {}).finally(() => { clearTimeout(timer); done(); });
+            });
+            win.loadFile('index.html');
+          }
+          app.whenReady().then(() => { if (gotLock) open(); });
+          app.on('window-all-closed', () => app.quit());
+          EOF2
+          npm install --save-dev electron@31 electron-builder@24 --no-audit --no-fund
+      - name: Build the EXE
+        shell: bash
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder --win portable --x64 --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WritersRoom-exe
+          path: desktop/dist/WritersRoom.exe
+      - name: Post it under Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: exe-build-${{ github.run_number }}
+          name: Writers Room for Windows, build ${{ github.run_number }}
+          body: |
+            Download WritersRoom.exe below and double-click it to open Writers Room on your PC. Windows may warn that it's from an unknown publisher; choose More info, then Run anyway.
+            To keep it in sync with your phone, open the menu (top right) › Sync phone and computer, and paste the same GitHub token you use on your phone.
+          files: desktop/dist/WritersRoom.exe
